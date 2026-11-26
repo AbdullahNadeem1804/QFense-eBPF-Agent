@@ -149,6 +149,15 @@ The generated CBOM contains cryptographic asset information, including algorithm
 
 ---
 
+## Working in Tandem with Static CBOM Scanners (e.g., PQCA `cbomkit`)
+
+Static source-code and filesystem scanners (such as `cbomkit` or `QFense-CBOM-Scanner`) identify cryptographic libraries and dependencies present at rest, but cannot determine which algorithms are actually invoked in production or catch dynamically loaded crypto paths.
+
+`QFense-eBPF-Agent` complements static CBOM tooling by generating **runtime CycloneDX 1.7 CBOMs** directly from kernel-level `uprobe` telemetry:
+* **Validate Static Findings:** Confirm whether RSA, ECDSA, or legacy TLS cipher suites flagged on disk are actively negotiated on the wire.
+* **Uncover Runtime Blind Spots:** Detect cryptographic operations executed by short-lived processes or unindexed binaries missed during static scans.
+* **Prioritize PQC Remediation:** Focus post-quantum migration efforts on active, high-exposure cryptographic paths rather than unused dependencies.
+
 ## Performance Benchmarking
 
 A preliminary benchmark was performed to evaluate the overhead introduced by the eBPF Uprobe instrumentation.
