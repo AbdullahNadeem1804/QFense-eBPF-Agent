@@ -15,7 +15,7 @@
         <header class="mb-8 flex justify-between items-center border-b border-slate-700 pb-4">
             <div>
                 <h1 class="text-3xl font-bold text-purple-400">QFense eBPF Agent</h1>
-                <p class="text-slate-400 mt-1">Live Cryptographic Discovery & Container Attribution</p>
+                <p class="text-slate-400 mt-1">Live Cryptographic Discovery &amp; Container Attribution</p>
             </div>
             <div class="flex space-x-4">
                 <a href="/export-cbom" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded transition">Export CBOM</a>
@@ -28,12 +28,14 @@
             <table class="w-full text-left border-collapse">
                 <thead class="table-header text-slate-400 text-sm uppercase tracking-wider">
                     <tr>
-                        <th class="py-4 px-6">Time</th>
-                        <th class="py-4 px-6">Event Type</th>
-                        <th class="py-4 px-6">Algorithm</th>
-                        <th class="py-4 px-6">Process / PID</th>
-                        <th class="py-4 px-6">Container</th>
-                        <th class="py-4 px-6">Risk Level</th>
+                        <th class="py-4 px-4">Time</th>
+                        <th class="py-4 px-4">Event Type</th>
+                        <th class="py-4 px-4">Algorithm</th>
+                        <th class="py-4 px-4">Process / PID</th>
+                        <th class="py-4 px-4">Container</th>
+                        <th class="py-4 px-4">Source</th>
+                        <th class="py-4 px-4">Event ID</th>
+                        <th class="py-4 px-4">Risk Level</th>
                     </tr>
                 </thead>
                 <tbody id="event-log" class="divide-y divide-slate-700 font-mono text-sm"></tbody>
@@ -42,7 +44,21 @@
     </div>
     <script>
         const tbody = document.getElementById('event-log');
-        
+
+        function makeCell(className, text) {
+            const cell = document.createElement('td');
+            cell.className = className;
+            cell.textContent = text;
+            return cell;
+        }
+
+        function makeBadge(className, text) {
+            const badge = document.createElement('span');
+            badge.className = className;
+            badge.textContent = text;
+            return badge;
+        }
+
         function addRowToTable(data) {
             const row = document.createElement('tr');
             row.className = "table-row border-b border-slate-700";
@@ -60,19 +76,47 @@
             if (data.event_type === 2) badgeClass = "bg-green-900 text-green-300";
             if (data.event_type === 3) badgeClass = "bg-red-900 text-red-300";
 
-	    let timeStr = data.observed_at ? new Date(data.observed_at).toLocaleTimeString() : new Date().toLocaleTimeString();
-            let algoName = data.algorithm || data.algo || "Unknown";
-            let procName = data.process_name || data.proc || "Unknown";
-            let containerId = data.container_id || data.container || "Host Process";
+            const timeStr = data.observed_at ? new Date(data.observed_at).toLocaleTimeString() : new Date().toLocaleTimeString();
+            const algoName = data.algorithm || data.algo || "Unknown";
+            const procName = data.process_name || data.proc || "Unknown";
+            const containerId = data.container_id || data.container || "UNRESOLVED";
+            const sourceName = data.source || "unknown";
+            const eventId = data.event_id || "missing";
+            const actionName = data.action || "Unknown";
+            const riskName = data.risk || "UNKNOWN";
 
-            row.innerHTML = `
-                <td class="py-3 px-6 text-slate-400">${timeStr}</td>
-                <td class="py-3 px-6"><span class="px-2 py-1 rounded text-xs font-bold ${badgeClass}">${data.action}</span></td>
-                <td class="py-3 px-6 text-purple-300 font-bold">${algoName}</td>
-                <td class="py-3 px-6">${procName} <span class="text-slate-500">(${data.pid})</span></td>
-                <td class="py-3 px-6 text-slate-400">${containerId}</td>
-                <td class="py-3 px-6"><span class="px-2 py-1 rounded text-xs font-bold ${riskClass}">${data.risk}</span></td>
-            `;
+            const timeCell = makeCell("py-3 px-4 text-slate-400", timeStr);
+            if (data.timestamp_monotonic_ns !== null && data.timestamp_monotonic_ns !== undefined) {
+                timeCell.title = `kernel_monotonic_ns=${data.timestamp_monotonic_ns} clock_domain=${data.clock_domain || "unknown"}`;
+            }
+
+            const actionCell = document.createElement('td');
+            actionCell.className = "py-3 px-4";
+            actionCell.appendChild(makeBadge(`px-2 py-1 rounded text-xs font-bold ${badgeClass}`, actionName));
+
+            const processCell = document.createElement('td');
+            processCell.className = "py-3 px-4";
+            processCell.appendChild(document.createTextNode(procName + " "));
+            const pidSpan = document.createElement('span');
+            pidSpan.className = "text-slate-500";
+            pidSpan.textContent = `(${data.pid === null || data.pid === undefined ? "?" : data.pid})`;
+            processCell.appendChild(pidSpan);
+
+            const eventIdCell = makeCell("py-3 px-4 text-slate-400", eventId.length > 24 ? eventId.slice(0, 24) + "…" : eventId);
+            eventIdCell.title = eventId;
+
+            const riskCell = document.createElement('td');
+            riskCell.className = "py-3 px-4";
+            riskCell.appendChild(makeBadge(`px-2 py-1 rounded text-xs font-bold ${riskClass}`, riskName));
+
+            row.appendChild(timeCell);
+            row.appendChild(actionCell);
+            row.appendChild(makeCell("py-3 px-4 text-purple-300 font-bold", algoName));
+            row.appendChild(processCell);
+            row.appendChild(makeCell("py-3 px-4 text-slate-400", containerId));
+            row.appendChild(makeCell("py-3 px-4 text-slate-400", sourceName));
+            row.appendChild(eventIdCell);
+            row.appendChild(riskCell);
 
             tbody.insertBefore(row, tbody.firstChild);
             if (tbody.children.length > 50) tbody.removeChild(tbody.lastChild);

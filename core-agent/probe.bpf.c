@@ -35,6 +35,7 @@ int probe_evp_context(struct pt_regs *ctx) {
     if (!evt) return 0;
 
     evt->cgroup_id = bpf_get_current_cgroup_id();
+    evt->timestamp_ns = bpf_ktime_get_ns();
     evt->pid = pid;
     evt->event_type = EVENT_CONTEXT_CREATED;
     bpf_get_current_comm(&evt->comm, sizeof(evt->comm));
@@ -57,6 +58,7 @@ int probe_evp_keygen_entry(struct pt_regs *ctx) {
     if (!evt) return 0;
 
     evt->cgroup_id = bpf_get_current_cgroup_id();
+    evt->timestamp_ns = bpf_ktime_get_ns();
     evt->pid = pid;
     evt->event_type = EVENT_KEYGEN_ATTEMPT;
     bpf_get_current_comm(&evt->comm, sizeof(evt->comm));
@@ -81,6 +83,7 @@ int probe_evp_keygen_return(struct pt_regs *ctx) {
     if (!evt) return 0;
 
     evt->cgroup_id = bpf_get_current_cgroup_id();
+    evt->timestamp_ns = bpf_ktime_get_ns();
     evt->pid = pid;
     evt->event_type = (ret == 1) ? EVENT_KEYGEN_SUCCESS : EVENT_KEYGEN_FAILURE;
     bpf_get_current_comm(&evt->comm, sizeof(evt->comm));

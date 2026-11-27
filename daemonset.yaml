@@ -20,6 +20,17 @@ spec:
       - name: qfense-agent
         image: qfense-core:v1
         imagePullPolicy: Never
+        env:
+        - name: QFENSE_SOURCE
+          value: kubernetes-core-agent
+        - name: QFENSE_NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: QFENSE_AGENT_INSTANCE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
         securityContext:
           privileged: true
         volumeMounts:

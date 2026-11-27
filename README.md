@@ -5,7 +5,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![eBPF: CO-RE](https://img.shields.io/badge/eBPF-CO--RE%20libbpf-orange.svg)](https://ebpf.io/)
-[![Standard: CycloneDX 1.7](https://img.shields.io/badge/CBOM-CycloneDX%201.7-green.svg)](https://cyclonedx.org/)
+[![CBOM: CycloneDX 1.7 export](https://img.shields.io/badge/CBOM-CycloneDX%201.7%20export-orange.svg)](https://cyclonedx.org/)
 
 ## Overview
 
@@ -15,7 +15,7 @@ The project focuses on the **Harvest Now, Decrypt Later (HNDL)** threat, where a
 
 Traditional static analysis tools inspect source code, dependencies, and configuration files. However, they cannot reliably identify cryptographic operations occurring at runtime, especially when keys are generated dynamically or applications run inside containerized environments.
 
-QFense addresses this visibility gap by using eBPF Uprobes to observe supported OpenSSL cryptographic operations at runtime, associate events with process and container metadata, and generate CycloneDX 1.7 Cryptographic Bills of Materials (CBOMs).
+QFense addresses this visibility gap by using eBPF Uprobes to observe supported OpenSSL cryptographic operations at runtime, associate events with process and container metadata, and export a CycloneDX-shaped CBOM. The 1.7 schema validation currently fails and is tracked as a Phase 1 defect.
 
 The goal is to provide a runtime inventory of cryptographic activity across Kubernetes workloads and make PQC migration assessments more evidence-based.
 
@@ -65,7 +65,7 @@ QFense uses a decoupled architecture consisting of three main components:
                           │  • Python Bridge (Parses JSON)                             │
                           │  • Container Attribution (/proc cgroup)                    │
                           │  • Evidence-Aware Risk Engine (INFO/MEDIUM/HIGH)           │
-                          │  • Dynamic CycloneDX 1.7 CBOM generation                   │
+                          │  • CycloneDX CBOM export (1.7 validation pending)           │
                           │  • Live Server-Sent Events (SSE) dashboard                 │
                           └────────────────────────────────────────────────────────────┘
 ```
@@ -79,6 +79,29 @@ The runtime telemetry pipeline works as follows:
 3. The agent reads events from the buffer and outputs structured JSON to `stdout`, which is available through Kubernetes container logs.
 4. The Python bridge consumes these logs, parses the JSON payloads, and resolves host PIDs to container IDs using `/proc/<pid>/cgroup`.
 5. The Flask control plane receives the events, applies the risk classification logic, stores the results, and streams updates to the dashboard using Server-Sent Events (SSE).
+
+---
+
+## Event Provenance (Phase 0)
+
+Each emitted event now carries fields that make it traceable across the pipeline:
+
+| Field | Meaning |
+|---|---|
+| `event_id` | Unique identifier for that emitted event. The three events from one RSA operation have three different IDs. |
+| `timestamp_monotonic_ns` | `bpf_ktime_get_ns()` value: nanoseconds since boot. |
+| `clock_domain` | `monotonic`; this value is not UTC and must not be rendered as a wall-clock time. |
+| `source` | Sensor source, e.g. `host-core-agent` or `kubernetes-core-agent`. |
+| `node` | Kubernetes node name from the Downward API (`spec.nodeName`), or the operator-supplied value for a host run. |
+| `agent_instance` | Agent instance identity: pod UID in Kubernetes, or a boot/PID-derived value for a host run. |
+
+Example from a real host event:
+
+```json
+{"event_id":"phase0-host-1795817857-405213832497583-305034-0","event_type":0,"action":"Context Created","pid":305034,"proc":"openssl","cgroup_id":26464,"algo":"RSA","timestamp_monotonic_ns":405213832497583,"clock_domain":"monotonic","source":"host-docker-core-agent","node":"qfense","agent_instance":"phase0-host-1795817857"}
+```
+
+There is no `operation_id` in Phase 0. The loader cannot reliably correlate Context Created, Keygen Started and Keygen Success when processes are concurrent or short-lived, so no correlation identifier is invented.
 
 ---
 
@@ -110,10 +133,10 @@ It reads `/proc/<pid>/cgroup` to identify the container associated with a proces
 The attribution logic currently handles three scenarios:
 
 - **Container Identified:** When a matching container ID is found, QFense records the container identifier. The dashboard displays its 12-character short form, such as `a1b2c3d4e5f6`.
-- **Host Process:** When the process runs directly on the host VM rather than inside a container, it is identified as `Host Process`.
-- **UNRESOLVED:** When a short-lived process exits before the bridge can inspect its `/proc` entry, the container attribution cannot be completed. QFense reports `UNRESOLVED` instead of assigning an incorrect container ID.
+- **Host Process:** When the process's cgroup path is positively identified as a host systemd slice (for example `/user.slice/...` or `/system.slice/...`), it is identified as `Host Process`.
+- **UNRESOLVED:** When a short-lived process exits before the bridge can inspect its `/proc` entry, or when the cgroup format is not understood, the container attribution cannot be completed. QFense reports `UNRESOLVED` instead of assigning an incorrect container ID or guessing that the process is a host process.
 
-The unresolved state is intentional. It preserves the distinction between confirmed attribution and events for which process metadata is no longer available.
+The unresolved state is intentional. It preserves the distinction between confirmed attribution and events for which process metadata is no longer available. The resolver still runs after the event is read, so a process that exits quickly is reported as `UNRESOLVED`; event-time cgroup capture and PID-reuse handling are Phase 2 work.
 
 ---
 
@@ -141,7 +164,7 @@ The following screenshot shows the Kubernetes agent logs, Python bridge processi
 
 ## CycloneDX Cryptographic Bill of Materials
 
-QFense aggregates detected cryptographic activity and exports a machine-readable CycloneDX 1.7 Cryptographic Bill of Materials (CBOM).
+QFense aggregates detected cryptographic activity and exports a machine-readable CycloneDX-shaped CBOM. The export targets CycloneDX 1.7, but official 1.7 schema validation currently fails (for example, generic `RSA` is not a valid `algorithmFamily` value). Do not treat the output as a compliant CBOM until Phase 1 fixes and validates it.
 
 The generated CBOM contains cryptographic asset information, including algorithm-related metadata and associated workload information.
 
@@ -153,24 +176,21 @@ The generated CBOM contains cryptographic asset information, including algorithm
 
 Static source-code and filesystem scanners (such as `cbomkit` or `QFense-CBOM-Scanner`) identify cryptographic libraries and dependencies present at rest, but cannot determine which algorithms are actually invoked in production or catch dynamically loaded crypto paths.
 
-`QFense-eBPF-Agent` complements static CBOM tooling by generating **runtime CycloneDX 1.7 CBOMs** directly from kernel-level `uprobe` telemetry:
-* **Validate Static Findings:** Confirm whether RSA, ECDSA, or legacy TLS cipher suites flagged on disk are actively negotiated on the wire.
+`QFense-eBPF-Agent` complements static CBOM tooling by generating a runtime CBOM export from kernel-level `uprobe` telemetry (CycloneDX 1.7 schema validation is not yet passing; see Current Limitations):
+* **Validate Static Findings:** Confirm whether RSA or ECDSA context creation and key generation flagged on disk are actually observed at runtime. TLS cipher-suite negotiation is not instrumented in Phase 0.
 * **Uncover Runtime Blind Spots:** Detect cryptographic operations executed by short-lived processes or unindexed binaries missed during static scans.
 * **Prioritize PQC Remediation:** Focus post-quantum migration efforts on active, high-exposure cryptographic paths rather than unused dependencies.
 
-## Performance Benchmarking
+## Performance Benchmarking (Preliminary, Not Validated)
 
-A preliminary benchmark was performed to evaluate the overhead introduced by the eBPF Uprobe instrumentation.
+An early measurement compared one baseline run (agent disabled) with one active run (agent enabled) while generating 100 RSA-2048 keys with OpenSSL.
 
-The benchmark measured the execution time required to generate 100 RSA-2048 keys using OpenSSL. Five runs were performed, and the median execution time was recorded.
+| Configuration | Observed execution time | Status |
+|---|---:|---|
+| Baseline (agent disabled) | 25.912s | Single run |
+| Agent enabled | 25.047s | Single run |
 
-| Configuration | Execution Time |
-|---|---:|
-| Baseline (Agent Disabled) | 25.9s |
-| Agent Enabled | 25.8s |
-| Measured Overhead | < 1% |
-
-**Note:** This benchmark covers host-level RSA key generation only. High-throughput TLS benchmarking is still ongoing. The measured difference is within typical OS caching and execution-time variation.
+**Status:** preliminary and not validated. A five-run median and a "< 1% overhead" claim appeared in an earlier version of this document, but the retained evidence contains only one run per configuration. No statistical claim can be made from that. Phase 6 will replace this section with at least 10 paired trials, raw CSV data, and median/mean/std/P95/CPU/RSS/lost-event measurements. This measurement covers host-level RSA key generation only; TLS handshakes and container workloads were not measured.
 
 ---
 
@@ -180,24 +200,47 @@ The benchmark measured the execution time required to generate 100 RSA-2048 keys
 
 The current implementation requires:
 
-- Linux kernel 5.15 or later with BTF support.
+- Linux kernel 5.15 or later with BTF support (`/sys/kernel/btf/vmlinux`).
 - A Kubernetes cluster (K3s is recommended for local testing).
 - `kubectl` configured with access to the target cluster.
 - Python 3 installed on the host running the control plane.
 - OpenSSL 3 for the demonstration workload.
+- Build tooling for the CO-RE agent: `clang`, `llvm`, `libbpf-dev`, `libelf-dev`, `zlib1g-dev`, `bpftool`, `gcc` and `make`.
+
+### 0. Build the Agent From a Clean Checkout
+
+The CO-RE object requires `vmlinux.h`, generated from the running kernel's BTF. The Makefile generates it automatically:
+
+```bash
+cd core-agent
+make
+```
+
+This runs `bpftool btf dump file /sys/kernel/btf/vmlinux format c > vmlinux.h`, compiles `probe.bpf.c`, generates `probe.skel.h`, and links `loader`.
+
+Build and import the runtime image. The DaemonSet uses `imagePullPolicy: Never`, so the image must exist on the node:
+
+```bash
+docker build -t qfense-core:v1 core-agent
+docker save qfense-core:v1 -o /tmp/qfense-core-v1.tar
+sudo k3s ctr images import /tmp/qfense-core-v1.tar
+```
+
+Importing an image into K3s requires root. If you cannot run that command, the agent will keep running the previously imported image; rebuild and reimport before expecting the new binary.
 
 ### 1. Deploy the eBPF Agent
 
-Apply the Kubernetes DaemonSet:
+Apply the Kubernetes DaemonSet with a kubeconfig your user can read:
 
 ```bash
-sudo kubectl apply -f daemonset.yaml
+export KUBECONFIG="$HOME/.kube/config"
+kubectl apply -f daemonset.yaml
 ```
 
 Verify that the agent pods are running:
 
 ```bash
-sudo kubectl get pods -n kube-system -l app=qfense-agent
+kubectl get pods -n kube-system -l app=qfense-agent
 ```
 
 ### 2. Start the Flask Control Plane
@@ -288,13 +331,18 @@ The following production-hardening components are not yet complete:
 
 - [x] eBPF Uprobes on OpenSSL 3 (`libcrypto.so`)
 - [x] Context vs. Keygen semantic distinction
-- [x] CycloneDX 1.7 CBOM generation
 - [x] Kubernetes DaemonSet deployment
 - [x] CO-RE migration using libbpf
 - [x] Evidence-aware risk engine
 - [x] Python-based Kubernetes log bridge
 - [x] Flask dashboard with SSE event streaming
-- [x] Process and container attribution
+- [x] Phase 0 event provenance (`event_id`, monotonic timestamp, source, node, agent instance)
+
+### Partial
+
+- [ ] CycloneDX 1.7 schema-valid CBOM — export exists, but the official 1.7 schema validation currently fails (Phase 1).
+- [ ] Process and container attribution — bridge-side cgroup lookup exists, but event-time cgroup capture, PID-reuse handling and container-library instrumentation are not validated (Phase 2).
+- [ ] Visible bridge failure handling — implemented in Phase 0 and covered by unit tests; live reconnect/retry behaviour is Phase 1.
 
 ### Planned
 

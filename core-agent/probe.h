@@ -8,6 +8,7 @@
 
 struct crypto_event_t {
     unsigned long long cgroup_id;
+    unsigned long long timestamp_ns;   /* bpf_ktime_get_ns(): monotonic since boot, not UTC */
     unsigned int pid;
     unsigned char event_type;
     char comm[16];
