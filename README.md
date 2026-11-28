@@ -310,7 +310,9 @@ python3 web_dashboard.py
 python3 bridge.py
 ```
 
-The bridge consumes the Kubernetes agent logs and forwards parsed events to the Flask control plane. It validates schema v1 events before sending, retries transient failures with exponential backoff, and keeps undeliverable events in a durable outbox (`~/.qfense/bridge-spool` by default). On restart it flushes that outbox before following logs again; duplicate delivery is safe because the API deduplicates on `event_id`.
+The bridge consumes the Kubernetes agent logs and forwards parsed events to the Flask control plane. It validates schema v1 events before sending, retries transient failures with exponential backoff, and keeps undeliverable events in a durable outbox (`~/.qfense/bridge-spool` by default). It flushes that outbox before streaming, after a stream exits and periodically while the stream is live; duplicate delivery is safe because the API deduplicates on `event_id`. The reconnect limit is a consecutive-failure budget: a stream that delivers events resets it.
+
+A log-offset checkpoint is deliberately not implemented. A label-selected multi-pod `kubectl logs -f` stream has no stable per-stream offset, and event monotonic timestamps are not kubelet wall-clock times. A reconnect can therefore replay log lines; `event_id` deduplication is the final safety net.
 
 Useful bridge options:
 
