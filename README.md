@@ -15,7 +15,7 @@ The project focuses on the **Harvest Now, Decrypt Later (HNDL)** threat, where a
 
 Traditional static analysis tools inspect source code, dependencies, and configuration files. However, they cannot reliably identify cryptographic operations occurring at runtime, especially when keys are generated dynamically or applications run inside containerized environments.
 
-QFense addresses this visibility gap by using eBPF Uprobes to observe supported OpenSSL cryptographic operations at runtime, associate events with process and container metadata, and export a CycloneDX-shaped CBOM. The 1.7 schema validation currently fails and is tracked as a Phase 1 defect.
+QFense addresses this visibility gap by using eBPF Uprobes to observe supported OpenSSL cryptographic operations at runtime, associate events with process and container metadata, and export a CycloneDX 1.7 schema-valid CBOM. Generic algorithm observations are not upgraded to a concrete scheme that was not observed.
 
 The goal is to provide a runtime inventory of cryptographic activity across Kubernetes workloads and make PQC migration assessments more evidence-based.
 
@@ -65,7 +65,7 @@ QFense uses a decoupled architecture consisting of three main components:
                           │  • Python Bridge (Parses JSON)                             │
                           │  • Container Attribution (/proc cgroup)                    │
                           │  • Evidence-Aware Risk Engine (INFO/MEDIUM/HIGH)           │
-                          │  • CycloneDX CBOM export (1.7 validation pending)           │
+                          │  • CycloneDX 1.7 schema-valid CBOM                         │
                           │  • Live Server-Sent Events (SSE) dashboard                 │
                           └────────────────────────────────────────────────────────────┘
 ```
@@ -82,13 +82,15 @@ The runtime telemetry pipeline works as follows:
 
 ---
 
-## Event Provenance (Phase 0)
+## Event Contract (Phase 1)
 
-Each emitted event now carries fields that make it traceable across the pipeline:
+Each emitted event carries a versioned, strictly validated contract:
 
 | Field | Meaning |
 |---|---|
+| `schema_version` | `"1.0"` for the strict Phase 1 contract. Unversioned pre-Phase-1 events are stored as legacy version `"0"`. |
 | `event_id` | Unique identifier for that emitted event. The three events from one RSA operation have three different IDs. |
+| `operation_id` | Optional correlation identifier. It is kept separate from `event_id`; the loader does not observe one, so it does not invent one. |
 | `timestamp_monotonic_ns` | `bpf_ktime_get_ns()` value: nanoseconds since boot. |
 | `clock_domain` | `monotonic`; this value is not UTC and must not be rendered as a wall-clock time. |
 | `source` | Sensor source, e.g. `host-core-agent` or `kubernetes-core-agent`. |
@@ -98,10 +100,19 @@ Each emitted event now carries fields that make it traceable across the pipeline
 Example from a real host event:
 
 ```json
-{"event_id":"phase0-host-1795817857-405213832497583-305034-0","event_type":0,"action":"Context Created","pid":305034,"proc":"openssl","cgroup_id":26464,"algo":"RSA","timestamp_monotonic_ns":405213832497583,"clock_domain":"monotonic","source":"host-docker-core-agent","node":"qfense","agent_instance":"phase0-host-1795817857"}
+{"schema_version":"1.0","event_id":"phase1-1795876270-431898780576082-334650-0","event_type":0,"action":"Context Created","pid":334650,"proc":"openssl","cgroup_id":26464,"algo":"RSA","timestamp_monotonic_ns":431898780576082,"clock_domain":"monotonic","source":"host-docker-core-agent","node":"qfense","agent_instance":"phase1-1795876270"}
 ```
 
-There is no `operation_id` in Phase 0. The loader cannot reliably correlate Context Created, Keygen Started and Keygen Success when processes are concurrent or short-lived, so no correlation identifier is invented.
+The schema is in `schemas/event-v1.schema.json` and is enforced by
+`qfense_schema.py` at both the bridge and the API. A v1 event with a missing
+field, wrong type, unknown field, invalid action or unsupported version is
+rejected rather than guessed. Unversioned events from the still-deployed old
+agent are accepted for compatibility and persisted with `schema_version = "0"`.
+
+Persistence is idempotent: a partial unique index on `event_id` stores one row,
+and a retry receives `{"status":"success","duplicate":true}`. Existing duplicate
+rows are moved to `events_dedup_archive`, not deleted. `operation_id` remains a
+separate column and is never substituted for `event_id`.
 
 ---
 
@@ -164,9 +175,18 @@ The following screenshot shows the Kubernetes agent logs, Python bridge processi
 
 ## CycloneDX Cryptographic Bill of Materials
 
-QFense aggregates detected cryptographic activity and exports a machine-readable CycloneDX-shaped CBOM. The export targets CycloneDX 1.7, but official 1.7 schema validation currently fails (for example, generic `RSA` is not a valid `algorithmFamily` value). Do not treat the output as a compliant CBOM until Phase 1 fixes and validates it.
+QFense aggregates detected cryptographic activity and exports a CycloneDX 1.7
+CBOM that is validated against the official 1.7 JSON schema (vendored under
+`schemas/cyclonedx/`) before it is returned. If validation fails, the endpoint
+returns HTTP 500 instead of serving an invalid document.
 
-The generated CBOM contains cryptographic asset information, including algorithm-related metadata and associated workload information.
+The exporter is deliberately honest about what the sensor observed. OpenSSL
+reports generic names such as `RSA` and `EC`; it does not report whether the
+scheme is RSASSA-PSS, RSAES-OAEP or another variant. The CBOM therefore keeps the
+exact observed string in a component property and emits
+`algorithmProperties.primitive = "unknown"` without inventing an
+`algorithmFamily`. Exact family names that are actually observed (for example
+`ML-KEM`) are preserved. Key length is not inferred.
 
 ![QFense CycloneDX CBOM Output](assets/cbom-output.png)
 
@@ -176,7 +196,7 @@ The generated CBOM contains cryptographic asset information, including algorithm
 
 Static source-code and filesystem scanners (such as `cbomkit` or `QFense-CBOM-Scanner`) identify cryptographic libraries and dependencies present at rest, but cannot determine which algorithms are actually invoked in production or catch dynamically loaded crypto paths.
 
-`QFense-eBPF-Agent` complements static CBOM tooling by generating a runtime CBOM export from kernel-level `uprobe` telemetry (CycloneDX 1.7 schema validation is not yet passing; see Current Limitations):
+`QFense-eBPF-Agent` complements static CBOM tooling by generating a runtime CBOM export from kernel-level `uprobe` telemetry (validated against the CycloneDX 1.7 schema; see Current Limitations for observation gaps):
 * **Validate Static Findings:** Confirm whether RSA or ECDSA context creation and key generation flagged on disk are actually observed at runtime. TLS cipher-suite negotiation is not instrumented in Phase 0.
 * **Uncover Runtime Blind Spots:** Detect cryptographic operations executed by short-lived processes or unindexed binaries missed during static scans.
 * **Prioritize PQC Remediation:** Focus post-quantum migration efforts on active, high-exposure cryptographic paths rather than unused dependencies.
@@ -259,7 +279,14 @@ python3 web_dashboard.py
 python3 bridge.py
 ```
 
-The bridge consumes the Kubernetes agent logs and forwards parsed events to the Flask control plane.
+The bridge consumes the Kubernetes agent logs and forwards parsed events to the Flask control plane. It validates schema v1 events before sending, retries transient failures with exponential backoff, and keeps undeliverable events in a durable outbox (`~/.qfense/bridge-spool` by default). On restart it flushes that outbox before following logs again; duplicate delivery is safe because the API deduplicates on `event_id`.
+
+Useful bridge options:
+
+```bash
+python3 bridge.py --kubeconfig ~/.kube/config \
+  --max-retries 2 --reconnect-attempts 3 --spool-dir ~/.qfense/bridge-spool
+```
 
 ### 3. Generate a Demonstration Event
 
@@ -337,12 +364,16 @@ The following production-hardening components are not yet complete:
 - [x] Python-based Kubernetes log bridge
 - [x] Flask dashboard with SSE event streaming
 - [x] Phase 0 event provenance (`event_id`, monotonic timestamp, source, node, agent instance)
+- [x] Phase 1 strict versioned event schema and validation
+- [x] Phase 1 idempotent `event_id` persistence with additive duplicate archive
+- [x] Phase 1 bridge retry/backoff, durable outbox and kubectl stream reconnection
+- [x] Phase 1 bounded per-client SSE fan-out
+- [x] Phase 1 official CycloneDX 1.7 schema-valid CBOM export and validation
 
 ### Partial
 
-- [ ] CycloneDX 1.7 schema-valid CBOM — export exists, but the official 1.7 schema validation currently fails (Phase 1).
 - [ ] Process and container attribution — bridge-side cgroup lookup exists, but event-time cgroup capture, PID-reuse handling and container-library instrumentation are not validated (Phase 2).
-- [ ] Visible bridge failure handling — implemented in Phase 0 and covered by unit tests; live reconnect/retry behaviour is Phase 1.
+- [ ] Live DaemonSet rollout of the Phase 1 loader — the image tar is built and saved, but importing it into K3s requires the operator's passwordless/privileged command; the running pod still uses the old image.
 
 ### Planned
 
@@ -364,7 +395,15 @@ QFense-eBPF-Agent/
 │   └── Dockerfile
 ├── templates/
 │   └── Flask HTML/JS templates
+├── schemas/
+│   ├── event-v1.schema.json
+│   └── cyclonedx/            # vendored official CycloneDX 1.7 schemas
+├── tests/
+│   ├── phase0/
+│   └── phase1/
 ├── bridge.py
+├── cbom.py
+├── qfense_schema.py
 ├── daemonset.yaml
 ├── web_dashboard.py
 └── README.md

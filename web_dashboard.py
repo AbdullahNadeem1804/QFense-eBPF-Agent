@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """QFense control plane.
 
-Phase 0 adds additive provenance columns (event_id, monotonic timestamp,
-clock domain, source, node, agent instance) and rejects non-object JSON.
-The existing API paths and response shape remain backward compatible.
+Phase 1 adds a strict, versioned event contract, idempotent persistence keyed by
+``event_id``, additive SQLite migrations, bounded per-client SSE fan-out, and an
+official CycloneDX 1.7 schema-valid CBOM export.
 
-Known Phase 0 baseline defect: the CycloneDX exporter is unchanged and its
-algorithmFamily values do not validate against the official CycloneDX 1.7
-schema. That is tracked for Phase 1 and is not hidden here.
+Existing API paths and response shapes remain backward compatible. Unversioned
+events from the still-deployed pre-Phase-1 agent are accepted as legacy events
+and stored with ``schema_version = "0"``.
 """
 
 import datetime
@@ -15,13 +15,17 @@ import json
 import os
 import queue
 import sqlite3
+import threading
 
-import jsonschema
 from flask import Flask, Response, jsonify, render_template, request
 
+import cbom
+from qfense_schema import EventValidationError, LEGACY_SCHEMA_VERSION, validate_event
+
 app = Flask(__name__)
-event_queue = queue.Queue()
 DB_FILE = os.environ.get("QFENSE_DB", "qfense.db")
+SSE_QUEUE_SIZE = int(os.environ.get("QFENSE_SSE_QUEUE_SIZE", "100"))
+SSE_HEARTBEAT_SECONDS = float(os.environ.get("QFENSE_SSE_HEARTBEAT", "15"))
 
 BASE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
@@ -30,7 +34,8 @@ CREATE TABLE IF NOT EXISTS events (
     container_id TEXT, event_type INTEGER, action TEXT,
     algorithm TEXT, risk TEXT, reason TEXT,
     event_id TEXT, timestamp_monotonic_ns INTEGER, clock_domain TEXT,
-    source TEXT, node TEXT, agent_instance TEXT
+    source TEXT, node TEXT, agent_instance TEXT,
+    schema_version TEXT, operation_id TEXT
 )
 """
 
@@ -44,20 +49,143 @@ PROVENANCE_COLUMNS = {
     "agent_instance": "TEXT",
 }
 
+# Columns added by Phase 1.
+PHASE1_COLUMNS = {
+    "schema_version": "TEXT",
+    "operation_id": "TEXT",
+}
+
+EVENT_COLUMNS = (
+    "observed_at",
+    "pid",
+    "process_name",
+    "container_id",
+    "event_type",
+    "action",
+    "algorithm",
+    "risk",
+    "reason",
+    "event_id",
+    "timestamp_monotonic_ns",
+    "clock_domain",
+    "source",
+    "node",
+    "agent_instance",
+    "schema_version",
+    "operation_id",
+)
+
+ARCHIVE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS events_dedup_archive (
+    archive_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    archived_at TEXT NOT NULL,
+    original_id INTEGER,
+    observed_at TEXT, pid INTEGER, process_name TEXT,
+    container_id TEXT, event_type INTEGER, action TEXT,
+    algorithm TEXT, risk TEXT, reason TEXT,
+    event_id TEXT, timestamp_monotonic_ns INTEGER, clock_domain TEXT,
+    source TEXT, node TEXT, agent_instance TEXT,
+    schema_version TEXT, operation_id TEXT
+)
+"""
+
+MIGRATION_TABLE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version INTEGER PRIMARY KEY,
+    applied_at TEXT NOT NULL,
+    description TEXT NOT NULL
+)
+"""
+
+
+def _utc_now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat().replace(
+        "+00:00", "Z"
+    )
+
+
+def _column_names(conn):
+    return {row[1] for row in conn.execute("PRAGMA table_info(events)").fetchall()}
+
+
+def _migrate_provenance(conn):
+    existing = _column_names(conn)
+    for name, declaration in PROVENANCE_COLUMNS.items():
+        if name not in existing:
+            conn.execute(f"ALTER TABLE events ADD COLUMN {name} {declaration}")
+
+
+def _migrate_phase1_columns(conn):
+    existing = _column_names(conn)
+    for name, declaration in PHASE1_COLUMNS.items():
+        if name not in existing:
+            conn.execute(f"ALTER TABLE events ADD COLUMN {name} {declaration}")
+
+
+def _migrate_event_id_uniqueness(conn):
+    """Archive duplicate event_ids, then enforce uniqueness additively.
+
+    Existing duplicate rows are moved to ``events_dedup_archive`` rather than
+    deleted. The earliest row for each event_id remains in ``events``. Rows
+    without an event_id are left alone because they cannot be deduplicated.
+    """
+    conn.execute(ARCHIVE_SCHEMA)
+    columns = ", ".join(EVENT_COLUMNS)
+    duplicate_predicate = """
+        event_id IS NOT NULL AND event_id <> ''
+        AND EXISTS (
+            SELECT 1 FROM events earlier
+            WHERE earlier.event_id = events.event_id
+              AND earlier.id < events.id
+        )
+    """
+    conn.execute(
+        f"""
+        INSERT INTO events_dedup_archive (archived_at, original_id, {columns})
+        SELECT ?, id, {columns} FROM events
+        WHERE {duplicate_predicate}
+        """,
+        (_utc_now(),),
+    )
+    conn.execute(f"DELETE FROM events WHERE {duplicate_predicate}")
+    conn.execute(
+        """
+        CREATE UNIQUE INDEX IF NOT EXISTS ux_events_event_id
+        ON events(event_id)
+        WHERE event_id IS NOT NULL AND event_id <> ''
+        """
+    )
+
+
+MIGRATIONS = (
+    (1, "phase0 provenance columns", _migrate_provenance),
+    (2, "phase1 schema metadata columns", _migrate_phase1_columns),
+    (3, "phase1 event_id uniqueness with duplicate archive", _migrate_event_id_uniqueness),
+)
+
 
 # --- Database Setup ---
 def init_db(db_path=None):
     path = db_path or DB_FILE
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, timeout=10.0)
     conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=5000")
     conn.execute(BASE_SCHEMA)
+    conn.execute(MIGRATION_TABLE_SCHEMA)
 
-    existing = {
-        row[1] for row in conn.execute("PRAGMA table_info(events)").fetchall()
+    applied = {
+        row[0] for row in conn.execute("SELECT version FROM schema_migrations")
     }
-    for name, declaration in PROVENANCE_COLUMNS.items():
-        if name not in existing:
-            conn.execute(f"ALTER TABLE events ADD COLUMN {name} {declaration}")
+    for version, description, migration in MIGRATIONS:
+        if version in applied:
+            continue
+        with conn:
+            migration(conn)
+            conn.execute(
+                "INSERT INTO schema_migrations (version, applied_at, description) "
+                "VALUES (?, ?, ?)",
+                (version, _utc_now(), description),
+            )
 
     conn.commit()
     conn.close()
@@ -74,37 +202,38 @@ def _optional_int(value):
 
 
 def save_event_to_db(payload, db_path=None):
+    """Persist one event; return True only when a new row was inserted.
+
+    The partial unique index on event_id makes retries idempotent. A duplicate
+    is reported as success by the API so a bridge can safely retry after a lost
+    response.
+    """
     path = db_path or DB_FILE
-    conn = sqlite3.connect(path)
-    conn.execute(
-        """
-        INSERT INTO events (
-            observed_at, pid, process_name, container_id, event_type, action,
-            algorithm, risk, reason, event_id, timestamp_monotonic_ns,
-            clock_domain, source, node, agent_instance
+    conn = sqlite3.connect(path, timeout=10.0)
+    conn.execute("PRAGMA busy_timeout=5000")
+    try:
+        row = {column: payload.get(column) for column in EVENT_COLUMNS}
+        row["observed_at"] = payload.get("observed_at") or _utc_now()
+        # The in-process/SSE payload uses the historical short names while
+        # SQLite uses the full column names. Accept either shape.
+        if row["process_name"] is None:
+            row["process_name"] = payload.get("proc")
+        if row["container_id"] is None:
+            row["container_id"] = payload.get("container")
+        if row["algorithm"] is None:
+            row["algorithm"] = payload.get("algo")
+        cursor = conn.execute(
+            f"""
+            INSERT OR IGNORE INTO events ({", ".join(EVENT_COLUMNS)})
+            VALUES ({", ".join("?" for _ in EVENT_COLUMNS)})
+            """,
+            tuple(row[column] for column in EVENT_COLUMNS),
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            datetime.datetime.utcnow().isoformat() + "Z",
-            payload.get("pid"),
-            payload.get("proc"),
-            payload.get("container"),
-            payload.get("event_type"),
-            payload.get("action"),
-            payload.get("algo"),
-            payload.get("risk", "INFO"),
-            payload.get("reason", ""),
-            payload.get("event_id"),
-            _optional_int(payload.get("timestamp_monotonic_ns")),
-            payload.get("clock_domain"),
-            payload.get("source"),
-            payload.get("node"),
-            payload.get("agent_instance"),
-        ),
-    )
-    conn.commit()
-    conn.close()
+        inserted = cursor.rowcount == 1
+        conn.commit()
+    finally:
+        conn.close()
+    return inserted
 
 
 # --- Risk Engine ---
@@ -130,6 +259,72 @@ def calculate_risk(algo, action):
         if any(ec in algo_upper for ec in ["EC", "X25519"]):
             return "MEDIUM", "Quantum-vulnerable EC key generated"
     return "INFO", f"Unclassified: {algo}"
+
+
+# --- SSE fan-out ---
+class ClientSubscription:
+    """One bounded SSE client queue."""
+
+    def __init__(self, maxsize):
+        self.queue = queue.Queue(maxsize=maxsize)
+        self.dropped = 0
+        self.closed = False
+
+
+class EventBus:
+    """Fan out events to independent bounded per-client queues.
+
+    A slow client loses its oldest queued event instead of growing memory
+    without bound or blocking ingestion for every other client.
+    """
+
+    def __init__(self, maxsize=100):
+        if maxsize <= 0:
+            raise ValueError("maxsize must be positive")
+        self.maxsize = maxsize
+        self._subscribers = set()
+        self._lock = threading.Lock()
+
+    def subscribe(self):
+        subscription = ClientSubscription(self.maxsize)
+        with self._lock:
+            self._subscribers.add(subscription)
+        return subscription
+
+    def unsubscribe(self, subscription):
+        with self._lock:
+            self._subscribers.discard(subscription)
+        subscription.closed = True
+
+    def publish(self, event):
+        with self._lock:
+            subscribers = list(self._subscribers)
+        dropped = 0
+        for subscription in subscribers:
+            if subscription.closed:
+                continue
+            try:
+                subscription.queue.put_nowait(event)
+            except queue.Full:
+                try:
+                    subscription.queue.get_nowait()
+                except queue.Empty:
+                    pass
+                try:
+                    subscription.queue.put_nowait(event)
+                except queue.Full:
+                    pass
+                subscription.dropped += 1
+                dropped += 1
+        return dropped
+
+    @property
+    def subscriber_count(self):
+        with self._lock:
+            return len(self._subscribers)
+
+
+event_bus = EventBus(SSE_QUEUE_SIZE)
 
 
 # --- Flask Routes ---
@@ -161,6 +356,11 @@ def ingest_event():
             400,
         )
 
+    try:
+        schema_version = validate_event(data)
+    except EventValidationError as exc:
+        return jsonify(exc.as_dict()), 400
+
     algo = data.get("algo", "Unknown")
     action = data.get("action", "Unknown")
 
@@ -175,27 +375,55 @@ def ingest_event():
         "container": data.get("container") or "UNRESOLVED",
         "risk": risk,
         "reason": reason,
-        # Phase 0 provenance: preserved verbatim, never invented.
+        # Provenance is preserved verbatim, never invented.
         "event_id": data.get("event_id"),
         "timestamp_monotonic_ns": _optional_int(data.get("timestamp_monotonic_ns")),
         "clock_domain": data.get("clock_domain"),
         "source": data.get("source"),
         "node": data.get("node"),
         "agent_instance": data.get("agent_instance"),
+        "schema_version": schema_version,
+        "operation_id": data.get("operation_id"),
     }
-    save_event_to_db(payload)
-    event_queue.put(payload)
-    return jsonify({"status": "success"}), 200
+    inserted = save_event_to_db(payload)
+    if inserted:
+        event_bus.publish(payload)
+    return (
+        jsonify(
+            {
+                "status": "success",
+                "event_id": payload["event_id"],
+                "duplicate": not inserted,
+            }
+        ),
+        200,
+    )
 
 
 @app.route("/stream")
 def stream():
     def event_stream():
-        while True:
-            data = event_queue.get()
-            yield f"data: {json.dumps(data)}\n\n"
+        subscription = event_bus.subscribe()
+        heartbeat = float(
+            os.environ.get("QFENSE_SSE_HEARTBEAT", SSE_HEARTBEAT_SECONDS)
+        )
+        try:
+            # Send headers immediately so clients know the subscription is live.
+            yield ": connected\n\n"
+            while not subscription.closed:
+                try:
+                    data = subscription.queue.get(timeout=heartbeat)
+                except queue.Empty:
+                    yield ": keep-alive\n\n"
+                    continue
+                yield f"data: {json.dumps(data)}\n\n"
+        finally:
+            event_bus.unsubscribe(subscription)
 
-    return Response(event_stream(), mimetype="text/event-stream")
+    response = Response(event_stream(), mimetype="text/event-stream")
+    response.headers["Cache-Control"] = "no-cache"
+    response.headers["X-Accel-Buffering"] = "no"
+    return response
 
 
 @app.route("/export-cbom")
@@ -207,30 +435,23 @@ def export_cbom():
     ).fetchall()
     conn.close()
 
-    components = []
-    for row in rows:
-        # Don't fake key length if we don't have it.
-        components.append(
-            {
-                "type": "cryptographic-asset",
-                "name": f"process-{row['pid']}-cgroup-{row['container_id']}",
-                "cryptoProperties": {
-                    "assetType": "algorithm",
-                    "algorithmProperties": {"algorithmFamily": row["algorithm"]},
-                },
-            }
+    document = cbom.build_cbom(rows)
+    try:
+        cbom.validate_cbom(document)
+    except Exception as exc:
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "error": "generated CBOM failed CycloneDX 1.7 validation",
+                    "detail": str(exc),
+                }
+            ),
+            500,
         )
-    cbom = {
-        "bomFormat": "CycloneDX",
-        "specVersion": "1.7",
-        "metadata": {
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-            "component": {"type": "application", "name": "QFense-eBPF-Agent"},
-        },
-        "components": components,
-    }
+
     return Response(
-        json.dumps(cbom, indent=2),
+        json.dumps(document, indent=2),
         mimetype="application/json",
         headers={"Content-Disposition": "attachment;filename=qfense_cbom.json"},
     )

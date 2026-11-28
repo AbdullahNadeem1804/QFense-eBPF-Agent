@@ -110,7 +110,7 @@ static int handle_event(void *ctx, void *data, size_t data_sz) {
     snprintf(event_id, sizeof(event_id), "%s-%llu-%u-%llu",
              g_event_prefix, (unsigned long long)e->timestamp_ns, e->pid, seq);
 
-    fputs("{\"event_id\":", stdout);
+    fputs("{\"schema_version\":\"1.0\",\"event_id\":", stdout);
     print_json_string(stdout, event_id);
     printf(",\"event_type\":%u,\"action\":", (unsigned int)e->event_type);
     print_json_string(stdout, action);

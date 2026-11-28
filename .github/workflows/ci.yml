@@ -2,9 +2,9 @@ name: QFense CI
 
 on:
   push:
-    branches: [ "main", "feat/**" ]
+    branches: [ "main", "research", "feat/**" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "research" ]
 
 jobs:
   build-and-test:
@@ -28,7 +28,13 @@ jobs:
       run: |
         python3 -m unittest discover -s tests/phase0 -v
 
+    - name: Run Phase 1 Tests
+      run: |
+        python3 -m unittest discover -s tests/phase1 -v
+
     - name: Check Python Syntax
       run: |
         python3 -m py_compile web_dashboard.py
         python3 -m py_compile bridge.py
+        python3 -m py_compile cbom.py
+        python3 -m py_compile qfense_schema.py
