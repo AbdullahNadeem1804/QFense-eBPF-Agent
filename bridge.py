@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 import threading
@@ -30,6 +31,11 @@ DEFAULT_SELECTOR = "app=qfense-agent"
 DEFAULT_DASHBOARD_URL = "http://localhost:5000/api/v1/ingest"
 DEFAULT_SOURCE = "kubernetes-core-agent"
 DEFAULT_SPOOL_DIR = os.path.join(os.path.expanduser("~"), ".qfense", "bridge-spool")
+DEFAULT_CGROUP_ROOT = os.environ.get("QFENSE_CGROUP_ROOT", "/sys/fs/cgroup")
+DEFAULT_CGROUP_MAX_DEPTH = int(os.environ.get("QFENSE_CGROUP_MAX_DEPTH", "12"))
+DEFAULT_CGROUP_CACHE_SECONDS = float(
+    os.environ.get("QFENSE_CGROUP_CACHE_SECONDS", "5")
+)
 
 # Container runtimes embed a 64-hex-character container ID in the cgroup path.
 CONTAINER_ID_PATTERNS = (
@@ -66,13 +72,145 @@ class BridgeError(RuntimeError):
         super().__init__(message)
 
 
-def resolve_container_id(pid, proc_root="/proc"):
-    """Resolve a host PID to a container ID, or return an explicit state.
+# cgroup_id -> (expiry, path) for event-time attribution. Cgroup IDs are the
+# kernfs node IDs exposed by bpf_get_current_cgroup_id(), which are also the
+# inode numbers of the matching directories in the cgroup filesystem.
+_CGROUP_PATH_CACHE = {}
+_CGROUP_PATH_CACHE_LOCK = threading.Lock()
+
+
+def _coerce_cgroup_id(value):
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        cgroup_id = int(value)
+    except (TypeError, ValueError):
+        return None
+    if cgroup_id < 0:
+        return None
+    return cgroup_id
+
+
+def _walk_cgroup_tree(root, max_depth):
+    root = os.path.abspath(root)
+    root_depth = root.rstrip(os.sep).count(os.sep)
+    stack = [root]
+    while stack:
+        path = stack.pop()
+        try:
+            info = os.stat(path, follow_symlinks=False)
+        except OSError:
+            continue
+        if stat.S_ISDIR(info.st_mode):
+            yield path, info.st_ino
+        depth = path.rstrip(os.sep).count(os.sep) - root_depth
+        if depth >= max_depth:
+            continue
+        try:
+            with os.scandir(path) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(entry.path)
+                    except OSError:
+                        continue
+        except OSError:
+            continue
+
+
+def find_cgroup_path(
+    cgroup_id,
+    cgroup_root=DEFAULT_CGROUP_ROOT,
+    max_depth=DEFAULT_CGROUP_MAX_DEPTH,
+    cache_seconds=DEFAULT_CGROUP_CACHE_SECONDS,
+):
+    """Map an event-time cgroup ID to its cgroup directory, or ``None``.
+
+    The mapping is safe because it never guesses: a deleted cgroup produces
+    ``None`` and the caller must report ``UNRESOLVED``.
+    """
+    cgroup_id = _coerce_cgroup_id(cgroup_id)
+    if cgroup_id is None:
+        return None
+    root = os.path.abspath(cgroup_root)
+    key = (root, cgroup_id)
+    now = time.monotonic()
+    if cache_seconds > 0:
+        with _CGROUP_PATH_CACHE_LOCK:
+            cached = _CGROUP_PATH_CACHE.get(key)
+        if cached is not None and cached[0] > now:
+            return cached[1]
+
+    found = None
+    for path, inode in _walk_cgroup_tree(root, max_depth):
+        if inode == cgroup_id:
+            found = path
+            break
+
+    if cache_seconds > 0:
+        # A miss is cached briefly so a stream of events from an already
+        # deleted cgroup does not rescan the tree for every event.
+        ttl = cache_seconds if found is not None else min(1.0, cache_seconds)
+        with _CGROUP_PATH_CACHE_LOCK:
+            _CGROUP_PATH_CACHE[key] = (now + ttl, found)
+    return found
+
+
+def _classify_cgroup_path(path, cgroup_root):
+    """Classify a cgroup directory without inventing container identity."""
+    try:
+        relative = os.path.relpath(path, os.path.abspath(cgroup_root))
+    except ValueError:
+        relative = path
+    normalized = "/" + relative.replace(os.sep, "/")
+    if normalized == "/.":
+        normalized = "/"
+
+    for pattern in CONTAINER_ID_PATTERNS:
+        match = pattern.search(normalized)
+        if match:
+            return match.group(1)[:12]
+
+    if any(token in normalized for token in CONTAINER_CGROUP_TOKENS):
+        # It is containerized, but the ID format is not understood.
+        return "UNRESOLVED"
+    if any(normalized.startswith(prefix) for prefix in HOST_CGROUP_PREFIXES):
+        return "Host Process"
+    return "UNRESOLVED"
+
+
+def resolve_container_id(
+    pid,
+    proc_root="/proc",
+    cgroup_id=None,
+    cgroup_root=DEFAULT_CGROUP_ROOT,
+):
+    """Resolve a container identity, preferring the event-time cgroup ID.
+
+    ``cgroup_id`` is captured by the eBPF loader at the moment of the event, so
+    it remains valid after a short-lived process exits. When it is present, a
+    missing cgroup is reported as ``UNRESOLVED`` instead of falling back to a
+    possibly reused PID. Without an event-time ID, the legacy ``/proc`` lookup
+    is used.
 
     Returns "Host Process" only when the cgroup path is positively identified as
     a host systemd slice. Unknown or unparsable container cgroups return
     "UNRESOLVED"; they are never guessed to be host processes.
     """
+    if cgroup_id is not None:
+        event_cgroup_id = _coerce_cgroup_id(cgroup_id)
+        if event_cgroup_id is None:
+            # A present-but-invalid cgroup ID must not downgrade to a PID
+            # lookup that could race with PID reuse.
+            return "UNRESOLVED"
+        resolved_path = find_cgroup_path(event_cgroup_id, cgroup_root=cgroup_root)
+        if resolved_path is None:
+            # The cgroup was removed, or the ID is not ours to interpret. A
+            # /proc lookup now would race with PID reuse and could attribute the
+            # event to an unrelated container.
+            return "UNRESOLVED"
+        return _classify_cgroup_path(resolved_path, cgroup_root)
+
     if pid is None:
         return "UNRESOLVED"
 
@@ -136,6 +274,14 @@ def parse_event_line(line):
     return event
 
 
+def _resolve_container(resolver, pid, cgroup_id):
+    try:
+        return resolver(pid, cgroup_id=cgroup_id)
+    except TypeError:
+        # Backward-compatible custom resolvers take only the PID.
+        return resolver(pid)
+
+
 def enrich_event(event, source=DEFAULT_SOURCE, resolver=resolve_container_id):
     """Add container and source context without discarding loader provenance."""
     if not isinstance(event, dict):
@@ -143,7 +289,9 @@ def enrich_event(event, source=DEFAULT_SOURCE, resolver=resolve_container_id):
 
     enriched = dict(event)
     if not enriched.get("container"):
-        enriched["container"] = resolver(enriched.get("pid"))
+        enriched["container"] = _resolve_container(
+            resolver, enriched.get("pid"), enriched.get("cgroup_id")
+        )
     if not enriched.get("source"):
         enriched["source"] = source or "unknown"
     return enriched
@@ -226,6 +374,7 @@ class DurableSpool:
         self.directory = os.path.abspath(directory)
         self.failed_directory = os.path.join(self.directory, "failed")
         self.max_events = max_events
+        self._flush_lock = threading.Lock()
         os.makedirs(self.directory, exist_ok=True)
         os.makedirs(self.failed_directory, exist_ok=True)
 
@@ -299,6 +448,12 @@ class DurableSpool:
         return destination
 
     def flush(self, deliver, out=None):
+        # A periodic flusher and the stream-exit path may both call this.
+        # Serialize them so one spooled event is not delivered twice on purpose.
+        with self._flush_lock:
+            return self._flush_locked(deliver, out=out)
+
+    def _flush_locked(self, deliver, out=None):
         stats = {"delivered": 0, "quarantined": 0, "deferred": 0}
         for path in self.pending():
             try:
@@ -365,6 +520,77 @@ def flush_spool(
         )
 
     return spool.flush(deliver, out=out)
+
+
+class SpoolFlusher:
+    """Flush the durable spool periodically while a log stream is live.
+
+    Without this, an event spooled during a long-running stream is only retried
+    when the stream exits. The flusher is a daemon thread; ``stop`` is called on
+    every return path so normal shutdown still performs a final synchronous
+    flush.
+    """
+
+    def __init__(self, flush, interval, out=None, label="Periodic spool flush"):
+        if interval <= 0:
+            raise ValueError("interval must be positive")
+        self._flush = flush
+        self.interval = interval
+        self.out = out
+        self.label = label
+        self._stop = threading.Event()
+        self._thread = None
+        self._stats_lock = threading.Lock()
+        self.totals = {
+            "runs": 0,
+            "delivered": 0,
+            "quarantined": 0,
+            "deferred": 0,
+            "errors": 0,
+        }
+
+    def flush_once(self):
+        stats = self._flush()
+        with self._stats_lock:
+            self.totals["runs"] += 1
+            for key in ("delivered", "quarantined", "deferred"):
+                self.totals[key] += int(stats.get(key, 0))
+        return stats
+
+    def _run(self):
+        while not self._stop.wait(self.interval):
+            try:
+                stats = self.flush_once()
+            except Exception as exc:  # pragma: no cover - defensive thread guard
+                with self._stats_lock:
+                    self.totals["errors"] += 1
+                if self.out is not None:
+                    print(
+                        f"[!] {self.label} failed: {exc}",
+                        file=self.out,
+                        flush=True,
+                    )
+                continue
+            if self.out is not None and (
+                stats.get("delivered")
+                or stats.get("deferred")
+                or stats.get("quarantined")
+            ):
+                print(f"[*] {self.label}: {stats}", file=self.out, flush=True)
+
+    def start(self):
+        self._thread = threading.Thread(
+            target=self._run,
+            name="qfense-spool-flusher",
+            daemon=True,
+        )
+        self._thread.start()
+        return self
+
+    def stop(self, timeout=5.0):
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=timeout)
 
 
 def stream_events(
@@ -546,6 +772,15 @@ def build_parser():
         help="Maximum events retained in the outbox (default: 10000).",
     )
     parser.add_argument(
+        "--spool-flush-interval",
+        type=float,
+        default=float(os.environ.get("QFENSE_SPOOL_FLUSH_INTERVAL", "30")),
+        help=(
+            "Seconds between background spool flushes while streaming; "
+            "0 disables periodic flushing (default: 30)."
+        ),
+    )
+    parser.add_argument(
         "--reconnect-attempts",
         type=int,
         default=3,
@@ -724,76 +959,17 @@ def follow_kubectl(
         "duplicates": 0,
         "reconnects": 0,
     }
-    reconnect_attempt = 0
+    total["reconnects"] = 0
+    total["spool_flush_runs"] = 0
+    total["spool_flush_delivered"] = 0
+    consecutive_failures = 0
+    first_stream = True
 
-    while True:
-        if reconnect_attempt:
-            delay = args.reconnect_delay * (2 ** (reconnect_attempt - 1))
-            print(
-                f"[!] Reconnecting kubectl log stream in {delay:g}s "
-                f"({reconnect_attempt}/{args.reconnect_attempts})",
-                file=out,
-                flush=True,
-            )
-            sleep(delay)
+    flusher = None
+    if spool is not None and args.spool_flush_interval > 0:
 
-        try:
-            process = popen(
-                command,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                bufsize=1,
-                env=env,
-            )
-        except FileNotFoundError:
-            print(f"[FATAL] kubectl executable not found: {args.kubectl}", file=out)
-            return 2, total
-        except OSError as exc:
-            print(f"[FATAL] Could not start kubectl: {exc}", file=out)
-            return 2, total
-
-        def drain_stderr(process=process):
-            for line in process.stderr or ():
-                line = line.rstrip()
-                if line:
-                    print(f"[!] kubectl: {line}", file=out, flush=True)
-
-        stderr_thread = threading.Thread(target=drain_stderr, daemon=True)
-        stderr_thread.start()
-
-        interrupted = False
-        try:
-            stats = consume(
-                process.stdout,
-                args.dashboard_url,
-                source=args.source,
-                timeout=args.http_timeout,
-                post=post,
-                retries=args.max_retries,
-                retry_backoff=args.retry_backoff,
-                retry_backoff_max=args.retry_backoff_max,
-                sleep=sleep,
-                spool=spool,
-            )
-        except KeyboardInterrupt:
-            interrupted = True
-            stats = {}
-            process.terminate()
-
-        return_code = process.wait()
-        stderr_thread.join(timeout=2.0)
-
-        for key in total:
-            if key in stats:
-                total[key] += stats[key]
-
-        if interrupted:
-            print("[*] Bridge stopped by operator.", file=out)
-            return 0, total
-
-        if spool is not None:
-            flushed = flush_spool(
+        def background_flush():
+            return flush_spool(
                 spool,
                 args.dashboard_url,
                 timeout=args.http_timeout,
@@ -804,28 +980,147 @@ def follow_kubectl(
                 sleep=sleep,
                 out=out,
             )
-            if flushed["delivered"] or flushed["deferred"]:
-                print(f"[*] Spool flush after stream exit: {flushed}", file=out)
 
-        if return_code != 0:
-            print(
-                f"[!] kubectl log stream exited with status {return_code}",
-                file=out,
-                flush=True,
-            )
+        flusher = SpoolFlusher(
+            background_flush,
+            args.spool_flush_interval,
+            out=out,
+        ).start()
 
-        if reconnect_attempt >= args.reconnect_attempts:
+    try:
+        while True:
+            if not first_stream:
+                # Backoff is driven by the consecutive-failure streak, but a
+                # stream that delivered events still gets the base delay.
+                step = max(1, consecutive_failures)
+                delay = args.reconnect_delay * (2 ** (step - 1))
+                print(
+                    f"[!] Reconnecting kubectl log stream in {delay:g}s "
+                    f"(failure streak {consecutive_failures}/"
+                    f"{args.reconnect_attempts})",
+                    file=out,
+                    flush=True,
+                )
+                sleep(delay)
+            first_stream = False
+
+            try:
+                process = popen(
+                    command,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    bufsize=1,
+                    env=env,
+                )
+            except FileNotFoundError:
+                print(
+                    f"[FATAL] kubectl executable not found: {args.kubectl}",
+                    file=out,
+                )
+                return 2, total
+            except OSError as exc:
+                print(f"[FATAL] Could not start kubectl: {exc}", file=out)
+                return 2, total
+
+            def drain_stderr(process=process):
+                for line in process.stderr or ():
+                    line = line.rstrip()
+                    if line:
+                        print(f"[!] kubectl: {line}", file=out, flush=True)
+
+            stderr_thread = threading.Thread(target=drain_stderr, daemon=True)
+            stderr_thread.start()
+
+            interrupted = False
+            try:
+                stats = consume(
+                    process.stdout,
+                    args.dashboard_url,
+                    source=args.source,
+                    timeout=args.http_timeout,
+                    post=post,
+                    retries=args.max_retries,
+                    retry_backoff=args.retry_backoff,
+                    retry_backoff_max=args.retry_backoff_max,
+                    sleep=sleep,
+                    spool=spool,
+                )
+            except KeyboardInterrupt:
+                interrupted = True
+                stats = {}
+                process.terminate()
+
+            return_code = process.wait()
+            stderr_thread.join(timeout=2.0)
+
+            for key in total:
+                if key in stats:
+                    total[key] += stats[key]
+
+            if interrupted:
+                print("[*] Bridge stopped by operator.", file=out)
+                return 0, total
+
+            if spool is not None:
+                flushed = flush_spool(
+                    spool,
+                    args.dashboard_url,
+                    timeout=args.http_timeout,
+                    post=post,
+                    retries=args.max_retries,
+                    backoff=args.retry_backoff,
+                    backoff_max=args.retry_backoff_max,
+                    sleep=sleep,
+                    out=out,
+                )
+                if flushed["delivered"] or flushed["deferred"]:
+                    print(
+                        f"[*] Spool flush after stream exit: {flushed}", file=out
+                    )
+
+            # A stream that delivered at least one event was useful. Reset the
+            # failure streak so three healthy reconnects over the bridge's
+            # lifetime do not exhaust a budget meant for consecutive failures.
+            stream_succeeded = return_code == 0 or int(
+                stats.get("received", 0)
+            ) > 0
+            if stream_succeeded:
+                if consecutive_failures:
+                    print(
+                        "[*] kubectl log stream recovered; reconnect budget reset",
+                        file=out,
+                    )
+                consecutive_failures = 0
+            else:
+                consecutive_failures += 1
+
             if return_code != 0:
+                print(
+                    f"[!] kubectl log stream exited with status {return_code}",
+                    file=out,
+                    flush=True,
+                )
+
+            if return_code == 0:
+                break
+
+            if consecutive_failures > args.reconnect_attempts:
                 print(
                     f"[FATAL] kubectl log stream exited with status {return_code} "
                     "and reconnect attempts are exhausted",
                     file=out,
                 )
                 return (return_code if return_code > 0 else 2), total
-            break
 
-        reconnect_attempt += 1
-        total["reconnects"] = reconnect_attempt
+            total["reconnects"] += 1
+    finally:
+        if flusher is not None:
+            flusher.stop()
+            total["spool_flush_runs"] += flusher.totals["runs"]
+            total["spool_flush_delivered"] += flusher.totals["delivered"]
+            if flusher.totals["quarantined"]:
+                total["quarantined"] += flusher.totals["quarantined"]
 
     if spool is not None:
         total["spool_pending"] = spool.count()
