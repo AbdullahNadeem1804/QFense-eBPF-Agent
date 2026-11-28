@@ -63,7 +63,7 @@ Detailed evidence: [`phase1-followup/GAP1-POC.md`](phase1-followup/GAP1-POC.md).
 
 | Acceptance item | Evidence | Result |
 |---|---|---|
-| Host OpenSSL test | Host keygen produced 3 DaemonSet events (`raw/gap1/host-control.txt`) | PASS |
+| Host OpenSSL test | Host keygen produced 3 DaemonSet events (`phase1-followup/raw/gap1/host-control.txt`) | PASS |
 | Separate container-local OpenSSL test | 12 POC events from 4 keygens; 0 DaemonSet events for those keygens | PASS |
 | Proven library identity | `(dev, ino)` + SHA-256 table above; attach lines match maps | PASS |
 | Independent multi-container attribution | cgroup `34174` → pod 1 CID `50e166…`; cgroup `34239` → pod 2 CID `f88747…`; 6 events each | PASS |
