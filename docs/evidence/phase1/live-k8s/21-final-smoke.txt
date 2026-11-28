@@ -1,0 +1,30 @@
+date_utc=2026-11-28T19:58:30Z
+head=22b1a858f5984dc9e643c025cbc5c1fb26af4147
+dashboard_pid=362135
+--- first replay of real container events ---
+[*] Starting QFense Kubernetes log bridge (JSON mode)...
+[>] Accepted: Context Created - RSA (source=kubernetes-core-agent, container=UNRESOLVED, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536135091686-358526-9)
+[>] Accepted: Keygen Started - RSA (source=kubernetes-core-agent, container=UNRESOLVED, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536137043134-358526-10)
+[>] Accepted: Keygen Success - RSA (source=kubernetes-core-agent, container=UNRESOLVED, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536234073524-358526-11)
+[*] Replay complete: {'received': 3, 'delivered': 3, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 0}
+--- API after first replay ---
+rows 3
+cgroup_ids [31021]
+containers ['UNRESOLVED']
+schema_versions ['1.0']
+sources ['kubernetes-core-agent']
+agent_instances ['6259bdf5-ce0c-45af-8804-2af9ea1adb32']
+--- second replay (dedup) ---
+[*] Starting QFense Kubernetes log bridge (JSON mode)...
+[>] Accepted: Context Created - RSA (source=kubernetes-core-agent, container=UNRESOLVED, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536135091686-358526-9)
+[>] Accepted: Keygen Started - RSA (source=kubernetes-core-agent, container=UNRESOLVED, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536137043134-358526-10)
+[>] Accepted: Keygen Success - RSA (source=kubernetes-core-agent, container=UNRESOLVED, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536234073524-358526-11)
+[*] Replay complete: {'received': 3, 'delivered': 3, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 3}
+--- API after second replay ---
+rows 3
+unique_event_ids 3
+--- CBOM endpoint ---
+bomFormat CycloneDX
+specVersion 1.7
+components 1
+official_cyclonedx_1_7_validation True

@@ -281,6 +281,12 @@ Ran 68 tests in 1.479s
 OK
 ```
 
+The final acceptance rerun is `20-final-regression.txt`; it produced the same
+`COMPILE_OK`, 26 Phase 0 tests and 68 Phase 1 tests at the documentation head.
+A controlled replay of the real closure events (`21-final-smoke.txt`) then
+reconfirmed `cgroup_id=31021`, honest `UNRESOLVED` after cgroup deletion,
+`duplicates: 3` on replay and an official-schema-valid CBOM.
+
 Total: 94 tests, all passing. The original Phase 0 suite is unchanged at 26
 tests; Phase 1 grew from 46 to 68 with cgroup migration, event-time attribution,
 reconnect-streak, periodic-spool, concurrency and quarantine tests.
@@ -718,5 +724,7 @@ Closure live Kubernetes evidence (`docs/evidence/phase1/live-k8s/`):
 | `17-cbom-summary.txt` | CBOM official 1.7 validation and component names |
 | `18-cbom-endpoint.json` | `/export-cbom` response from the closure database, revalidated |
 | `19-clean-worktree.txt` | Clean detached worktree at the code commit: compile and 26 + 68 tests |
+| `20-final-regression.txt` | Final `py_compile` and 26 + 68 test run before acceptance |
+| `21-final-smoke.txt` | Controlled replay of the real closure events: cgroup persistence, honest `UNRESOLVED`, dedup and CBOM |
 
 Supporting decision record: `docs/SCHEMA_DECISIONS.md`.
