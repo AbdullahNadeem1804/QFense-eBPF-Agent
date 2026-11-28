@@ -1,0 +1,146 @@
+{
+  "global_start": "2026-11-28T21:25:58.009093Z",
+  "global_end": "2026-11-28T21:26:18.060881Z",
+  "phases": [
+    {
+      "name": "normal",
+      "start": "2026-11-28T21:26:00.417982Z",
+      "end": "2026-11-28T21:26:00.696563Z",
+      "spool": 0,
+      "recovery_seconds": 0.0,
+      "producer_ids": 6,
+      "producer_events": 6,
+      "recovered": 6,
+      "missing": []
+    },
+    {
+      "name": "collector_downtime",
+      "start": "2026-11-28T21:26:00.884457Z",
+      "end": "2026-11-28T21:26:01.349197Z",
+      "spool_during": 9,
+      "recovery_seconds": 0.402,
+      "producer_ids": 15,
+      "producer_events": 9,
+      "recovered": 9,
+      "missing": []
+    },
+    {
+      "name": "kubectl_kill",
+      "start": "2026-11-28T21:26:05.137356Z",
+      "end": "2026-11-28T21:26:05.694957Z",
+      "killed": [
+        378372
+      ],
+      "bridge_alive": true,
+      "recovery_seconds": 0.603,
+      "producer_ids": 6,
+      "producer_events": 6,
+      "recovered": 6,
+      "missing": []
+    },
+    {
+      "name": "api_connectivity",
+      "start": "2026-11-28T21:26:06.889936Z",
+      "end": "2026-11-28T21:26:07.503332Z",
+      "spool_during": 6,
+      "recovery_seconds": 0.201,
+      "producer_ids": 6,
+      "producer_events": 6,
+      "recovered": 6,
+      "missing": []
+    },
+    {
+      "name": "daemonset_restart_begin",
+      "start": "2026-11-28T21:26:11.247069Z",
+      "end": "2026-11-28T21:26:11.247089Z",
+      "returncode": 0,
+      "producer_events": 0,
+      "recovered": 0,
+      "missing": []
+    },
+    {
+      "name": "daemonset_restart_ready",
+      "start": "2026-11-28T21:26:14.630574Z",
+      "end": "2026-11-28T21:26:14.630588Z",
+      "pods": [
+        "qfense-agent-6pzdj"
+      ],
+      "producer_events": 0,
+      "recovered": 0,
+      "missing": []
+    },
+    {
+      "name": "after_restart",
+      "start": "2026-11-28T21:26:14.630594Z",
+      "end": "2026-11-28T21:26:14.964896Z",
+      "bridge_alive": true,
+      "recovery_seconds": 0.001,
+      "producer_ids": 6,
+      "producer_events": 6,
+      "recovered": 6,
+      "missing": []
+    },
+    {
+      "name": "duplicate_replay",
+      "start": "2026-11-28T21:26:15.773559Z",
+      "end": "2026-11-28T21:26:15.773573Z",
+      "replayed": 33,
+      "before_rows": 43,
+      "after_rows": 43,
+      "duplicates": 33,
+      "stderr": "[*] Replay complete: {'received': 33, 'delivered': 33, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 33}\n",
+      "producer_events": 0,
+      "recovered": 0,
+      "missing": []
+    },
+    {
+      "name": "spool_limit",
+      "start": "2026-11-28T21:26:16.810349Z",
+      "end": "2026-11-28T21:26:17.149172Z",
+      "producer_events": 9,
+      "spool_during": 5,
+      "spool_after": 0,
+      "recovered": 5,
+      "replay_stderr": "[!] Spool delivery deferred for event_id=d69d4fe3-63cb-4622-9358-e327c1a9ec50-456801841181447-379235-6: dashboard request failed: HTTPConnectionPool(host='127.0.0.1', port=5015): Max retries exceeded with url: /api/v1/ingest (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f61d00991b0>: Failed to establish a new connection: [Errno 111] Connection refused'))\n[*] Spool flush after replay: {'delivered': 0, 'quarantined': 0, 'deferred': 1}\n[*] Replay complete: {'received': 9, 'delivered': 0, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 9, 'retries': 0, 'spooled': 5, 'spool_errors': 4, 'quarantined': 0, 'duplicates': 0, 'spool_pending': 5}\n",
+      "flush_stderr": "[*] Spool flush before replay: {'delivered': 5, 'quarantined': 0, 'deferred': 0}\n[*] Replay complete: {'received': 0, 'delivered': 0, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 0, 'spool_pending': 0}\n",
+      "missing": [
+        "d69d4fe3-63cb-4622-9358-e327c1a9ec50-456802058888676-379236-11",
+        "d69d4fe3-63cb-4622-9358-e327c1a9ec50-456802062006624-379237-12",
+        "d69d4fe3-63cb-4622-9358-e327c1a9ec50-456802062836094-379237-13",
+        "d69d4fe3-63cb-4622-9358-e327c1a9ec50-456802177113134-379237-14"
+      ]
+    }
+  ],
+  "producer_events": 42,
+  "db_rows": 48,
+  "db_unique_event_ids": 48,
+  "recovered": 38,
+  "missing": [
+    "d69d4fe3-63cb-4622-9358-e327c1a9ec50-456802058888676-379236-11",
+    "d69d4fe3-63cb-4622-9358-e327c1a9ec50-456802062006624-379237-12",
+    "d69d4fe3-63cb-4622-9358-e327c1a9ec50-456802062836094-379237-13",
+    "d69d4fe3-63cb-4622-9358-e327c1a9ec50-456802177113134-379237-14"
+  ],
+  "extra_db_ids": [
+    "b71efa90-c996-4a4e-a793-697d8946b829-456481423679984-376204-11",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456481426718174-376205-12",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456481427584683-376205-13",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456481497992608-376205-14",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456525085895335-376306-15",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456525086767460-376306-16",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456525301188317-376306-17",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456608267096254-377619-18",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456608268290773-377619-19",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456608342100119-377619-20"
+  ],
+  "db_duplicate_rows": 0,
+  "spool_peak": 9,
+  "producer_sample": [
+    "b71efa90-c996-4a4e-a793-697d8946b829-456785450347620-378425-21",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456785451233089-378425-22",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456785532681109-378425-23",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456785536172139-378432-24",
+    "b71efa90-c996-4a4e-a793-697d8946b829-456785537007964-378432-25"
+  ]
+}
+SUMMARY_JSON /tmp/opencode/qfense-followup/faults/summary.json

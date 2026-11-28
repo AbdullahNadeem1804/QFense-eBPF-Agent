@@ -6,6 +6,7 @@ __pycache__/
 
 # C / eBPF build artifacts
 core-agent/loader
+core-agent/container_loader
 core-agent/probe.bpf.o
 core-agent/probe.skel.h
 core-agent/vmlinux.h

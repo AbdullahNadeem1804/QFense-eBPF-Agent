@@ -22,5 +22,9 @@ probe.skel.h: probe.bpf.c vmlinux.h probe.h
 loader: loader.c probe.skel.h probe.h
 	gcc $(CFLAGS) loader.c -o loader $(LDFLAGS)
 
+# Phase 1 follow-up POC: per-inode container-local OpenSSL attachment.
+container_loader: container_loader.c probe.skel.h probe.h
+	gcc $(CFLAGS) container_loader.c -o container_loader $(LDFLAGS)
+
 clean:
-	rm -f loader probe.bpf.o probe.skel.h vmlinux.h
+	rm -f loader container_loader probe.bpf.o probe.skel.h vmlinux.h

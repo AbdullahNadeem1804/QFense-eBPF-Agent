@@ -1,0 +1,10 @@
+daemonset_lines_before=24
+[attach] dev=107 ino=575783 pid=377252 map_path=/proc/377252/map_files/7fbaf86c0000-7fbaf8772000 mapped=/usr/lib/x86_64-linux-gnu/libcrypto.so.3 ctx=0x1a8370 keygen=0x1a9740
+[attach] dev=225 ino=690423 pid=377287 map_path=/proc/377287/map_files/7f7c46f03000-7f7c46fb5000 mapped=/opt/lib/libcrypto.so.3 ctx=0x1a8370 keygen=0x1a9740
+daemonset_lines_after=27
+daemonset_new_total=3
+host_control_daemonset_new=3
+--- detach ---
+[detach] dev=107 ino=575783 path=/proc/377252/map_files/7fbaf86c0000-7fbaf8772000 mapped=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
+[detach] dev=225 ino=690423 path=/proc/377287/map_files/7f7c46f03000-7f7c46fb5000 mapped=/opt/lib/libcrypto.so.3
+--- unsupported ---

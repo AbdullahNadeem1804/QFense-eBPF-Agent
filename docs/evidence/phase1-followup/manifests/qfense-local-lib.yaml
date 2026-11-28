@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qfense-local-lib
+  namespace: default
+  labels:
+    app: qfense-local-lib
+spec:
+  nodeName: qfense
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: probe
+    image: ubuntu:22.04
+    imagePullPolicy: IfNotPresent
+    command: ["/bin/sh", "-c", "exec sleep infinity"]
+    volumeMounts:
+    # Only the openssl executable is shared with the host. libcrypto.so.3 and
+    # libssl.so.3 stay as the container image's own files (separate inodes),
+    # which is the container-local library case Phase 1 did not cover.
+    - name: host-openssl
+      mountPath: /usr/local/bin/openssl
+      readOnly: true
+  volumes:
+  - name: host-openssl
+    hostPath:
+      path: /usr/bin/openssl
+      type: File

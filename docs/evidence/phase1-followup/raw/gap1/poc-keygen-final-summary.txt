@@ -1,0 +1,18 @@
+keygen_exit=0
+daemonset_lines_before=24
+daemonset_lines_after=24
+daemonset_new_lines=0
+--- poc output ---
+[*] Container-local library loader: source=container-local-poc node=qfense agent_instance=clib-poc-final libname=libcrypto.so.3 exclude=/lib/x86_64-linux-gnu/libcrypto.so.3
+[attach] dev=167 ino=575783 pid=367542 map_path=/proc/367542/map_files/7f36988d5000-7f3698987000 mapped=/usr/lib/x86_64-linux-gnu/libcrypto.so.3 ctx=0x1a8370 keygen=0x1a9740
+{"schema_version":"1.0","event_id":"clib-poc-final-454705126997500-367547-0","event_type":0,"action":"Context Created","pid":367547,"proc":"openssl","cgroup_id":31574,"algo":"RSA","timestamp_monotonic_ns":454705126997500,"clock_domain":"monotonic","source":"container-local-poc","node":"qfense","agent_instance":"clib-poc-final"}
+{"schema_version":"1.0","event_id":"clib-poc-final-454705127800631-367547-1","event_type":1,"action":"Keygen Started","pid":367547,"proc":"openssl","cgroup_id":31574,"algo":"RSA","timestamp_monotonic_ns":454705127800631,"clock_domain":"monotonic","source":"container-local-poc","node":"qfense","agent_instance":"clib-poc-final"}
+{"schema_version":"1.0","event_id":"clib-poc-final-454706129961010-367547-2","event_type":2,"action":"Keygen Success","pid":367547,"proc":"openssl","cgroup_id":31574,"algo":"RSA","timestamp_monotonic_ns":454706129961010,"clock_domain":"monotonic","source":"container-local-poc","node":"qfense","agent_instance":"clib-poc-final"}
+{"schema_version":"1.0","event_id":"clib-poc-final-454706132547131-367548-3","event_type":0,"action":"Context Created","pid":367548,"proc":"openssl","cgroup_id":31574,"algo":"RSA","timestamp_monotonic_ns":454706132547131,"clock_domain":"monotonic","source":"container-local-poc","node":"qfense","agent_instance":"clib-poc-final"}
+{"schema_version":"1.0","event_id":"clib-poc-final-454706133369080-367548-4","event_type":1,"action":"Keygen Started","pid":367548,"proc":"openssl","cgroup_id":31574,"algo":"RSA","timestamp_monotonic_ns":454706133369080,"clock_domain":"monotonic","source":"container-local-poc","node":"qfense","agent_instance":"clib-poc-final"}
+{"schema_version":"1.0","event_id":"clib-poc-final-454708737167599-367548-5","event_type":2,"action":"Keygen Success","pid":367548,"proc":"openssl","cgroup_id":31574,"algo":"RSA","timestamp_monotonic_ns":454708737167599,"clock_domain":"monotonic","source":"container-local-poc","node":"qfense","agent_instance":"clib-poc-final"}
+[detach] dev=167 ino=575783 path=/proc/367542/map_files/7f36988d5000-7f3698987000 mapped=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
+--- keygen client ---
+generated=1
+generated=2
+generated=3

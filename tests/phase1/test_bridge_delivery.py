@@ -251,6 +251,7 @@ class ReconnectTests(unittest.TestCase):
                 "0",
                 "--max-retries",
                 "0",
+                "--stop-on-clean-exit",
             ]
         )
         processes = [
@@ -276,6 +277,41 @@ class ReconnectTests(unittest.TestCase):
         self.assertEqual(stats["reconnects"], 1)
         self.assertEqual(posted, ["first", "second"])
         self.assertEqual(sleeps, [0.0])
+
+    def test_clean_stream_exit_reconnects_by_default(self):
+        # kubectl logs -f exits 0 when a DaemonSet pod is replaced. The bridge
+        # must reconnect rather than treat that as an operator shutdown.
+        args = bridge.build_parser().parse_args(
+            [
+                "--no-spool",
+                "--reconnect-attempts",
+                "0",
+                "--reconnect-delay",
+                "0",
+                "--max-retries",
+                "0",
+            ]
+        )
+        processes = [
+            FakeProcess(
+                [json.dumps(event(event_id="before-rollout")) + "\n"], 0
+            ),
+            FakeProcess([], 1),
+        ]
+        posted = []
+
+        return_code, stats = bridge.follow_kubectl(
+            args,
+            {},
+            popen=lambda *args, **kwargs: processes.pop(0),
+            sleep=lambda delay: None,
+            post=lambda item, url, timeout: posted.append(item["event_id"]),
+            out=io.StringIO(),
+        )
+
+        self.assertEqual(return_code, 1)
+        self.assertEqual(posted, ["before-rollout"])
+        self.assertEqual(stats["reconnects"], 1)
 
 
 class ForwardDuplicateTests(unittest.TestCase):

@@ -169,6 +169,7 @@ class ReconnectBudgetTests(unittest.TestCase):
                 "0",
                 "--max-retries",
                 "0",
+                "--stop-on-clean-exit",
             ]
         )
 
@@ -313,6 +314,7 @@ class SpoolRecoveryTests(unittest.TestCase):
                     "0",
                     "--max-retries",
                     "0",
+                    "--stop-on-clean-exit",
                 ]
             )
             process = FakeProcess([], 0)

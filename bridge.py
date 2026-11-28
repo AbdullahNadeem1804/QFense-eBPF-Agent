@@ -792,6 +792,15 @@ def build_parser():
         default=2.0,
         help="Initial reconnect delay in seconds (default: 2).",
     )
+    parser.add_argument(
+        "--stop-on-clean-exit",
+        action="store_true",
+        help=(
+            "Exit when kubectl logs ends with status 0. By default a clean "
+            "stream exit is treated as a pod replacement and reconnected, "
+            "because kubectl exits 0 when a followed DaemonSet pod terminates."
+        ),
+    )
     return parser
 
 
@@ -1102,7 +1111,11 @@ def follow_kubectl(
                     flush=True,
                 )
 
-            if return_code == 0:
+            # kubectl logs -f exits 0 when the followed pod terminates. During
+            # a DaemonSet rollout that is a normal replacement, not an operator
+            # shutdown, so reconnect by default. Operator interrupts are
+            # handled above and return without reaching this point.
+            if return_code == 0 and args.stop_on_clean_exit:
                 break
 
             if consecutive_failures > args.reconnect_attempts:
