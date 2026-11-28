@@ -1,0 +1,11 @@
+--- source: copy of the pre-fix live DB ---
+path=/tmp/opencode/qfense-live/qfense.db (copied before migration)
+rows_before 21
+migrations_before [1, 2, 3]
+cgroup_column_before False
+migrations_after [1, 2, 3, 4]
+rows_after 21
+cgroup_column_after True
+archive_has_cgroup True
+legacy_rows_with_null_cgroup 21
+rows_with_cgroup 0

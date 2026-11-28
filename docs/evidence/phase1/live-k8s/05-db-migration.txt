@@ -1,0 +1,49 @@
+--- schema_migrations ---
+1|phase0 provenance columns
+2|phase1 schema metadata columns
+3|phase1 event_id uniqueness with duplicate archive
+4|phase1 event-time cgroup_id persistence
+--- row counts (total|distinct_event_id|non_null_cgroup_id) ---
+3|3|3
+--- events columns ---
+0|id|INTEGER|0||1
+1|observed_at|TEXT|0||0
+2|pid|INTEGER|0||0
+3|cgroup_id|INTEGER|0||0
+4|process_name|TEXT|0||0
+5|container_id|TEXT|0||0
+6|event_type|INTEGER|0||0
+7|action|TEXT|0||0
+8|algorithm|TEXT|0||0
+9|risk|TEXT|0||0
+10|reason|TEXT|0||0
+11|event_id|TEXT|0||0
+12|timestamp_monotonic_ns|INTEGER|0||0
+13|clock_domain|TEXT|0||0
+14|source|TEXT|0||0
+15|node|TEXT|0||0
+16|agent_instance|TEXT|0||0
+17|schema_version|TEXT|0||0
+18|operation_id|TEXT|0||0
+--- archive columns ---
+0|archive_id|INTEGER|0||1
+1|archived_at|TEXT|1||0
+2|original_id|INTEGER|0||0
+3|observed_at|TEXT|0||0
+4|pid|INTEGER|0||0
+5|cgroup_id|INTEGER|0||0
+6|process_name|TEXT|0||0
+7|container_id|TEXT|0||0
+8|event_type|INTEGER|0||0
+9|action|TEXT|0||0
+10|algorithm|TEXT|0||0
+11|risk|TEXT|0||0
+12|reason|TEXT|0||0
+13|event_id|TEXT|0||0
+14|timestamp_monotonic_ns|INTEGER|0||0
+15|clock_domain|TEXT|0||0
+16|source|TEXT|0||0
+17|node|TEXT|0||0
+18|agent_instance|TEXT|0||0
+19|schema_version|TEXT|0||0
+20|operation_id|TEXT|0||0

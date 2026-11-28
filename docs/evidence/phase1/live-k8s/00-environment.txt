@@ -1,0 +1,17 @@
+date_utc=2026-11-28T19:33:06Z
+branch=research
+code_commit=6cd51be8d75695da1bc6b70f19e90bae84941642
+baseline_tag=qfense-phase1-complete@c25731bfa0db87facb585d8207a01771535d030b
+kernel=5.15.0-203-generic
+node=qfense
+node_runtime=containerd://2.3.7-k3s1
+daemonset=qfense-agent
+daemonset_image=qfense-core:v1
+pod=qfense-agent-gtxdt
+pod_image=qfense-core:v1
+pod_image_id=sha256:ea4fe78030634f81bbd5765085d91326a59ee943be876c0ec6245c942e11af49
+pod_uid=6259bdf5-ce0c-45af-8804-2af9ea1adb32
+pod_phase=Running
+agent_instance_env=metadata.uid
+source_env=kubernetes-core-agent
+node_name_env=spec.nodeName

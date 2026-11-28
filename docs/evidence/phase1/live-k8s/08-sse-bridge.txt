@@ -1,0 +1,5 @@
+[*] Starting QFense Kubernetes log bridge (JSON mode)...
+[>] Accepted: Context Created - X25519 (source=kubernetes-core-agent, container=bc3589e20556, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449614606567853-358731-12)
+[>] Accepted: Keygen Started - X25519 (source=kubernetes-core-agent, container=bc3589e20556, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449614607375312-358731-13)
+[>] Accepted: Keygen Success - X25519 (source=kubernetes-core-agent, container=bc3589e20556, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449614607452705-358731-14)
+[*] Replay complete: {'received': 3, 'delivered': 3, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 0}

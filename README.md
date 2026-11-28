@@ -31,7 +31,7 @@ QFense uses a decoupled architecture consisting of three main components:
 
 2. **Bridge (Python)**
 
-   The Python bridge consumes Kubernetes agent logs, parses the JSON events, and resolves host PIDs to container IDs using the `/proc` filesystem.
+   The Python bridge consumes Kubernetes agent logs, parses the JSON events, and resolves event-time `cgroup_id` values (with a legacy `/proc` fallback) to container IDs.
 
 3. **Control Plane (Flask and SQLite)**
 
@@ -77,7 +77,7 @@ The runtime telemetry pipeline works as follows:
 1. QFense attaches eBPF Uprobes to supported OpenSSL functions, including `EVP_PKEY_CTX_new_from_name` and `EVP_PKEY_generate`.
 2. The CO-RE C agent captures relevant events in kernel space and writes them to a BPF Ring Buffer.
 3. The agent reads events from the buffer and outputs structured JSON to `stdout`, which is available through Kubernetes container logs.
-4. The Python bridge consumes these logs, parses the JSON payloads, and resolves host PIDs to container IDs using `/proc/<pid>/cgroup`.
+4. The Python bridge consumes these logs, parses the JSON payloads, and resolves the event-time `cgroup_id` to a container ID. Legacy events without a `cgroup_id` fall back to `/proc/<pid>/cgroup`.
 5. The Flask control plane receives the events, applies the risk classification logic, stores the results, and streams updates to the dashboard using Server-Sent Events (SSE).
 
 ---
@@ -90,12 +90,24 @@ Each emitted event carries a versioned, strictly validated contract:
 |---|---|
 | `schema_version` | `"1.0"` for the strict Phase 1 contract. Unversioned pre-Phase-1 events are stored as legacy version `"0"`. |
 | `event_id` | Unique identifier for that emitted event. The three events from one RSA operation have three different IDs. |
+| `event_type` | `0` context created, `1` keygen started, `2` keygen success, `3` keygen failure. |
+| `action` | Human-readable enum: `Context Created`, `Keygen Started`, `Keygen Success`, `Keygen Failed`. |
+| `pid` | Process identifier. The loader records the thread-group ID (`bpf_get_current_pid_tgid() >> 32`). |
+| `proc` | Observed process name, e.g. `openssl`. |
+| `cgroup_id` | Event-time `bpf_get_current_cgroup_id()` value. Persisted through additive migration 4 so attribution survives after the process or container exits. Legacy rows remain `NULL`. |
+| `algo` | Observed algorithm string, e.g. `RSA` or `X25519`. Schemes are not inferred from generic names. |
 | `operation_id` | Optional correlation identifier. It is kept separate from `event_id`; the loader does not observe one, so it does not invent one. |
 | `timestamp_monotonic_ns` | `bpf_ktime_get_ns()` value: nanoseconds since boot. |
 | `clock_domain` | `monotonic`; this value is not UTC and must not be rendered as a wall-clock time. |
 | `source` | Sensor source, e.g. `host-core-agent` or `kubernetes-core-agent`. |
 | `node` | Kubernetes node name from the Downward API (`spec.nodeName`), or the operator-supplied value for a host run. |
 | `agent_instance` | Agent instance identity: pod UID in Kubernetes, or a boot/PID-derived value for a host run. |
+| `container` | Bridge-added attribution: a 12-character container ID, `Host Process`, or `UNRESOLVED`. Persisted as `container_id` and returned by the API. |
+
+`docs/SCHEMA_DECISIONS.md` records the A/B/C decision for every required evidence
+field, including fields that are deliberately represented indirectly (observed
+symbol, event status) or not added to v1 (separate `tgid`, standalone
+`evidence`).
 
 Example from a real host event:
 
@@ -137,17 +149,30 @@ This approach makes the inventory more meaningful by associating risk classifica
 
 ## Process and Container Attribution
 
-The Python bridge uses kernel process identifiers to associate cryptographic events with their originating workloads.
+The Python bridge uses event-time kernel metadata to associate cryptographic
+events with their originating workloads.
 
-It reads `/proc/<pid>/cgroup` to identify the container associated with a process.
+Each v1 event carries the `cgroup_id` captured by the eBPF loader with
+`bpf_get_current_cgroup_id()` at the moment of the event. The bridge maps that
+ID to the matching cgroup directory under `/sys/fs/cgroup` and derives the
+container identity from the path. Because the ID is captured in the kernel, the
+mapping still works after a short-lived `openssl` process exits. The mapping is
+also persisted in SQLite, so historical rows keep the ID that was observed at
+event time.
 
-The attribution logic currently handles three scenarios:
+The attribution logic handles these states:
 
-- **Container Identified:** When a matching container ID is found, QFense records the container identifier. The dashboard displays its 12-character short form, such as `a1b2c3d4e5f6`.
-- **Host Process:** When the process's cgroup path is positively identified as a host systemd slice (for example `/user.slice/...` or `/system.slice/...`), it is identified as `Host Process`.
-- **UNRESOLVED:** When a short-lived process exits before the bridge can inspect its `/proc` entry, or when the cgroup format is not understood, the container attribution cannot be completed. QFense reports `UNRESOLVED` instead of assigning an incorrect container ID or guessing that the process is a host process.
+- **Container Identified:** When the cgroup path maps to a container ID, QFense records the 12-character short form, such as `bc3589e20556`.
+- **Host Process:** When the cgroup path is positively identified as a host systemd slice (for example `/user.slice/...` or `/system.slice/...`), it is identified as `Host Process`.
+- **UNRESOLVED:** When the cgroup has already been removed, the cgroup format is not understood, or the event predates `cgroup_id`, attribution cannot be completed. QFense reports `UNRESOLVED` instead of assigning an incorrect container ID or guessing that the process is a host process.
 
-The unresolved state is intentional. It preserves the distinction between confirmed attribution and events for which process metadata is no longer available. The resolver still runs after the event is read, so a process that exits quickly is reported as `UNRESOLVED`; event-time cgroup capture and PID-reuse handling are Phase 2 work.
+The unresolved state is intentional. When an event carries a `cgroup_id`, the
+bridge does not fall back to a possibly reused PID if that cgroup is gone; it
+returns `UNRESOLVED`. Legacy events without a `cgroup_id` still use the
+`/proc/<pid>/cgroup` lookup. The live evidence in
+`docs/evidence/phase1/live-k8s/` shows a real container workload attributed to
+`bc3589e20556` after the generating process had exited, and the same replay
+returning `UNRESOLVED` after the pod cgroup was deleted.
 
 ---
 
@@ -157,7 +182,13 @@ The current implementation instruments the host's OpenSSL 3 library.
 
 Containerized applications may use their own isolated copies of `libcrypto.so.3`. As a result, OpenSSL operations executed inside a pod are not necessarily visible to the current host-level instrumentation.
 
-Addressing this requires dynamic library discovery and tracking of library-loading activity, including `openat` syscall events.
+Phase 1 validated the container attribution path with a real pod that bound the
+host `libcrypto.so.3` inode into the container. The deployed loader observed the
+container's `openssl` process, the bridge attributed the event to the container's
+cgroup, and SQLite/API/SSE preserved `cgroup_id` and the container ID. That test
+does not claim that arbitrary container-local library copies are visible.
+Addressing those requires dynamic library discovery and tracking of
+library-loading activity, including `openat` syscall events.
 
 This functionality is currently part of the project roadmap.
 
@@ -368,12 +399,14 @@ The following production-hardening components are not yet complete:
 - [x] Phase 1 idempotent `event_id` persistence with additive duplicate archive
 - [x] Phase 1 bridge retry/backoff, durable outbox and kubectl stream reconnection
 - [x] Phase 1 bounded per-client SSE fan-out
+- [x] Phase 1 event-time `cgroup_id` persistence and safe container attribution, validated on a live container workload
+- [x] Phase 1 periodic spool flushing while a log stream is live
 - [x] Phase 1 official CycloneDX 1.7 schema-valid CBOM export and validation
+- [x] Phase 1 live DaemonSet rollout with Downward API provenance (`source`, `node`, `agent_instance`)
 
 ### Partial
 
-- [ ] Process and container attribution — bridge-side cgroup lookup exists, but event-time cgroup capture, PID-reuse handling and container-library instrumentation are not validated (Phase 2).
-- [ ] Live DaemonSet rollout of the Phase 1 loader — the image tar is built and saved, but importing it into K3s requires the operator's passwordless/privileged command; the running pod still uses the old image.
+- [ ] Container-local library instrumentation — event-time `cgroup_id` attribution and safe PID-reuse behavior are now validated, but arbitrary container-local `libcrypto.so.3` copies still require dynamic library discovery (Phase 2).
 
 ### Planned
 
