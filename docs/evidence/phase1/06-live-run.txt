@@ -1,0 +1,72 @@
+downtime_events 3
+=== replay 1 (new events) ===
+replay1_exit=0
+=== replay 1 (new events) ===
+[*] Starting QFense Kubernetes log bridge (JSON mode)...
+[>] Accepted: Context Created - RSA (source=host-docker-core-agent, container=UNRESOLVED, event_id=phase1-1795876270-431898780576082-334650-0)
+[>] Accepted: Keygen Started - RSA (source=host-docker-core-agent, container=UNRESOLVED, event_id=phase1-1795876270-431898782554744-334650-1)
+[>] Accepted: Keygen Success - RSA (source=host-docker-core-agent, container=UNRESOLVED, event_id=phase1-1795876270-431898909808997-334650-2)
+[*] Replay complete: {'received': 3, 'delivered': 3, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 0, 'spool_pending': 0}
+replay1_exit=0
+=== api count after replay 1 ===
+rows 3
+ids ['phase1-1795876270-431898909808997-334650-2', 'phase1-1795876270-431898782554744-334650-1', 'phase1-1795876270-431898780576082-334650-0']
+=== replay 2 (duplicate replay) ===
+replay2_exit=0
+=== replay 2 (duplicate replay) ===
+[*] Starting QFense Kubernetes log bridge (JSON mode)...
+[>] Accepted: Context Created - RSA (source=host-docker-core-agent, container=UNRESOLVED, event_id=phase1-1795876270-431898780576082-334650-0)
+[>] Accepted: Keygen Started - RSA (source=host-docker-core-agent, container=UNRESOLVED, event_id=phase1-1795876270-431898782554744-334650-1)
+[>] Accepted: Keygen Success - RSA (source=host-docker-core-agent, container=UNRESOLVED, event_id=phase1-1795876270-431898909808997-334650-2)
+[*] Replay complete: {'received': 3, 'delivered': 3, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 3, 'spool_pending': 0}
+replay2_exit=0
+=== api count after replay 2 ===
+rows 3
+duplicate_ids 0
+=== two SSE clients ===
+connected_clients ['client-a', 'client-b']
+post_status 200 {'duplicate': False, 'event_id': 'sse-live-event-1', 'status': 'success'}
+received [('client-a', {'pid': 4242, 'proc': 'openssl', 'algo': 'RSA', 'event_type': 2, 'action': 'Keygen Success', 'container': 'Host Process', 'risk': 'HIGH', 'reason': 'Quantum-vulnerable RSA key generated', 'event_id': 'sse-live-event-1', 'timestamp_monotonic_ns': 123456789, 'clock_domain': 'monotonic', 'source': 'host-core-agent', 'node': 'qfense', 'agent_instance': 'sse-live', 'schema_version': '1.0', 'operation_id': None}), ('client-b', {'pid': 4242, 'proc': 'openssl', 'algo': 'RSA', 'event_type': 2, 'action': 'Keygen Success', 'container': 'Host Process', 'risk': 'HIGH', 'reason': 'Quantum-vulnerable RSA key generated', 'event_id': 'sse-live-event-1', 'timestamp_monotonic_ns': 123456789, 'clock_domain': 'monotonic', 'source': 'host-core-agent', 'node': 'qfense', 'agent_instance': 'sse-live', 'schema_version': '1.0', 'operation_id': None})]
+errors []
+sse_two_clients=PASS
+=== stop server and replay into downtime ===
+downtime_exit=1
+spool_pending_after_downtime=3
+=== stop server and replay into downtime ===
+[*] Starting QFense Kubernetes log bridge (JSON mode)...
+[!] Delivery retry 1/1 for event_id=phase1-1795876270-431898780576082-334650-0-downtime in 0.05s: dashboard request failed: HTTPConnectionPool(host='127.0.0.1', port=5012): Max retries exceeded with url: /api/v1/ingest (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3dfbcbf880>: Failed to establish a new connection: [Errno 111] Connection refused'))
+[!] Delivery failed for event_id=phase1-1795876270-431898780576082-334650-0-downtime: dashboard request failed: HTTPConnectionPool(host='127.0.0.1', port=5012): Max retries exceeded with url: /api/v1/ingest (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3dfbcbdc60>: Failed to establish a new connection: [Errno 111] Connection refused'))
+[!] Delivery retry 1/1 for event_id=phase1-1795876270-431898782554744-334650-1-downtime in 0.05s: dashboard request failed: HTTPConnectionPool(host='127.0.0.1', port=5012): Max retries exceeded with url: /api/v1/ingest (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3dfbb18100>: Failed to establish a new connection: [Errno 111] Connection refused'))
+[!] Delivery failed for event_id=phase1-1795876270-431898782554744-334650-1-downtime: dashboard request failed: HTTPConnectionPool(host='127.0.0.1', port=5012): Max retries exceeded with url: /api/v1/ingest (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3dfbb18850>: Failed to establish a new connection: [Errno 111] Connection refused'))
+[!] Delivery retry 1/1 for event_id=phase1-1795876270-431898909808997-334650-2-downtime in 0.05s: dashboard request failed: HTTPConnectionPool(host='127.0.0.1', port=5012): Max retries exceeded with url: /api/v1/ingest (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3dfbb18fa0>: Failed to establish a new connection: [Errno 111] Connection refused'))
+[!] Delivery failed for event_id=phase1-1795876270-431898909808997-334650-2-downtime: dashboard request failed: HTTPConnectionPool(host='127.0.0.1', port=5012): Max retries exceeded with url: /api/v1/ingest (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3dfbcbe380>: Failed to establish a new connection: [Errno 111] Connection refused'))
+[!] Delivery retry 1/1 for event_id=phase1-1795876270-431898780576082-334650-0-downtime in 0.05s: dashboard request failed: HTTPConnectionPool(host='127.0.0.1', port=5012): Max retries exceeded with url: /api/v1/ingest (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3dfbcbe860>: Failed to establish a new connection: [Errno 111] Connection refused'))
+[!] Spool delivery deferred for event_id=phase1-1795876270-431898780576082-334650-0-downtime: dashboard request failed: HTTPConnectionPool(host='127.0.0.1', port=5012): Max retries exceeded with url: /api/v1/ingest (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3dfbb181c0>: Failed to establish a new connection: [Errno 111] Connection refused'))
+[*] Spool flush after replay: {'delivered': 0, 'quarantined': 0, 'deferred': 1}
+[*] Replay complete: {'received': 3, 'delivered': 0, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 3, 'retries': 3, 'spooled': 3, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 0, 'spool_pending': 3}
+downtime_exit=1
+spool_pending_after_downtime=3
+=== restart server and flush spool ===
+restart_flush_exit=0
+spool_pending_after_flush=0
+=== restart server and flush spool ===
+[*] Starting QFense Kubernetes log bridge (JSON mode)...
+[*] Spool flush before replay: {'delivered': 3, 'quarantined': 0, 'deferred': 0}
+[*] Replay complete: {'received': 0, 'delivered': 0, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 0, 'spool_pending': 0}
+restart_flush_exit=0
+spool_pending_after_flush=0
+=== final api count ===
+rows 7
+unique_ids 7
+schema_versions ['1.0']
+containers ['Host Process', 'UNRESOLVED']
+=== cbom export and official validation ===
+bomFormat CycloneDX
+specVersion 1.7
+components 3
+component qfense-algorithm-10 {'primitive': 'unknown', 'cryptoFunctions': ['keygen']}
+component qfense-algorithm-7 {'primitive': 'unknown', 'cryptoFunctions': ['keygen']}
+component qfense-algorithm-3 {'primitive': 'unknown', 'cryptoFunctions': ['keygen']}
+official_cyclonedx_1_7_validation True
+generic_rsa_family_not_inferred=PASS
+=== live evidence complete ===

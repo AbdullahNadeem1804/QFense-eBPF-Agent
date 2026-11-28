@@ -1,0 +1,4 @@
+bpftool btf dump file /sys/kernel/btf/vmlinux format c > vmlinux.h
+clang -g -O2 -ffile-prefix-map=/home/abdullah/QFense-eBPF-Agent/core-agent=. -target bpf -D__TARGET_ARCH_x86 -I/usr/include -c probe.bpf.c -o probe.bpf.o
+bpftool gen skeleton probe.bpf.o > probe.skel.h
+gcc -g -Wall -O2 -ffile-prefix-map=/home/abdullah/QFense-eBPF-Agent/core-agent=. loader.c -o loader -lbpf -lelf -lz

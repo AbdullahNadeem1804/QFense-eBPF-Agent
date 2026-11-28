@@ -1,0 +1,53 @@
+test_duplicate_response_is_counted_not_delivered_twice (test_bridge_delivery.ForwardDuplicateTests) ... ok
+test_kubectl_stream_is_reconnected_after_exit (test_bridge_delivery.ReconnectTests) ... [>] Accepted: Keygen Success - RSA (source=host-core-agent, container=UNRESOLVED, event_id=first)
+[>] Accepted: Keygen Success - RSA (source=host-core-agent, container=UNRESOLVED, event_id=second)
+ok
+test_forward_event_classifies_http_errors (test_bridge_delivery.RetryTests) ... ok
+test_forward_event_timeout_is_retryable (test_bridge_delivery.RetryTests) ... ok
+test_permanent_failure_is_not_retried (test_bridge_delivery.RetryTests) ... ok
+test_transient_failures_are_retried_then_delivered (test_bridge_delivery.RetryTests) ... ok
+test_permanent_rejection_quarantines_without_blocking (test_bridge_delivery.SpoolTests) ... ok
+test_spool_is_bounded (test_bridge_delivery.SpoolTests) ... ok
+test_spool_survives_restart_and_flushes (test_bridge_delivery.SpoolTests) ... ok
+test_api_downtime_spools_and_later_restart_delivers (test_bridge_delivery.StreamTests) ... ok
+test_invalid_v1_event_is_not_posted (test_bridge_delivery.StreamTests) ... ok
+test_legacy_event_is_still_forwarded (test_bridge_delivery.StreamTests) ... ok
+test_exact_observed_family_is_preserved (test_cbom.CbomTests) ... ok
+test_export_route_returns_schema_valid_bom (test_cbom.CbomTests) ... ok
+test_generated_bom_validates_against_official_1_7_schema (test_cbom.CbomTests) ... ok
+test_generic_rsa_is_not_mapped_to_an_invented_scheme (test_cbom.CbomTests) ... ok
+test_validator_rejects_the_phase0_rsa_family_defect (test_cbom.CbomTests) ... ok
+test_concurrent_inserts_of_same_event_id_create_one_row (test_dedup_migration.DedupApiTests) ... ok
+test_distinct_event_ids_are_all_kept (test_dedup_migration.DedupApiTests) ... ok
+test_duplicate_event_id_inserts_once_and_is_idempotent (test_dedup_migration.DedupApiTests) ... ok
+test_duplicate_is_not_published_to_sse (test_dedup_migration.DedupApiTests) ... ok
+test_legacy_rows_without_event_id_are_preserved (test_dedup_migration.MigrationTests) ... ok
+test_phase0_duplicates_are_archived_and_uniqueness_is_enforced (test_dedup_migration.MigrationTests) ... ok
+test_invalid_v1_event_is_rejected_with_400 (test_event_schema.ApiValidationTests) ... ok
+test_legacy_event_is_stored_as_version_zero (test_event_schema.ApiValidationTests) ... ok
+test_malformed_json_is_rejected_with_400 (test_event_schema.ApiValidationTests) ... ok
+test_operation_id_is_preserved_separately_from_event_id (test_event_schema.ApiValidationTests) ... ok
+test_unknown_version_is_rejected_with_400 (test_event_schema.ApiValidationTests) ... ok
+test_v1_event_is_persisted_with_version (test_event_schema.ApiValidationTests) ... ok
+test_legacy_bad_event_id_type_is_rejected (test_event_schema.SchemaUnitTests) ... ok
+test_missing_required_field_is_rejected (test_event_schema.SchemaUnitTests) ... ok
+test_non_object_is_rejected (test_event_schema.SchemaUnitTests) ... ok
+test_rsa_event_remains_valid_v1 (test_event_schema.SchemaUnitTests) ... ok
+test_unknown_field_is_rejected_by_strict_v1 (test_event_schema.SchemaUnitTests) ... ok
+test_unsupported_schema_version_is_rejected (test_event_schema.SchemaUnitTests) ... ok
+test_unversioned_legacy_event_is_accepted (test_event_schema.SchemaUnitTests) ... ok
+test_valid_v1_event_is_accepted (test_event_schema.SchemaUnitTests) ... ok
+test_wrong_type_and_range_are_rejected (test_event_schema.SchemaUnitTests) ... ok
+test_bridge_rejects_invalid_v1_before_api (test_pipeline.V1PipelineTests) ... ok
+test_legacy_live_agent_event_still_reaches_database (test_pipeline.V1PipelineTests) ... ok
+test_three_v1_events_survive_and_replay_is_deduplicated (test_pipeline.V1PipelineTests) ... ok
+test_ingest_publishes_only_new_events (test_sse.EventBusTests) ... ok
+test_multiple_clients_each_receive_the_event (test_sse.EventBusTests) ... ok
+test_one_client_does_not_consume_another_clients_event (test_sse.EventBusTests) ... ok
+test_slow_client_is_bounded_and_drops_oldest (test_sse.EventBusTests) ... ok
+test_stream_route_declares_sse_response (test_sse.EventBusTests) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 1.754s
+
+OK

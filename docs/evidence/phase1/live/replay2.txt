@@ -1,0 +1,7 @@
+=== replay 2 (duplicate replay) ===
+[*] Starting QFense Kubernetes log bridge (JSON mode)...
+[>] Accepted: Context Created - RSA (source=host-docker-core-agent, container=UNRESOLVED, event_id=phase1-1795876270-431898780576082-334650-0)
+[>] Accepted: Keygen Started - RSA (source=host-docker-core-agent, container=UNRESOLVED, event_id=phase1-1795876270-431898782554744-334650-1)
+[>] Accepted: Keygen Success - RSA (source=host-docker-core-agent, container=UNRESOLVED, event_id=phase1-1795876270-431898909808997-334650-2)
+[*] Replay complete: {'received': 3, 'delivered': 3, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 3, 'spool_pending': 0}
+replay2_exit=0

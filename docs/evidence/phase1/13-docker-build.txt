@@ -1,0 +1,21 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  2.908MB
+Step 1/5 : FROM ubuntu:22.04
+ ---> 74b12b11ffa5
+Step 2/5 : RUN apt-get update && apt-get install -y     libbpf0     libelf1     zlib1g     && rm -rf /var/lib/apt/lists/*
+ ---> Using cache
+ ---> b177ba99303c
+Step 3/5 : WORKDIR /app
+ ---> Using cache
+ ---> 3adbce04c136
+Step 4/5 : COPY loader /app/loader
+ ---> e4f6255b98e4
+Step 5/5 : CMD ["./loader"]
+ ---> Running in c4c8028acfc0
+ ---> Removed intermediate container c4c8028acfc0
+ ---> d8141e6d3634
+Successfully built d8141e6d3634
+Successfully tagged qfense-core:v1

@@ -1,0 +1,6 @@
+=== restart server and flush spool ===
+[*] Starting QFense Kubernetes log bridge (JSON mode)...
+[*] Spool flush before replay: {'delivered': 3, 'quarantined': 0, 'deferred': 0}
+[*] Replay complete: {'received': 0, 'delivered': 0, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 0, 'spool_pending': 0}
+restart_flush_exit=0
+spool_pending_after_flush=0

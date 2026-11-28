@@ -1,0 +1,17 @@
+=== 2026-11-28T14:57:15Z ===
+--- ds env ---
+--- pod env ---
+--- pod labels/uid ---
+3313a182-bd97-40f2-982d-a0f2131ad5a7
+2026-11-28T13:39:50Z
+--- recent logs ---
+{"event_type":0,"action":"Context Created","pid":334650,"proc":"openssl","cgroup_id":26464,"algo":"RSA"}
+{"event_type":1,"action":"Keygen Started","pid":334650,"proc":"openssl","cgroup_id":26464,"algo":"RSA"}
+{"event_type":2,"action":"Keygen Success","pid":334650,"proc":"openssl","cgroup_id":26464,"algo":"RSA"}
+{"event_type":0,"action":"Context Created","pid":336540,"proc":"openssl","cgroup_id":26464,"algo":"RSA"}
+{"event_type":1,"action":"Keygen Started","pid":336540,"proc":"openssl","cgroup_id":26464,"algo":"RSA"}
+{"event_type":2,"action":"Keygen Success","pid":336540,"proc":"openssl","cgroup_id":26464,"algo":"RSA"}
+--- ds image/pods ---
+ds_image=qfense-core:v1
+NAME                 READY   STATUS    RESTARTS   AGE   IP              NODE     NOMINATED NODE   READINESS GATES
+qfense-agent-7wkxs   1/1     Running   0          77m   172.27.24.103   qfense   <none>           <none>

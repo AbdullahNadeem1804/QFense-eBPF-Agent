@@ -1,0 +1,9 @@
+[*] Provenance: source=host-docker-core-agent node=qfense agent_instance=phase1-1795876270
+[*] Event clock domain: monotonic (bpf_ktime_get_ns, nanoseconds since boot)
+[*] Found EVP_PKEY_CTX_new_from_name at offset: 0x1a8370
+[*] Found EVP_PKEY_generate at offset: 0x1a9740
+[*] eBPF uprobes manually attached successfully using offsets!
+QFense CO-RE Agent running. Press Ctrl+C to exit.
+{"schema_version":"1.0","event_id":"phase1-1795876270-431898780576082-334650-0","event_type":0,"action":"Context Created","pid":334650,"proc":"openssl","cgroup_id":26464,"algo":"RSA","timestamp_monotonic_ns":431898780576082,"clock_domain":"monotonic","source":"host-docker-core-agent","node":"qfense","agent_instance":"phase1-1795876270"}
+{"schema_version":"1.0","event_id":"phase1-1795876270-431898782554744-334650-1","event_type":1,"action":"Keygen Started","pid":334650,"proc":"openssl","cgroup_id":26464,"algo":"RSA","timestamp_monotonic_ns":431898782554744,"clock_domain":"monotonic","source":"host-docker-core-agent","node":"qfense","agent_instance":"phase1-1795876270"}
+{"schema_version":"1.0","event_id":"phase1-1795876270-431898909808997-334650-2","event_type":2,"action":"Keygen Success","pid":334650,"proc":"openssl","cgroup_id":26464,"algo":"RSA","timestamp_monotonic_ns":431898909808997,"clock_domain":"monotonic","source":"host-docker-core-agent","node":"qfense","agent_instance":"phase1-1795876270"}

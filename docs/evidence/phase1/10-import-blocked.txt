@@ -1,0 +1,2 @@
+sudo: a password is required
+import_exit=1

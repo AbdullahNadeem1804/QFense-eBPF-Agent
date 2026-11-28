@@ -1,0 +1,9 @@
+[*] Provenance: source=kubernetes-core-agent node=qfense agent_instance=93f10a34-da48-4e2a-9976-23960c906bff
+[*] Event clock domain: monotonic (bpf_ktime_get_ns, nanoseconds since boot)
+[*] Found EVP_PKEY_CTX_new_from_name at offset: 0x1a8370
+[*] Found EVP_PKEY_generate at offset: 0x1a9740
+[*] eBPF uprobes manually attached successfully using offsets!
+QFense CO-RE Agent running. Press Ctrl+C to exit.
+{"schema_version":"1.0","event_id":"93f10a34-da48-4e2a-9976-23960c906bff-432667626459660-336540-0","event_type":0,"action":"Context Created","pid":336540,"proc":"openssl","cgroup_id":26464,"algo":"RSA","timestamp_monotonic_ns":432667626459660,"clock_domain":"monotonic","source":"kubernetes-core-agent","node":"qfense","agent_instance":"93f10a34-da48-4e2a-9976-23960c906bff"}
+{"schema_version":"1.0","event_id":"93f10a34-da48-4e2a-9976-23960c906bff-432667627289987-336540-1","event_type":1,"action":"Keygen Started","pid":336540,"proc":"openssl","cgroup_id":26464,"algo":"RSA","timestamp_monotonic_ns":432667627289987,"clock_domain":"monotonic","source":"kubernetes-core-agent","node":"qfense","agent_instance":"93f10a34-da48-4e2a-9976-23960c906bff"}
+{"schema_version":"1.0","event_id":"93f10a34-da48-4e2a-9976-23960c906bff-432667728607117-336540-2","event_type":2,"action":"Keygen Success","pid":336540,"proc":"openssl","cgroup_id":26464,"algo":"RSA","timestamp_monotonic_ns":432667728607117,"clock_domain":"monotonic","source":"kubernetes-core-agent","node":"qfense","agent_instance":"93f10a34-da48-4e2a-9976-23960c906bff"}
