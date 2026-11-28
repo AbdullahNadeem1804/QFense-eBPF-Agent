@@ -156,12 +156,18 @@ class MigrationTests(unittest.TestCase):
             row[0] for row in conn.execute("SELECT version FROM schema_migrations ORDER BY version")
         ]
         indexes = {row[1] for row in conn.execute("PRAGMA index_list(events)")}
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(events)")}
+        archive_columns = {
+            row[1] for row in conn.execute("PRAGMA table_info(events_dedup_archive)")
+        }
         conn.close()
 
         self.assertEqual(events, [("e1", 1, "RSA"), ("e2", 2, "EC")])
         self.assertEqual(archived, [("e1", 1, "RSA")])
-        self.assertEqual(migrations, [1, 2, 3])
+        self.assertEqual(migrations, [1, 2, 3, 4])
         self.assertIn("ux_events_event_id", indexes)
+        self.assertIn("cgroup_id", columns)
+        self.assertIn("cgroup_id", archive_columns)
 
         # Re-running init_db is idempotent.
         wd.init_db(path)

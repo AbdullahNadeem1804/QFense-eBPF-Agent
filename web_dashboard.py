@@ -6,8 +6,9 @@ Phase 1 adds a strict, versioned event contract, idempotent persistence keyed by
 official CycloneDX 1.7 schema-valid CBOM export.
 
 Existing API paths and response shapes remain backward compatible. Unversioned
-events from the still-deployed pre-Phase-1 agent are accepted as legacy events
-and stored with ``schema_version = "0"``.
+events from pre-Phase-1 agents remain accepted as legacy events and are stored
+with ``schema_version = "0"``. Event-time ``cgroup_id`` is preserved through
+ingestion, SQLite, the duplicate archive and the read API.
 """
 
 import datetime
@@ -30,7 +31,7 @@ SSE_HEARTBEAT_SECONDS = float(os.environ.get("QFENSE_SSE_HEARTBEAT", "15"))
 BASE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    observed_at TEXT, pid INTEGER, process_name TEXT,
+    observed_at TEXT, pid INTEGER, cgroup_id INTEGER, process_name TEXT,
     container_id TEXT, event_type INTEGER, action TEXT,
     algorithm TEXT, risk TEXT, reason TEXT,
     event_id TEXT, timestamp_monotonic_ns INTEGER, clock_domain TEXT,
@@ -58,6 +59,7 @@ PHASE1_COLUMNS = {
 EVENT_COLUMNS = (
     "observed_at",
     "pid",
+    "cgroup_id",
     "process_name",
     "container_id",
     "event_type",
@@ -80,7 +82,7 @@ CREATE TABLE IF NOT EXISTS events_dedup_archive (
     archive_id INTEGER PRIMARY KEY AUTOINCREMENT,
     archived_at TEXT NOT NULL,
     original_id INTEGER,
-    observed_at TEXT, pid INTEGER, process_name TEXT,
+    observed_at TEXT, pid INTEGER, cgroup_id INTEGER, process_name TEXT,
     container_id TEXT, event_type INTEGER, action TEXT,
     algorithm TEXT, risk TEXT, reason TEXT,
     event_id TEXT, timestamp_monotonic_ns INTEGER, clock_domain TEXT,
@@ -104,8 +106,12 @@ def _utc_now():
     )
 
 
+def _table_columns(conn, table):
+    return {row[1] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+
+
 def _column_names(conn):
-    return {row[1] for row in conn.execute("PRAGMA table_info(events)").fetchall()}
+    return _table_columns(conn, "events")
 
 
 def _migrate_provenance(conn):
@@ -122,6 +128,19 @@ def _migrate_phase1_columns(conn):
             conn.execute(f"ALTER TABLE events ADD COLUMN {name} {declaration}")
 
 
+def _migrate_cgroup_id(conn):
+    """Add event-time ``cgroup_id`` to the live table and the dedup archive.
+
+    The agent records ``bpf_get_current_cgroup_id()`` at event time. Older
+    databases and archive rows predate the column; they keep NULL rather than a
+    guessed value so consumers can distinguish "unknown" from a real cgroup.
+    """
+    conn.execute(ARCHIVE_SCHEMA)
+    for table in ("events", "events_dedup_archive"):
+        if "cgroup_id" not in _table_columns(conn, table):
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN cgroup_id INTEGER")
+
+
 def _migrate_event_id_uniqueness(conn):
     """Archive duplicate event_ids, then enforce uniqueness additively.
 
@@ -130,7 +149,10 @@ def _migrate_event_id_uniqueness(conn):
     without an event_id are left alone because they cannot be deduplicated.
     """
     conn.execute(ARCHIVE_SCHEMA)
-    columns = ", ".join(EVENT_COLUMNS)
+    # Only copy columns that already exist so this migration also works for a
+    # database that stopped at version 2, before ``cgroup_id`` was added.
+    existing = _column_names(conn) & _table_columns(conn, "events_dedup_archive")
+    columns = ", ".join(name for name in EVENT_COLUMNS if name in existing)
     duplicate_predicate = """
         event_id IS NOT NULL AND event_id <> ''
         AND EXISTS (
@@ -161,6 +183,7 @@ MIGRATIONS = (
     (1, "phase0 provenance columns", _migrate_provenance),
     (2, "phase1 schema metadata columns", _migrate_phase1_columns),
     (3, "phase1 event_id uniqueness with duplicate archive", _migrate_event_id_uniqueness),
+    (4, "phase1 event-time cgroup_id persistence", _migrate_cgroup_id),
 )
 
 
@@ -368,6 +391,7 @@ def ingest_event():
 
     payload = {
         "pid": data.get("pid"),
+        "cgroup_id": _optional_int(data.get("cgroup_id")),
         "proc": data.get("proc"),
         "algo": algo,
         "event_type": data.get("event_type"),
