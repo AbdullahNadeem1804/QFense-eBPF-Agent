@@ -21,6 +21,7 @@ import threading
 from flask import Flask, Response, jsonify, render_template, request
 
 import cbom
+import risk_engine
 from qfense_schema import EventValidationError, LEGACY_SCHEMA_VERSION, validate_event
 
 app = Flask(__name__)
@@ -36,7 +37,8 @@ CREATE TABLE IF NOT EXISTS events (
     algorithm TEXT, risk TEXT, reason TEXT,
     event_id TEXT, timestamp_monotonic_ns INTEGER, clock_domain TEXT,
     source TEXT, node TEXT, agent_instance TEXT,
-    schema_version TEXT, operation_id TEXT
+    schema_version TEXT, operation_id TEXT,
+    assessment TEXT, assessment_version TEXT
 )
 """
 
@@ -74,6 +76,14 @@ PHASE2_COLUMNS = {
     "pod_name": "TEXT",
 }
 
+# Columns added by Phase 5. The full explainable assessment is stored as JSON.
+# `risk` and `reason` remain the short compatibility projection used by the
+# existing dashboard and API consumers.
+PHASE5_COLUMNS = {
+    "assessment": "TEXT",
+    "assessment_version": "TEXT",
+}
+
 EVENT_COLUMNS = (
     "observed_at",
     "pid",
@@ -105,6 +115,8 @@ EVENT_COLUMNS = (
     "pod_uid",
     "namespace",
     "pod_name",
+    "assessment",
+    "assessment_version",
 )
 
 ARCHIVE_SCHEMA = """
@@ -121,7 +133,8 @@ CREATE TABLE IF NOT EXISTS events_dedup_archive (
     tgid INTEGER, tid INTEGER, process_start_time_ns INTEGER,
     process_identity TEXT, library_id INTEGER, library_path TEXT,
     library_dev INTEGER, library_ino INTEGER, container_full_id TEXT,
-    pod_uid TEXT, namespace TEXT, pod_name TEXT
+    pod_uid TEXT, namespace TEXT, pod_name TEXT,
+    assessment TEXT, assessment_version TEXT
 )
 """
 
@@ -190,6 +203,20 @@ def _migrate_phase2_columns(conn):
                 conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {declaration}")
 
 
+def _migrate_phase5_columns(conn):
+    """Add the explainable assessment column without touching existing rows.
+
+    Existing rows keep NULL. Recomputing an old assessment now would apply a
+    newer ruleset to older evidence, which Phase 5 deliberately avoids.
+    """
+    conn.execute(ARCHIVE_SCHEMA)
+    for table in ("events", "events_dedup_archive"):
+        existing = _table_columns(conn, table)
+        for name, declaration in PHASE5_COLUMNS.items():
+            if name not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {declaration}")
+
+
 def _migrate_event_id_uniqueness(conn):
     """Archive duplicate event_ids, then enforce uniqueness additively.
 
@@ -234,6 +261,7 @@ MIGRATIONS = (
     (3, "phase1 event_id uniqueness with duplicate archive", _migrate_event_id_uniqueness),
     (4, "phase1 event-time cgroup_id persistence", _migrate_cgroup_id),
     (5, "phase2 process, library and workload identity columns", _migrate_phase2_columns),
+    (6, "phase5 explainable risk assessment column", _migrate_phase5_columns),
 )
 
 
@@ -309,29 +337,36 @@ def save_event_to_db(payload, db_path=None):
     return inserted
 
 
-# --- Risk Engine ---
+# --- Risk Engine (Phase 5 adapter) ---
 def calculate_risk(algo, action):
-    algo_upper = str(algo).upper()
-    if any(
-        pqc in algo_upper
-        for pqc in ["ML-KEM", "KYBER", "ML-DSA", "DILITHIUM", "SLH-DSA", "FALCON"]
-    ):
-        return "PQC_OBSERVED", "Post-quantum family observed"
-    if action == "Context Created":
-        return "INFO", "Algorithm context requested (no key generated)"
-    if action == "Keygen Failed":
-        return "INFO", "Key generation failed"
-    if action == "Keygen Started":
-        if "RSA" in algo_upper:
-            return "MEDIUM", "RSA keygen initiated"
-        if any(ec in algo_upper for ec in ["EC", "X25519"]):
-            return "MEDIUM", "EC keygen initiated"
-    if action == "Keygen Success":
-        if "RSA" in algo_upper:
-            return "HIGH", "Quantum-vulnerable RSA key generated"
-        if any(ec in algo_upper for ec in ["EC", "X25519"]):
-            return "MEDIUM", "Quantum-vulnerable EC key generated"
-    return "INFO", f"Unclassified: {algo}"
+    """Backward-compatible projection of the evidence-aware assessment.
+
+    Phase 5 replaced the old action/algorithm lookup with the versioned
+    ``risk_engine``. This function keeps the historical two-value signature for
+    callers that only want the short severity and reason. Full evidence,
+    confidence, rule and recommendation detail is available through
+    ``risk_engine.assess_event`` and the stored ``assessment`` column.
+    """
+    assessment = risk_engine.assess_event({"algo": algo, "action": action})
+    return assessment["severity"], assessment["severity_reason"]
+
+
+def _assessment_for_event(data):
+    """Assess one validated raw event without modifying the event."""
+    return risk_engine.assess_event(data)
+
+
+def _event_row_for_api(row):
+    """Return a row with the stored assessment decoded for API consumers."""
+    item = dict(row)
+    stored = item.get("assessment")
+    if stored:
+        try:
+            item["assessment"] = json.loads(stored)
+        except (TypeError, ValueError):
+            # Keep the raw string visible rather than hiding a corrupt value.
+            pass
+    return item
 
 
 # --- SSE fan-out ---
@@ -412,7 +447,83 @@ def get_events():
     conn.row_factory = sqlite3.Row
     rows = conn.execute("SELECT * FROM events ORDER BY id DESC LIMIT 50").fetchall()
     conn.close()
-    return jsonify([dict(row) for row in rows])
+    return jsonify([_event_row_for_api(row) for row in rows])
+
+
+@app.route("/api/v1/risk/rules")
+def get_risk_rules():
+    """Expose the active rule catalogue, version and ruleset hash."""
+    return jsonify(risk_engine.ruleset_manifest())
+
+
+@app.route("/api/v1/assess", methods=["POST"])
+def assess_observation():
+    """Assess raw event(s) without persisting them.
+
+    This is the separation boundary: the observation and ingest paths are
+    unchanged, while callers can request an explanation for an event or an
+    explicit event sequence. Verified key parameters are intentionally not
+    accepted over HTTP; this endpoint cannot turn a network claim into
+    ``key_parameters.verified = true``.
+    """
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "error": "request body must be a JSON object",
+                }
+            ),
+            400,
+        )
+
+    raw_events = data.get("events")
+    if raw_events is None:
+        raw_events = [data]
+    if not isinstance(raw_events, list) or not raw_events:
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "error": "events must be a non-empty list of event objects",
+                }
+            ),
+            400,
+        )
+    if len(raw_events) > 1000:
+        return (
+            jsonify(
+                {
+                    "status": "error",
+                    "error": "at most 1000 events may be assessed at once",
+                }
+            ),
+            400,
+        )
+
+    for event in raw_events:
+        if not isinstance(event, dict):
+            return (
+                jsonify(
+                    {
+                        "status": "error",
+                        "error": "every entry in events must be an object",
+                    }
+                ),
+                400,
+            )
+        try:
+            validate_event(event)
+        except EventValidationError as exc:
+            return jsonify(exc.as_dict()), 400
+
+    try:
+        assessment = risk_engine.assess_events(raw_events)
+    except risk_engine.EvidenceError as exc:
+        return jsonify({"status": "error", "error": str(exc)}), 400
+
+    return jsonify({"status": "success", "assessment": assessment})
 
 
 @app.route("/api/v1/ingest", methods=["POST"])
@@ -437,7 +548,9 @@ def ingest_event():
     algo = data.get("algo", "Unknown")
     action = data.get("action", "Unknown")
 
-    risk, reason = calculate_risk(algo, action)
+    assessment = _assessment_for_event(data)
+    risk = assessment["severity"]
+    reason = assessment["severity_reason"]
 
     payload = {
         "pid": data.get("pid"),
@@ -450,6 +563,8 @@ def ingest_event():
         "container_full_id": data.get("container_id"),
         "risk": risk,
         "reason": reason,
+        "assessment": json.dumps(assessment, sort_keys=True),
+        "assessment_version": assessment["assessment_version"],
         # Provenance is preserved verbatim, never invented.
         "event_id": data.get("event_id"),
         "timestamp_monotonic_ns": _optional_int(data.get("timestamp_monotonic_ns")),
@@ -476,7 +591,11 @@ def ingest_event():
     }
     inserted = save_event_to_db(payload)
     if inserted:
-        event_bus.publish(payload)
+        # SQLite stores the assessment as JSON text; SSE consumers get the
+        # decoded document without a second parse on the client.
+        stream_payload = dict(payload)
+        stream_payload["assessment"] = assessment
+        event_bus.publish(stream_payload)
     return (
         jsonify(
             {

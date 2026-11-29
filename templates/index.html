@@ -65,9 +65,12 @@
 
             // Risk logic
             let riskClass = "bg-gray-700 text-gray-300";
+            if (data.risk === "CRITICAL") riskClass = "bg-fuchsia-900 text-fuchsia-200 border border-fuchsia-700";
             if (data.risk === "HIGH") riskClass = "bg-red-900 text-red-300 border border-red-700";
             if (data.risk === "MEDIUM") riskClass = "bg-orange-900 text-orange-300 border border-orange-700";
+            if (data.risk === "LOW") riskClass = "bg-yellow-900 text-yellow-200 border border-yellow-700";
             if (data.risk === "PQC_OBSERVED") riskClass = "bg-blue-900 text-blue-300 border border-blue-700";
+            if (data.risk === "UNKNOWN") riskClass = "bg-slate-800 text-slate-300 border border-slate-500";
             if (data.risk === "INFO") riskClass = "bg-gray-700 text-gray-300 border border-gray-600";
 
             // Action logic
@@ -108,6 +111,9 @@
             const riskCell = document.createElement('td');
             riskCell.className = "py-3 px-4";
             riskCell.appendChild(makeBadge(`px-2 py-1 rounded text-xs font-bold ${riskClass}`, riskName));
+            if (data.assessment && data.assessment.explanation) {
+                riskCell.title = data.assessment.explanation;
+            }
 
             row.appendChild(timeCell);
             row.appendChild(actionCell);

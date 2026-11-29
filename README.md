@@ -134,16 +134,35 @@ One of the main design considerations in QFense is distinguishing between crypto
 
 A process requesting an algorithm context does not necessarily mean that a cryptographic key has been generated. Treating both events equally would introduce unnecessary alerts and inaccurate asset reporting.
 
-The current risk engine uses the following classifications:
+Phase 5 separates the raw observation from the risk assessment. The agent and
+bridge still produce the same events. The control plane normalizes each
+observation, classifies the algorithm family, applies a versioned rule
+catalogue, and stores an explainable assessment alongside the short `risk` and
+`reason` projection. Full methodology, evidence and limitations:
+[`docs/evidence/PHASE5.md`](docs/evidence/PHASE5.md).
 
-| Event | Severity | Description |
+| Observation | Severity | Reasoning |
 |---|---|---|
-| Context Created | INFO | OpenSSL requested an algorithm context. No key generation has been confirmed. |
-| Keygen Started | MEDIUM | A key generation operation has started, but successful completion has not yet been confirmed. |
-| Keygen Success | HIGH | Key generation completed successfully. The generated key may represent a quantum-vulnerable cryptographic asset. |
-| PQC_OBSERVED | INFO | A supported post-quantum algorithm, such as ML-KEM, was observed. Its presence alone does not establish secure configuration. |
+| Context Created, no outcome | INFO | Intent only; no key material is indicated. |
+| Keygen Started, no outcome | MEDIUM | Potential exposure is unresolved, not confirmed; confidence is capped at medium. |
+| Keygen Failed | LOW | No usable key is indicated; a failure is not a security control. |
+| Keygen Success, RSA/ECC/XDH/EdDSA/DH/DSA | HIGH | Algorithm-level quantum exposure (Shor). Key size, scheme, usage and lifetime are unobserved. |
+| Keygen Success, ML-KEM/ML-DSA/SLH-DSA/FN-DSA | INFO | Post-quantum family observed. This is not a safety or compliance claim. |
+| Unknown family, unsupported action, or conflicting evidence | UNKNOWN | The evidence does not support a direction; the assessment says why. |
+| Verified weak key parameters | CRITICAL | Only when parameters arrive as separately verified evidence; the live agent does not observe them. |
 
-This approach makes the inventory more meaningful by associating risk classifications with observed execution evidence rather than simply detecting algorithm references.
+Severity is an algorithm-level assessment of the observed operation, not an
+exploit prediction. Confidence (high/medium/low/unknown) describes the strength
+and completeness of the evidence for that claim; it is not a probability of
+compromise. Every assessment carries its rule and ruleset versions, a ruleset
+hash, per-factor confidence values, explicit unknowns, evidence references and a
+migration or verification recommendation. Generic RSA key generation is never
+expanded into a specific padding scheme or key size, and observing a
+post-quantum algorithm does not establish compliance.
+
+The active catalogue is available at `GET /api/v1/risk/rules`, and
+`POST /api/v1/assess` returns an assessment for a raw event or an explicit
+sequence without persisting it.
 
 ---
 
@@ -431,6 +450,7 @@ The following production-hardening components are not yet complete:
 - [x] Phase 1 periodic spool flushing while a log stream is live
 - [x] Phase 1 official CycloneDX 1.7 schema-valid CBOM export and validation
 - [x] Phase 1 live DaemonSet rollout with Downward API provenance (`source`, `node`, `agent_instance`)
+- [x] Phase 5 evidence-aware cryptographic risk intelligence (normalization, classification, versioned rules, confidence, recommendations, explainable assessments)
 
 ### Partial
 
@@ -458,13 +478,16 @@ QFense-eBPF-Agent/
 │   └── Flask HTML/JS templates
 ├── schemas/
 │   ├── event-v1.schema.json
+│   ├── assessment-v1.schema.json  # Phase 5 assessment contract
 │   ├── correlation-v1.schema.json  # Phase 3 correlation result
 │   └── cyclonedx/            # vendored official CycloneDX 1.7 schemas
 ├── tests/
 │   ├── phase0/
 │   ├── phase1/
 │   ├── phase2/
-│   └── phase3/               # correlation fixtures, tests, evaluation
+│   ├── phase3/               # correlation fixtures, tests, evaluation
+│   └── phase5/               # risk engine, confidence and integration tests
+├── risk_engine/              # Phase 5 evidence-aware risk intelligence
 ├── bridge.py
 ├── cbom.py
 ├── correlation.py
