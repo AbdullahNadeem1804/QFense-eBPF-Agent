@@ -232,6 +232,32 @@ Static source-code and filesystem scanners (such as `cbomkit` or `QFense-CBOM-Sc
 * **Uncover Runtime Blind Spots:** Detect cryptographic operations executed by short-lived processes or unindexed binaries missed during static scans.
 * **Prioritize PQC Remediation:** Focus post-quantum migration efforts on active, high-exposure cryptographic paths rather than unused dependencies.
 
+### Phase 3: static/runtime correlation
+
+`correlation.py` links a scanner CycloneDX CBOM to runtime observations and
+classifies drift as `STATIC_ONLY`, `RUNTIME_ONLY`, `MATCHED`,
+`VERSION_MISMATCH`, `ALGORITHM_MISMATCH` or `UNRESOLVED`. Matching requires
+explicit library/pod/container identity; algorithm-name overlap alone is not
+enough. Unknown versions are never invented, and `STATIC_ONLY` means "not
+observed in the supplied window", not "unused".
+
+```bash
+python3 correlation.py \
+  --static static-bom.json \
+  --runtime events.jsonl \
+  --window-start-ns 1000 --window-end-ns 2000 \
+  --json correlation.json \
+  --report correlation.md \
+  --cyclonedx correlation.cdx.json
+```
+
+`--runtime` accepts JSON, JSONL or the dashboard SQLite database. The result
+conforms to `schemas/correlation-v1.schema.json`. The current scanner emits no
+versions or runtime identity, so a real baseline run is expected to be mostly
+or entirely `UNRESOLVED`; `docs/evidence/PHASE3.md` records the measured
+baseline and the controlled evaluation.
+
+
 ## Performance Benchmarking (Preliminary, Not Validated)
 
 An early measurement compared one baseline run (agent disabled) with one active run (agent enabled) while generating 100 RSA-2048 keys with OpenSSL.
@@ -432,12 +458,16 @@ QFense-eBPF-Agent/
 │   └── Flask HTML/JS templates
 ├── schemas/
 │   ├── event-v1.schema.json
+│   ├── correlation-v1.schema.json  # Phase 3 correlation result
 │   └── cyclonedx/            # vendored official CycloneDX 1.7 schemas
 ├── tests/
 │   ├── phase0/
-│   └── phase1/
+│   ├── phase1/
+│   ├── phase2/
+│   └── phase3/               # correlation fixtures, tests, evaluation
 ├── bridge.py
 ├── cbom.py
+├── correlation.py
 ├── qfense_schema.py
 ├── daemonset.yaml
 ├── web_dashboard.py

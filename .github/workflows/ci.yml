@@ -32,9 +32,19 @@ jobs:
       run: |
         python3 -m unittest discover -s tests/phase1 -v
 
+    - name: Run Phase 2 Tests
+      run: |
+        python3 -m unittest discover -s tests/phase2 -v
+
+    - name: Run Phase 3 Tests
+      run: |
+        python3 -m unittest discover -s tests/phase3 -v
+        python3 tests/phase3/evaluate.py --repetitions 5
+
     - name: Check Python Syntax
       run: |
         python3 -m py_compile web_dashboard.py
         python3 -m py_compile bridge.py
         python3 -m py_compile cbom.py
         python3 -m py_compile qfense_schema.py
+        python3 -m py_compile correlation.py

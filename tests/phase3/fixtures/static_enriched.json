@@ -1,0 +1,390 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000003",
+  "metadata": {
+    "timestamp": "2026-11-29T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "QFense",
+        "name": "phase3-controlled-fixture"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-pod-a",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "services/payments/rsa_keys.py"
+        },
+        {
+          "name": "line_number",
+          "value": "10"
+        },
+        {
+          "name": "library_path",
+          "value": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3"
+        },
+        {
+          "name": "pod_uid",
+          "value": "11111111-1111-4111-8111-111111111111"
+        },
+        {
+          "name": "container_id",
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "version": "3.0.2",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-ec-pod-b",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "services/tls/ec_keys.py"
+        },
+        {
+          "name": "line_number",
+          "value": "9"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/lib/libcrypto.so.3"
+        },
+        {
+          "name": "pod_uid",
+          "value": "22222222-2222-4222-8222-222222222222"
+        },
+        {
+          "name": "container_id",
+          "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "version": "3.0.2"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-pod-d",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "services/payments/legacy_rsa.py"
+        },
+        {
+          "name": "line_number",
+          "value": "20"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/legacy/libcrypto.so.1.1"
+        },
+        {
+          "name": "pod_uid",
+          "value": "44444444-4444-4444-8444-444444444444"
+        },
+        {
+          "name": "container_id",
+          "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ],
+      "version": "1.1.1"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-pod-e",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "services/mixed/algorithm.py"
+        },
+        {
+          "name": "line_number",
+          "value": "30"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/mixed/libcrypto.so.3"
+        },
+        {
+          "name": "pod_uid",
+          "value": "55555555-5555-4555-8555-555555555555"
+        },
+        {
+          "name": "container_id",
+          "value": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        }
+      ],
+      "version": "3.0.2"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-ambig-1",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "services/ambiguous/a.py"
+        },
+        {
+          "name": "line_number",
+          "value": "4"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/ambig/libcrypto.so.3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-ambig-2",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Java"
+        },
+        {
+          "name": "file_location",
+          "value": "services/ambiguous/B.java"
+        },
+        {
+          "name": "line_number",
+          "value": "7"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/ambig/libcrypto.so.3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-shared-lib",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "services/shared/keygen.py"
+        },
+        {
+          "name": "line_number",
+          "value": "11"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/shared/libcrypto.so.3"
+        }
+      ],
+      "version": "3.0.2"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-nometa",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "services/missing_metadata/keygen.py"
+        },
+        {
+          "name": "line_number",
+          "value": "6"
+        }
+      ],
+      "version": "3.0.2"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-host",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "host/openssl_client.c"
+        },
+        {
+          "name": "line_number",
+          "value": "25"
+        },
+        {
+          "name": "library_path",
+          "value": "/lib/x86_64-linux-gnu/libcrypto.so.3"
+        }
+      ],
+      "version": "3.0.2"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-pod-k",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Go"
+        },
+        {
+          "name": "file_location",
+          "value": "services/idle/keygen.go"
+        },
+        {
+          "name": "line_number",
+          "value": "15"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/k/libcrypto.so.3"
+        },
+        {
+          "name": "pod_uid",
+          "value": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        },
+        {
+          "name": "container_id",
+          "value": "4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "version": "3.0.2"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-version-unknown",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "services/unversioned/keygen.py"
+        },
+        {
+          "name": "line_number",
+          "value": "12"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/nover/libcrypto.so.3"
+        },
+        {
+          "name": "pod_uid",
+          "value": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        },
+        {
+          "name": "container_id",
+          "value": "3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-pod-n",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "services/workload_only/keygen.py"
+        },
+        {
+          "name": "line_number",
+          "value": "8"
+        },
+        {
+          "name": "pod_uid",
+          "value": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+        },
+        {
+          "name": "container_id",
+          "value": "5555555555555555555555555555555555555555555555555555555555555555"
+        }
+      ],
+      "version": "3.0.2"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "static-rsa-incomparable",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "services/rolling/keygen.py"
+        },
+        {
+          "name": "line_number",
+          "value": "18"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/weird/libcrypto.so.3"
+        },
+        {
+          "name": "pod_uid",
+          "value": "ffffffff-ffff-4fff-8fff-ffffffffffff"
+        },
+        {
+          "name": "container_id",
+          "value": "7777777777777777777777777777777777777777777777777777777777777777"
+        }
+      ],
+      "version": "rolling"
+    }
+  ]
+}

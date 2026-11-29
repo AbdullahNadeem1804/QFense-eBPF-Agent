@@ -1,0 +1,234 @@
+{
+  "generated_at": "2026-11-29T18:01:01.835441Z",
+  "engine_schema": "qfense-correlation/1.0",
+  "controlled": {
+    "description": "Synthetic enriched inventory with explicit library, pod and container identity plus known drift cases.",
+    "inputs": {
+      "static": "/home/abdullah/QFense-eBPF-Agent/tests/phase3/fixtures/static_enriched.json",
+      "runtime": "/home/abdullah/QFense-eBPF-Agent/tests/phase3/fixtures/runtime_controlled.jsonl",
+      "static_spec_version": "1.6",
+      "static_components_total": 13,
+      "static_components_used": 13,
+      "static_components_skipped": 0,
+      "runtime_records_total": 14,
+      "runtime_records_selected": 13,
+      "actions": [
+        "Keygen Success"
+      ]
+    },
+    "monitoring_window": {
+      "start_ns": 1000,
+      "end_ns": 2000,
+      "source": "explicit",
+      "records_total": 14,
+      "records_selected": 13,
+      "records_excluded": {
+        "before_window": 1
+      },
+      "observed_start_ns": 500,
+      "observed_end_ns": 2000
+    },
+    "summary": {
+      "static_components": 13,
+      "runtime_observations": 13,
+      "findings": 17,
+      "drift": {
+        "STATIC_ONLY": 2,
+        "RUNTIME_ONLY": 1,
+        "MATCHED": 5,
+        "VERSION_MISMATCH": 1,
+        "ALGORITHM_MISMATCH": 1,
+        "UNRESOLVED": 7
+      },
+      "static_components_by_drift": {
+        "STATIC_ONLY": 2,
+        "RUNTIME_ONLY": 0,
+        "MATCHED": 5,
+        "VERSION_MISMATCH": 1,
+        "ALGORITHM_MISMATCH": 1,
+        "UNRESOLVED": 4
+      },
+      "runtime_observations_by_drift": {
+        "STATIC_ONLY": 0,
+        "RUNTIME_ONLY": 1,
+        "MATCHED": 6,
+        "VERSION_MISMATCH": 1,
+        "ALGORITHM_MISMATCH": 1,
+        "UNRESOLVED": 4
+      }
+    },
+    "metrics": {
+      "processing_time_ms": 1.648,
+      "matching_precision": 1.0,
+      "matching_recall": 1.0,
+      "false_matches": 0,
+      "unresolved_rate": 0.4118,
+      "inventory_coverage": {
+        "static_components": 13,
+        "static_with_runtime_link": 8,
+        "static_matched_fraction": 0.6154,
+        "runtime_observations": 13,
+        "runtime_with_static_link": 9,
+        "runtime_matched_fraction": 0.6923,
+        "static_identity_resolved_fraction": 0.9231,
+        "runtime_identity_resolved_fraction": 1.0
+      }
+    },
+    "ground_truth": {
+      "pairs_expected": 9,
+      "pairs_predicted": 9,
+      "true_positives": 9,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "static_drift_checked": 13,
+      "static_drift_correct": 13,
+      "static_drift_accuracy": 1.0,
+      "runtime_drift_checked": 13,
+      "runtime_drift_correct": 13,
+      "runtime_drift_accuracy": 1.0,
+      "static_confusion": {
+        "ALGORITHM_MISMATCH->ALGORITHM_MISMATCH": 1,
+        "MATCHED->MATCHED": 5,
+        "STATIC_ONLY->STATIC_ONLY": 2,
+        "UNRESOLVED->UNRESOLVED": 4,
+        "VERSION_MISMATCH->VERSION_MISMATCH": 1
+      },
+      "runtime_confusion": {
+        "ALGORITHM_MISMATCH->ALGORITHM_MISMATCH": 1,
+        "MATCHED->MATCHED": 6,
+        "RUNTIME_ONLY->RUNTIME_ONLY": 1,
+        "UNRESOLVED->UNRESOLVED": 4,
+        "VERSION_MISMATCH->VERSION_MISMATCH": 1
+      },
+      "errors": []
+    },
+    "processing": {
+      "runs": [
+        0.751,
+        0.665,
+        0.613,
+        0.86,
+        1.648
+      ],
+      "median_ms": 0.751,
+      "min_ms": 0.613,
+      "max_ms": 1.648
+    }
+  },
+  "baseline": {
+    "description": "Real QFense-CBOM-Scanner output. It has algorithm names and source locations but no versions or runtime identity.",
+    "inputs": {
+      "static": "/home/abdullah/QFense-eBPF-Agent/tests/phase3/fixtures/static_scanner_baseline.json",
+      "runtime": "/home/abdullah/QFense-eBPF-Agent/tests/phase3/fixtures/runtime_baseline.jsonl",
+      "static_spec_version": "1.6",
+      "static_components_total": 6,
+      "static_components_used": 6,
+      "static_components_skipped": 0,
+      "runtime_records_total": 3,
+      "runtime_records_selected": 3,
+      "actions": [
+        "Keygen Success"
+      ]
+    },
+    "monitoring_window": {
+      "start_ns": 1000,
+      "end_ns": 3000,
+      "source": "observed_events",
+      "records_total": 3,
+      "records_selected": 3,
+      "records_excluded": {},
+      "observed_start_ns": 1000,
+      "observed_end_ns": 3000
+    },
+    "summary": {
+      "static_components": 6,
+      "runtime_observations": 3,
+      "findings": 9,
+      "drift": {
+        "STATIC_ONLY": 0,
+        "RUNTIME_ONLY": 0,
+        "MATCHED": 0,
+        "VERSION_MISMATCH": 0,
+        "ALGORITHM_MISMATCH": 0,
+        "UNRESOLVED": 9
+      },
+      "static_components_by_drift": {
+        "STATIC_ONLY": 0,
+        "RUNTIME_ONLY": 0,
+        "MATCHED": 0,
+        "VERSION_MISMATCH": 0,
+        "ALGORITHM_MISMATCH": 0,
+        "UNRESOLVED": 6
+      },
+      "runtime_observations_by_drift": {
+        "STATIC_ONLY": 0,
+        "RUNTIME_ONLY": 0,
+        "MATCHED": 0,
+        "VERSION_MISMATCH": 0,
+        "ALGORITHM_MISMATCH": 0,
+        "UNRESOLVED": 3
+      }
+    },
+    "metrics": {
+      "processing_time_ms": 0.533,
+      "matching_precision": null,
+      "matching_recall": null,
+      "false_matches": 0,
+      "unresolved_rate": 1.0,
+      "inventory_coverage": {
+        "static_components": 6,
+        "static_with_runtime_link": 0,
+        "static_matched_fraction": 0.0,
+        "runtime_observations": 3,
+        "runtime_with_static_link": 0,
+        "runtime_matched_fraction": 0.0,
+        "static_identity_resolved_fraction": 0.0,
+        "runtime_identity_resolved_fraction": 1.0
+      }
+    },
+    "ground_truth": {
+      "pairs_expected": 0,
+      "pairs_predicted": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": null,
+      "recall": null,
+      "static_drift_checked": 6,
+      "static_drift_correct": 6,
+      "static_drift_accuracy": 1.0,
+      "runtime_drift_checked": 0,
+      "runtime_drift_correct": 0,
+      "runtime_drift_accuracy": null,
+      "static_confusion": {
+        "UNRESOLVED->UNRESOLVED": 6
+      },
+      "runtime_confusion": {},
+      "errors": []
+    },
+    "processing": {
+      "runs": [
+        0.763,
+        0.544,
+        0.553,
+        0.579,
+        0.533
+      ],
+      "median_ms": 0.553,
+      "min_ms": 0.533,
+      "max_ms": 0.763
+    }
+  },
+  "headline": {
+    "controlled_precision": 1.0,
+    "controlled_recall": 1.0,
+    "controlled_false_matches": 0,
+    "controlled_unresolved_rate": 0.4118,
+    "baseline_precision": null,
+    "baseline_recall": null,
+    "baseline_false_matches": 0,
+    "baseline_unresolved_rate": 1.0
+  }
+}
