@@ -113,7 +113,7 @@ class CgroupApiTests(unittest.TestCase):
             )
         ]
         conn.close()
-        self.assertEqual(versions, [1, 2, 3, 4])
+        self.assertEqual(versions, list(range(1, len(wd.MIGRATIONS) + 1)))
 
     def test_v1_cgroup_id_round_trips_through_api(self):
         response = self.client.post("/api/v1/ingest", json=event())
@@ -239,7 +239,7 @@ class CgroupMigrationTests(unittest.TestCase):
         ]
         conn.close()
         self.assertEqual(archived, [("old", None)])
-        self.assertEqual(versions, [1, 2, 3, 4])
+        self.assertEqual(versions, list(range(1, len(wd.MIGRATIONS) + 1)))
 
 
 if __name__ == "__main__":

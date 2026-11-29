@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """QFense event schema validation.
 
-Schema v1 is strict and versioned. Unversioned events are accepted only for
-backward compatibility with the pre-Phase-1 agent, which is still running in
-the live DaemonSet until a new image is imported. Legacy events are validated
-loosely and recorded with schema_version ``"0"`` in SQLite.
+Schema v1.0 and v1.1 are strict and versioned. Unversioned events are accepted
+only for backward compatibility with the pre-Phase-1 agent. Legacy events are
+validated loosely and recorded with schema_version ``"0"`` in SQLite.
 
-A producer that claims ``schema_version: "1.0"`` gets the full strict contract:
-required provenance fields, exact action names, numeric ranges, and no unknown
-fields. Unsupported or malformed versions are rejected instead of guessed.
+A producer that claims ``schema_version: "1.0"`` gets the Phase 1 contract.
+A producer that claims ``"1.1"`` gets the Phase 2 contract, which adds process,
+library and workload identity. Unsupported or malformed versions are rejected
+instead of guessed. v1.0 events stay valid; no existing field changes meaning.
 """
 
 import json
@@ -18,13 +18,20 @@ import jsonschema
 
 SCHEMA_DIR = pathlib.Path(__file__).resolve().parent / "schemas"
 EVENT_SCHEMA_PATH = SCHEMA_DIR / "event-v1.schema.json"
-SUPPORTED_SCHEMA_VERSIONS = ("1.0",)
+EVENT_V11_SCHEMA_PATH = SCHEMA_DIR / "event-v1.1.schema.json"
+SUPPORTED_SCHEMA_VERSIONS = ("1.0", "1.1")
 LEGACY_SCHEMA_VERSION = "0"
 
 with EVENT_SCHEMA_PATH.open("r", encoding="utf-8") as _handle:
     EVENT_V1_SCHEMA = json.load(_handle)
 
-_EVENT_V1_VALIDATOR = jsonschema.Draft7Validator(EVENT_V1_SCHEMA)
+with EVENT_V11_SCHEMA_PATH.open("r", encoding="utf-8") as _handle:
+    EVENT_V11_SCHEMA = json.load(_handle)
+
+_VALIDATORS = {
+    "1.0": jsonschema.Draft7Validator(EVENT_V1_SCHEMA),
+    "1.1": jsonschema.Draft7Validator(EVENT_V11_SCHEMA),
+}
 
 
 class EventValidationError(ValueError):
@@ -69,18 +76,38 @@ def _check_legacy(event):
         "agent_instance",
         "container",
         "operation_id",
+        "container_id",
+        "pod_uid",
+        "namespace",
+        "pod_name",
+        "process_identity",
+        "library_path",
     )
     for name in string_fields:
         if name in event and event[name] is not None:
             value = event[name]
-            if not isinstance(value, str) or not value or len(value) > 256:
-                errors.append(f"/{name}: must be a non-empty string of at most 256 characters")
+            limit = 4096 if name == "library_path" else 256
+            if not isinstance(value, str) or not value or len(value) > limit:
+                errors.append(
+                    f"/{name}: must be a non-empty string of at most {limit} characters"
+                )
 
     event_id = event.get("event_id")
     if isinstance(event_id, str) and len(event_id) > 192:
         errors.append("/event_id: must be at most 192 characters")
 
-    for name in ("pid", "event_type", "cgroup_id", "timestamp_monotonic_ns"):
+    for name in (
+        "pid",
+        "event_type",
+        "cgroup_id",
+        "timestamp_monotonic_ns",
+        "tgid",
+        "tid",
+        "process_start_time_ns",
+        "library_id",
+        "library_dev",
+        "library_ino",
+    ):
         if name in event and event[name] is not None:
             value = event[name]
             if not isinstance(value, int) or isinstance(value, bool) or value < 0:
@@ -99,8 +126,8 @@ def _check_legacy(event):
 def validate_event(event):
     """Validate an event and return its effective schema version.
 
-    Raises EventValidationError on rejection. Returns ``"1.0"`` for strict v1
-    events and ``"0"`` for accepted unversioned legacy events.
+    Raises EventValidationError on rejection. Returns ``"1.0"`` or ``"1.1"``
+    for strict events and ``"0"`` for accepted unversioned legacy events.
     """
     if not isinstance(event, dict):
         raise EventValidationError(
@@ -124,12 +151,13 @@ def validate_event(event):
             str(version),
         )
 
+    validator = _VALIDATORS[version]
     errors = sorted(
-        _EVENT_V1_VALIDATOR.iter_errors(event), key=lambda error: list(error.path)
+        validator.iter_errors(event), key=lambda error: list(error.path)
     )
     if errors:
         raise EventValidationError(
-            "event v1 validation failed",
+            f"event v{version} validation failed",
             [_format_error(error) for error in errors],
             version,
         )

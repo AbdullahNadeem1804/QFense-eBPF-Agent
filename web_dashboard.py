@@ -56,6 +56,24 @@ PHASE1_COLUMNS = {
     "operation_id": "TEXT",
 }
 
+# Columns added by Phase 2. They describe the process, library object and
+# workload identity observed at event time. Unknown values stay NULL or
+# 'UNRESOLVED'; the schema forbids guessing.
+PHASE2_COLUMNS = {
+    "tgid": "INTEGER",
+    "tid": "INTEGER",
+    "process_start_time_ns": "INTEGER",
+    "process_identity": "TEXT",
+    "library_id": "INTEGER",
+    "library_path": "TEXT",
+    "library_dev": "INTEGER",
+    "library_ino": "INTEGER",
+    "container_full_id": "TEXT",
+    "pod_uid": "TEXT",
+    "namespace": "TEXT",
+    "pod_name": "TEXT",
+}
+
 EVENT_COLUMNS = (
     "observed_at",
     "pid",
@@ -75,6 +93,18 @@ EVENT_COLUMNS = (
     "agent_instance",
     "schema_version",
     "operation_id",
+    "tgid",
+    "tid",
+    "process_start_time_ns",
+    "process_identity",
+    "library_id",
+    "library_path",
+    "library_dev",
+    "library_ino",
+    "container_full_id",
+    "pod_uid",
+    "namespace",
+    "pod_name",
 )
 
 ARCHIVE_SCHEMA = """
@@ -87,7 +117,11 @@ CREATE TABLE IF NOT EXISTS events_dedup_archive (
     algorithm TEXT, risk TEXT, reason TEXT,
     event_id TEXT, timestamp_monotonic_ns INTEGER, clock_domain TEXT,
     source TEXT, node TEXT, agent_instance TEXT,
-    schema_version TEXT, operation_id TEXT
+    schema_version TEXT, operation_id TEXT,
+    tgid INTEGER, tid INTEGER, process_start_time_ns INTEGER,
+    process_identity TEXT, library_id INTEGER, library_path TEXT,
+    library_dev INTEGER, library_ino INTEGER, container_full_id TEXT,
+    pod_uid TEXT, namespace TEXT, pod_name TEXT
 )
 """
 
@@ -141,6 +175,21 @@ def _migrate_cgroup_id(conn):
             conn.execute(f"ALTER TABLE {table} ADD COLUMN cgroup_id INTEGER")
 
 
+def _migrate_phase2_columns(conn):
+    """Add Phase 2 process, library and workload identity columns.
+
+    Existing rows keep NULL for every new column. The migration never
+    back-fills a container, pod or library identity from the current process
+    table, because that would invent event-time evidence.
+    """
+    conn.execute(ARCHIVE_SCHEMA)
+    for table in ("events", "events_dedup_archive"):
+        existing = _table_columns(conn, table)
+        for name, declaration in PHASE2_COLUMNS.items():
+            if name not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {declaration}")
+
+
 def _migrate_event_id_uniqueness(conn):
     """Archive duplicate event_ids, then enforce uniqueness additively.
 
@@ -184,6 +233,7 @@ MIGRATIONS = (
     (2, "phase1 schema metadata columns", _migrate_phase1_columns),
     (3, "phase1 event_id uniqueness with duplicate archive", _migrate_event_id_uniqueness),
     (4, "phase1 event-time cgroup_id persistence", _migrate_cgroup_id),
+    (5, "phase2 process, library and workload identity columns", _migrate_phase2_columns),
 )
 
 
@@ -397,6 +447,7 @@ def ingest_event():
         "event_type": data.get("event_type"),
         "action": action,
         "container": data.get("container") or "UNRESOLVED",
+        "container_full_id": data.get("container_id"),
         "risk": risk,
         "reason": reason,
         # Provenance is preserved verbatim, never invented.
@@ -408,6 +459,20 @@ def ingest_event():
         "agent_instance": data.get("agent_instance"),
         "schema_version": schema_version,
         "operation_id": data.get("operation_id"),
+        # Phase 2 identity. Missing values become NULL, never a guess.
+        "tgid": _optional_int(data.get("tgid")),
+        "tid": _optional_int(data.get("tid")),
+        "process_start_time_ns": _optional_int(
+            data.get("process_start_time_ns")
+        ),
+        "process_identity": data.get("process_identity"),
+        "library_id": _optional_int(data.get("library_id")),
+        "library_path": data.get("library_path"),
+        "library_dev": _optional_int(data.get("library_dev")),
+        "library_ino": _optional_int(data.get("library_ino")),
+        "pod_uid": data.get("pod_uid"),
+        "namespace": data.get("namespace"),
+        "pod_name": data.get("pod_name"),
     }
     inserted = save_event_to_db(payload)
     if inserted:

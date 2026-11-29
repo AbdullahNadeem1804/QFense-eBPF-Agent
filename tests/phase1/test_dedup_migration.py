@@ -164,7 +164,7 @@ class MigrationTests(unittest.TestCase):
 
         self.assertEqual(events, [("e1", 1, "RSA"), ("e2", 2, "EC")])
         self.assertEqual(archived, [("e1", 1, "RSA")])
-        self.assertEqual(migrations, [1, 2, 3, 4])
+        self.assertEqual(migrations, list(range(1, len(wd.MIGRATIONS) + 1)))
         self.assertIn("ux_events_event_id", indexes)
         self.assertIn("cgroup_id", columns)
         self.assertIn("cgroup_id", archive_columns)
