@@ -76,6 +76,13 @@ PHASE2_COLUMNS = {
     "pod_name": "TEXT",
 }
 
+# Columns added by Phase 4. They name the instrumentation adapter and the
+# exact resolved symbol that produced the observation.
+PHASE4_COLUMNS = {
+    "implementation": "TEXT",
+    "probe": "TEXT",
+}
+
 # Columns added by Phase 5. The full explainable assessment is stored as JSON.
 # `risk` and `reason` remain the short compatibility projection used by the
 # existing dashboard and API consumers.
@@ -115,6 +122,8 @@ EVENT_COLUMNS = (
     "pod_uid",
     "namespace",
     "pod_name",
+    "implementation",
+    "probe",
     "assessment",
     "assessment_version",
 )
@@ -134,6 +143,7 @@ CREATE TABLE IF NOT EXISTS events_dedup_archive (
     process_identity TEXT, library_id INTEGER, library_path TEXT,
     library_dev INTEGER, library_ino INTEGER, container_full_id TEXT,
     pod_uid TEXT, namespace TEXT, pod_name TEXT,
+    implementation TEXT, probe TEXT,
     assessment TEXT, assessment_version TEXT
 )
 """
@@ -203,6 +213,20 @@ def _migrate_phase2_columns(conn):
                 conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {declaration}")
 
 
+def _migrate_phase4_columns(conn):
+    """Add Phase 4 adapter and probe provenance columns.
+
+    Existing rows keep NULL: they were produced before an adapter reported this
+    information, so back-filling would invent provenance.
+    """
+    conn.execute(ARCHIVE_SCHEMA)
+    for table in ("events", "events_dedup_archive"):
+        existing = _table_columns(conn, table)
+        for name, declaration in PHASE4_COLUMNS.items():
+            if name not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {declaration}")
+
+
 def _migrate_phase5_columns(conn):
     """Add the explainable assessment column without touching existing rows.
 
@@ -262,6 +286,7 @@ MIGRATIONS = (
     (4, "phase1 event-time cgroup_id persistence", _migrate_cgroup_id),
     (5, "phase2 process, library and workload identity columns", _migrate_phase2_columns),
     (6, "phase5 explainable risk assessment column", _migrate_phase5_columns),
+    (7, "phase4 adapter and probe provenance columns", _migrate_phase4_columns),
 )
 
 
@@ -588,6 +613,9 @@ def ingest_event():
         "pod_uid": data.get("pod_uid"),
         "namespace": data.get("namespace"),
         "pod_name": data.get("pod_name"),
+        # Phase 4 adapter and resolved probe symbol. Preserved verbatim.
+        "implementation": data.get("implementation"),
+        "probe": data.get("probe"),
     }
     inserted = save_event_to_db(payload)
     if inserted:

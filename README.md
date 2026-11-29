@@ -15,7 +15,7 @@ The project focuses on the **Harvest Now, Decrypt Later (HNDL)** threat, where a
 
 Traditional static analysis tools inspect source code, dependencies, and configuration files. However, they cannot reliably identify cryptographic operations occurring at runtime, especially when keys are generated dynamically or applications run inside containerized environments.
 
-QFense addresses this visibility gap by using eBPF Uprobes to observe supported OpenSSL cryptographic operations at runtime, associate events with process and container metadata, and export a CycloneDX 1.7 schema-valid CBOM. Generic algorithm observations are not upgraded to a concrete scheme that was not observed.
+QFense addresses this visibility gap by using eBPF Uprobes to observe supported cryptographic operations at runtime, associate events with process and container metadata, and export a CycloneDX 1.7 schema-valid CBOM. Phase 4 instruments OpenSSL 3, BoringSSL, GnuTLS and Go's `crypto`/`crypto/tls` packages through modular adapters. Generic algorithm observations are not upgraded to a concrete scheme that was not observed.
 
 The goal is to provide a runtime inventory of cryptographic activity across Kubernetes workloads and make PQC migration assessments more evidence-based.
 
@@ -27,7 +27,7 @@ QFense uses a decoupled architecture consisting of three main components:
 
 1. **Sensor (eBPF and CO-RE C Agent)**
 
-   A lightweight, precompiled C agent runs as a Kubernetes DaemonSet. It uses eBPF Uprobes to instrument supported OpenSSL functions, captures events through a BPF Ring Buffer, and outputs structured JSON logs to `stdout`.
+   A lightweight, precompiled C agent runs as a Kubernetes DaemonSet. It uses eBPF Uprobes through per-library adapters to instrument supported cryptographic libraries and Go key generation, captures events through a BPF Ring Buffer, and outputs structured JSON logs to `stdout`.
 
 2. **Bridge (Python)**
 
@@ -42,11 +42,11 @@ QFense uses a decoupled architecture consisting of three main components:
 ```text
                           ┌────────────────────────────────────────────────────────────┐
                           │                     User-Space Workloads                   │
-                          │        OpenSSL • Python • Nginx • Microservices            │
+                          │     OpenSSL • BoringSSL • GnuTLS • Go • Microservices       │
                           └───────────────────────┬────────────────────────────────────┘
                                                   │
                                                   ▼
-                                        Uprobe: libcrypto.so.3
+                             Uprobe: libcrypto.so / libgnutls / Go exe
                                                   │
                                                   ▼
                           ┌────────────────────────────────────────────────────────────┐
@@ -74,7 +74,7 @@ QFense uses a decoupled architecture consisting of three main components:
 
 The runtime telemetry pipeline works as follows:
 
-1. QFense attaches eBPF Uprobes to supported OpenSSL functions, including `EVP_PKEY_CTX_new_from_name` and `EVP_PKEY_generate`.
+1. QFense attaches eBPF Uprobes through a modular adapter layer. Each adapter identifies its library or executable from real symbols and resolves offsets from the mapped object at attach time. OpenSSL 3 uses `EVP_PKEY_CTX_new_from_name` + `EVP_PKEY_generate`; BoringSSL uses `EVP_PKEY_CTX_new_id` + `EVP_PKEY_keygen`; GnuTLS uses `gnutls_privkey_generate2`; Go uses `crypto/{ecdsa,rsa,ed25519,ecdh}.GenerateKey` in the executable itself.
 2. The CO-RE C agent captures relevant events in kernel space and writes them to a BPF Ring Buffer.
 3. The agent reads events from the buffer and outputs structured JSON to `stdout`, which is available through Kubernetes container logs.
 4. The Python bridge consumes these logs, parses the JSON payloads, and resolves the event-time `cgroup_id` to a container ID. Legacy events without a `cgroup_id` fall back to `/proc/<pid>/cgroup`.
@@ -82,13 +82,13 @@ The runtime telemetry pipeline works as follows:
 
 ---
 
-## Event Contract (Phase 1)
+## Event Contract (v1.0 → v1.2)
 
 Each emitted event carries a versioned, strictly validated contract:
 
 | Field | Meaning |
 |---|---|
-| `schema_version` | `"1.0"` for the strict Phase 1 contract. Unversioned pre-Phase-1 events are stored as legacy version `"0"`. |
+| `schema_version` | `"1.2"` is emitted by the current agent. `"1.1"` (Phase 2 identity) and `"1.0"` (Phase 1) remain valid under their own schemas. Unversioned pre-Phase-1 events are stored as legacy version `"0"`. |
 | `event_id` | Unique identifier for that emitted event. The three events from one RSA operation have three different IDs. |
 | `event_type` | `0` context created, `1` keygen started, `2` keygen success, `3` keygen failure. |
 | `action` | Human-readable enum: `Context Created`, `Keygen Started`, `Keygen Success`, `Keygen Failed`. |
@@ -102,6 +102,8 @@ Each emitted event carries a versioned, strictly validated contract:
 | `source` | Sensor source, e.g. `host-core-agent` or `kubernetes-core-agent`. |
 | `node` | Kubernetes node name from the Downward API (`spec.nodeName`), or the operator-supplied value for a host run. |
 | `agent_instance` | Agent instance identity: pod UID in Kubernetes, or a boot/PID-derived value for a host run. |
+| `implementation` | v1.2: the instrumentation adapter that produced the event (`openssl`, `boringssl`, `gnutls`, `go`, or `UNRESOLVED` if the attachment was already gone when the event drained). |
+| `probe` | v1.2: the exact resolved symbol the uprobe was attached to, or `UNRESOLVED`. |
 | `container` | Bridge-added attribution: a 12-character container ID, `Host Process`, or `UNRESOLVED`. Persisted as `container_id` and returned by the API. |
 
 `docs/SCHEMA_DECISIONS.md` records the A/B/C decision for every required evidence
@@ -109,17 +111,19 @@ field, including fields that are deliberately represented indirectly (observed
 symbol, event status) or not added to v1 (separate `tgid`, standalone
 `evidence`).
 
-Example from a real host event:
+Example from a real v1.2 event (Wrapped here for readability; the agent emits
+one line):
 
 ```json
-{"schema_version":"1.0","event_id":"phase1-1795876270-431898780576082-334650-0","event_type":0,"action":"Context Created","pid":334650,"proc":"openssl","cgroup_id":26464,"algo":"RSA","timestamp_monotonic_ns":431898780576082,"clock_domain":"monotonic","source":"host-docker-core-agent","node":"qfense","agent_instance":"phase1-1795876270"}
+{"schema_version":"1.2","event_id":"agent-...-0","event_type":0,"action":"Context Created","pid":96489,"tgid":96489,"tid":96489,"proc":"bssl_poc","cgroup_id":6892,"algo":"RSA","timestamp_monotonic_ns":3748238342061,"clock_domain":"monotonic","source":"unknown","node":"unknown","agent_instance":"agent-...","process_start_time_ns":3748237296770,"process_identity":"96489:3748237296770","library_id":1,"library_path":"/tmp/opencode/libraries/libcrypto-boringssl.so","library_dev":64768,"library_ino":708520,"implementation":"boringssl","probe":"EVP_PKEY_CTX_new_id","container":"Host Process","container_id":"UNRESOLVED","pod_uid":"UNRESOLVED","namespace":"UNRESOLVED","pod_name":"UNRESOLVED"}
 ```
 
-The schema is in `schemas/event-v1.schema.json` and is enforced by
-`qfense_schema.py` at both the bridge and the API. A v1 event with a missing
-field, wrong type, unknown field, invalid action or unsupported version is
-rejected rather than guessed. Unversioned events from the still-deployed old
-agent are accepted for compatibility and persisted with `schema_version = "0"`.
+The current schema is `schemas/event-v1.2.schema.json`; v1.1 and v1.0 remain in
+`schemas/`. `qfense_schema.py` enforces the selected version at both the bridge
+and the API. A versioned event with a missing field, wrong type, unknown field,
+invalid action or unsupported version is rejected rather than guessed.
+Unversioned events from the still-deployed old agent are accepted for
+compatibility and persisted with `schema_version = "0"`.
 
 Persistence is idempotent: a partial unique index on `event_id` stores one row,
 and a retry receives `{"status":"success","duplicate":true}`. Existing duplicate
@@ -195,21 +199,32 @@ returning `UNRESOLVED` after the pod cgroup was deleted.
 
 ---
 
-## Container Library Isolation
+## Multi-Library Instrumentation (Phase 4)
 
-The current implementation instruments the host's OpenSSL 3 library.
+The current agent has four adapter modules under `core-agent/adapters/`:
 
-Containerized applications may use their own isolated copies of `libcrypto.so.3`. As a result, OpenSSL operations executed inside a pod are not necessarily visible to the current host-level instrumentation.
+| Adapter | Object | Identification | Observation |
+|---|---|---|---|
+| `openssl` | `libcrypto.so.3` | `EVP_PKEY_CTX_new_from_name` + `EVP_PKEY_generate` | context, start, outcome |
+| `boringssl` | `libcrypto.so` | `CBS_get_asn1` + `EVP_PKEY_CTX_new_id` + `EVP_PKEY_keygen`, no provider constructor | context, start, outcome |
+| `gnutls` | `libgnutls.so.30` | `gnutls_privkey_generate2` | context + start at entry, outcome at return |
+| `go` | static executable | Go ELF plus `crypto/{ecdsa,rsa,ed25519,ecdh}.GenerateKey` symbols | start only |
 
-Phase 1 validated the container attribution path with a real pod that bound the
-host `libcrypto.so.3` inode into the container. The deployed loader observed the
-container's `openssl` process, the bridge attributed the event to the container's
-cgroup, and SQLite/API/SSE preserved `cgroup_id` and the container ID. That test
-does not claim that arbitrary container-local library copies are visible.
-Addressing those requires dynamic library discovery and tracking of
-library-loading activity, including `openat` syscall events.
+Discovery uses `/proc/<pid>/maps` and verifies each object's `(st_dev, st_ino)`
+through `/proc/<pid>/map_files`. One attachment covers every process mapping
+that inode. The Go adapter scans `/proc/<pid>/exe` because a static Go binary
+does not call `libcrypto.so`.
 
-This functionality is currently part of the project roadmap.
+Offsets and symbol availability are resolved from the exact mapped object. They
+are never assumed from a library version, and a missing symbol fails attachment
+instead of being guessed. The full version matrix, symbol mapping, lifecycle
+semantics and known limitations are in
+[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md); live evidence is in
+[`docs/evidence/PHASE4.md`](docs/evidence/PHASE4.md).
+
+Use `./loader --list-adapters` to list adapters, `--disable-adapter NAME` to
+isolate one during testing, and `--classify PATH` to see how an ELF object is
+identified without attaching.
 
 ---
 
@@ -386,27 +401,30 @@ Open the following URL to access the dashboard:
 
 The current implementation has several limitations that are important to consider when evaluating its capabilities.
 
-### 1. Container Library Isolation
+### 1. Static and Undiscovered Libraries
 
-The CO-RE agent currently attaches to the host's OpenSSL library:
-
-```text
-/host/lib/x86_64-linux-gnu/libcrypto.so.3
-```
-
-OpenSSL operations executed inside a pod using its own isolated library are not currently guaranteed to be intercepted.
-
-Dynamic library discovery and `openat` syscall tracking are planned to address this limitation.
+The host OpenSSL library is attached explicitly at startup. Other shared
+libraries are discovered from `/proc/<pid>/maps`, so a container-local
+`libcrypto.so.3`, BoringSSL or GnuTLS object is instrumented after a scan
+interval. A library that is statically linked into an application has no mapped
+shared object and is not discovered. Go is the exception: its adapter reads the
+static executable directly.
 
 ### 2. Cryptographic Library Support
 
-Currently, instrumentation is implemented for OpenSSL 3.
+Supported and exercised in Phase 4:
 
-The following libraries are not yet supported:
-
+- OpenSSL 3 (3.0.2 through 3.5.5)
 - BoringSSL
 - GnuTLS
-- NSS
+- Go `crypto` and `crypto/tls` key generation
+
+Explicitly unsupported: OpenSSL 1.1.1 (no provider API), stripped Go binaries
+(no symbol table), and NSS (no adapter; no placeholder is registered).
+
+Known limitations, including concurrent OpenSSL contexts in one process and the
+entry-only Go lifecycle, are documented in
+[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 
 ### 3. Privileged Execution
 
@@ -435,6 +453,10 @@ The following production-hardening components are not yet complete:
 ### Completed
 
 - [x] eBPF Uprobes on OpenSSL 3 (`libcrypto.so`)
+- [x] Phase 4 multi-library instrumentation: OpenSSL 3 stability matrix (3.0.2–3.5.5), BoringSSL, GnuTLS and Go `crypto/tls`
+- [x] Phase 4 schema v1.2 (`implementation`, `probe`) with v1.0/v1.1 compatibility
+- [x] Container-local shared-library discovery and per-inode attachment
+- [x] Stripped Go binary rejection without guessing symbols
 - [x] Context vs. Keygen semantic distinction
 - [x] Kubernetes DaemonSet deployment
 - [x] CO-RE migration using libbpf
@@ -454,12 +476,13 @@ The following production-hardening components are not yet complete:
 
 ### Partial
 
-- [ ] Container-local library instrumentation — event-time `cgroup_id` attribution and safe PID-reuse behavior are now validated, but arbitrary container-local `libcrypto.so.3` copies still require dynamic library discovery (Phase 2).
+- [ ] Static-linked C libraries — a statically linked OpenSSL, BoringSSL or GnuTLS has no mapped shared object to discover. Go static executables are supported separately.
+- [ ] OpenSSL concurrent context tracking — the reference adapter keeps algorithm state per process to preserve Phase 0 behavior; concurrent generation of different algorithms from multiple threads is a documented limitation.
 
 ### Planned
 
-- [ ] In-container dynamic library discovery (`openat` tracking)
-- [ ] Envoy / GnuTLS memory-hook support
+- [ ] In-container library-loading (`openat`) event tracking for libraries mapped after discovery
+- [ ] NSS and additional TLS implementations
 - [ ] Centralized multi-node control plane (PostgreSQL/gRPC)
 
 ---
@@ -472,12 +495,17 @@ QFense-eBPF-Agent/
 │   ├── kubernetes-pipeline.png
 │   └── cbom-output.png
 ├── core-agent/
+│   ├── adapters/             # OpenSSL, BoringSSL, GnuTLS and Go adapters
+│   ├── probe.bpf.c           # all uprobe programs and BPF maps
+│   ├── loader.c              # discovery, registry, identity, event JSON
 │   ├── Makefile
 │   └── Dockerfile
 ├── templates/
 │   └── Flask HTML/JS templates
 ├── schemas/
 │   ├── event-v1.schema.json
+│   ├── event-v1.1.schema.json
+│   ├── event-v1.2.schema.json  # Phase 4 adapter/probe contract
 │   ├── assessment-v1.schema.json  # Phase 5 assessment contract
 │   ├── correlation-v1.schema.json  # Phase 3 correlation result
 │   └── cyclonedx/            # vendored official CycloneDX 1.7 schemas
@@ -486,7 +514,12 @@ QFense-eBPF-Agent/
 │   ├── phase1/
 │   ├── phase2/
 │   ├── phase3/               # correlation fixtures, tests, evaluation
+│   ├── phase4/               # schema, persistence and adapter identity tests
+│   │   └── workloads/        # real OpenSSL/BoringSSL/GnuTLS/Go workloads
 │   └── phase5/               # risk engine, confidence and integration tests
+├── docs/
+│   ├── COMPATIBILITY.md      # Phase 4 library/symbol/version matrix
+│   └── evidence/PHASE4.md    # Phase 4 live evidence
 ├── risk_engine/              # Phase 5 evidence-aware risk intelligence
 ├── bridge.py
 ├── cbom.py

@@ -41,6 +41,7 @@
 
 #include "probe.skel.h"
 #include "probe.h"
+#include "adapters/adapter.h"
 
 #define MAX_LIBRARIES 256
 #define MAX_SEEN_LIBRARIES 1024
@@ -63,32 +64,8 @@ static char g_node[256] = "unknown";
 static char g_agent_instance[256] = "unknown";
 static char g_event_prefix[64] = "agent";
 
-struct library_identity {
-    uint32_t id;
-    dev_t dev;
-    ino_t ino;
-    off_t size;
-    time_t mtime;
-    char map_path[PATH_MAX];
-    char mapped_name[PATH_MAX];
-    int representative_pid;
-    time_t last_seen;
-    bool active;
-    bool is_host;
-    struct bpf_link *link_ctx;
-    struct bpf_link *link_entry;
-    struct bpf_link *link_ret;
-};
-
-struct seen_library {
-    dev_t dev;
-    ino_t ino;
-    off_t size;
-    time_t mtime;
-    int pid;
-    char map_path[PATH_MAX];
-    char mapped_name[PATH_MAX];
-};
+/* Phase 4 target identity lives in adapters/adapter.h (struct qf_lib).
+ * The loader keeps the registry, discovery and identity logic. */
 
 struct process_identity {
     int pid;
@@ -105,7 +82,7 @@ struct report_key {
     time_t last_seen;
 };
 
-static struct library_identity g_libraries[MAX_LIBRARIES];
+static struct qf_lib g_libraries[MAX_LIBRARIES];
 static uint32_t g_next_library_id = 1;
 static int g_max_libraries = DEFAULT_MAX_LIBRARIES;
 static bool g_have_host_identity = false;
@@ -228,6 +205,15 @@ static void report_unsupported(const char *fmt, ...) {
     if (!should_report(detail)) return;
     fprintf(stderr, "[unsupported] %s\n", detail);
     fflush(stderr);
+}
+
+void qf_report(const char *fmt, ...) {
+    char detail[1024];
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(detail, sizeof(detail), fmt, args);
+    va_end(args);
+    report_unsupported("%s", detail);
 }
 
 /* ------------------------------------------------------------------ */
@@ -460,46 +446,9 @@ static void refresh_process_cache(int pid) {
 /* ELF symbols and uprobes                                            */
 /* ------------------------------------------------------------------ */
 
-static size_t get_symbol_offset(const char *binary_path,
-                                const char *symbol_name) {
-    if (elf_version(EV_CURRENT) == EV_NONE) return 0;
-    int fd = open(binary_path, O_RDONLY);
-    if (fd < 0) return 0;
-
-    Elf *elf = elf_begin(fd, ELF_C_READ, NULL);
-    if (!elf) {
-        close(fd);
-        return 0;
-    }
-
-    size_t offset = 0;
-    Elf_Scn *scn = NULL;
-    while ((scn = elf_nextscn(elf, scn)) != NULL) {
-        GElf_Shdr shdr;
-        if (!gelf_getshdr(scn, &shdr)) continue;
-        if (shdr.sh_type != SHT_SYMTAB && shdr.sh_type != SHT_DYNSYM) continue;
-        Elf_Data *data = elf_getdata(scn, NULL);
-        if (!data) continue;
-        int count = shdr.sh_entsize ? (int)(shdr.sh_size / shdr.sh_entsize) : 0;
-        for (int i = 0; i < count; i++) {
-            GElf_Sym sym;
-            if (!gelf_getsym(data, i, &sym)) continue;
-            const char *name = elf_strptr(elf, shdr.sh_link, sym.st_name);
-            if (name && strcmp(name, symbol_name) == 0) {
-                offset = sym.st_value;
-                goto done;
-            }
-        }
-    }
-done:
-    elf_end(elf);
-    close(fd);
-    return offset;
-}
-
 static struct bpf_link *attach_uprobe_checked(struct bpf_program *prog,
                                                bool retprobe, const char *path,
-                                               size_t offset, uint32_t cookie,
+                                               size_t offset, uint64_t cookie,
                                                const char *label) {
     struct bpf_uprobe_opts opts = {
         .sz = sizeof(opts),
@@ -512,21 +461,21 @@ static struct bpf_link *attach_uprobe_checked(struct bpf_program *prog,
     long err = libbpf_get_error(link);
     if (err) {
         report_unsupported(
-            "attach %s failed path=%s offset=0x%zx library_id=%u: %s", label,
-            path, offset, cookie, strerror((int)-err));
+            "attach %s failed path=%s offset=0x%zx cookie=%llu: %s", label,
+            path, offset, (unsigned long long)cookie, strerror((int)-err));
         return NULL;
     }
     return link;
 }
 
-static void destroy_attachment(struct library_identity *lib,
-                               const char *reason) {
-    if (lib->link_ctx) bpf_link__destroy(lib->link_ctx);
-    if (lib->link_entry) bpf_link__destroy(lib->link_entry);
-    if (lib->link_ret) bpf_link__destroy(lib->link_ret);
+static void destroy_attachment(struct qf_lib *lib, const char *reason) {
+    for (int i = 0; i < lib->link_count; i++) {
+        if (lib->links[i]) bpf_link__destroy(lib->links[i]);
+    }
     fprintf(stderr,
-            "[detach] id=%u dev=%llu ino=%llu pid=%d path=%s mapped=%s "
-            "host=%d reason=%s\n",
+            "[detach] adapter=%s id=%u dev=%llu ino=%llu pid=%d path=%s "
+            "mapped=%s host=%d reason=%s\n",
+            lib->adapter ? lib->adapter->name : "?",
             lib->id, (unsigned long long)lib->dev,
             (unsigned long long)lib->ino, lib->representative_pid,
             lib->map_path, lib->mapped_name, lib->is_host ? 1 : 0,
@@ -535,38 +484,68 @@ static void destroy_attachment(struct library_identity *lib,
     memset(lib, 0, sizeof(*lib));
 }
 
-static int install_attachment(struct probe_bpf *skel,
-                              struct library_identity *lib,
-                              const struct seen_library *seen, bool is_host) {
-    size_t off_ctx =
-        get_symbol_offset(seen->map_path, "EVP_PKEY_CTX_new_from_name");
-    size_t off_gen = get_symbol_offset(seen->map_path, "EVP_PKEY_generate");
-    if (!off_ctx || !off_gen) {
-        report_unsupported(
-            "dev=%llu ino=%llu path=%s mapped=%s missing_symbols "
-            "ctx=0x%zx keygen=0x%zx",
-            (unsigned long long)seen->dev, (unsigned long long)seen->ino,
-            seen->map_path, seen->mapped_name, off_ctx, off_gen);
-        return -1;
+/*
+ * Registry/attachment helpers exposed to adapters. An adapter resolves the
+ * symbols it can prove exist and calls qf_attach_probe() for each one; a
+ * missing symbol makes attachment fail instead of being replaced with a
+ * guessed offset.
+ */
+struct qf_lib *qf_registry_find(const struct qf_adapter *adapter, dev_t dev,
+                                ino_t ino) {
+    for (int i = 0; i < MAX_LIBRARIES; i++) {
+        if (g_libraries[i].active && g_libraries[i].adapter == adapter &&
+            g_libraries[i].dev == dev && g_libraries[i].ino == ino)
+            return &g_libraries[i];
     }
+    return NULL;
+}
 
+struct qf_lib *qf_registry_alloc(const struct qf_adapter *adapter) {
+    for (int i = 0; i < g_max_libraries && i < MAX_LIBRARIES; i++) {
+        if (!g_libraries[i].active) {
+            memset(&g_libraries[i], 0, sizeof(g_libraries[i]));
+            g_libraries[i].adapter = adapter;
+            return &g_libraries[i];
+        }
+    }
+    return NULL;
+}
+
+void qf_registry_destroy(struct qf_lib *lib, const char *reason) {
+    destroy_attachment(lib, reason);
+}
+
+void qf_set_probe_name(struct qf_lib *lib, uint32_t index, const char *name) {
+    if (index >= QF_MAX_PROBES) return;
+    snprintf(lib->probe_names[index], QF_PROBE_NAME_LEN, "%s", name);
+}
+
+int qf_attach_probe_cookie(struct qf_lib *lib, struct bpf_program *program,
+                           bool retprobe, const char *path, size_t offset,
+                           uint64_t cookie, const char *label) {
+    if (!lib || !program || lib->link_count >= QF_MAX_LINKS) return -1;
+    struct bpf_link *link = attach_uprobe_checked(
+        program, retprobe, path, offset, cookie, label);
+    if (!link) return -1;
+    lib->links[lib->link_count++] = link;
+    return 0;
+}
+
+int qf_attach_probe(struct qf_lib *lib, struct bpf_program *program,
+                    bool retprobe, const char *path, size_t offset,
+                    uint32_t probe_index, const char *label) {
+    uint64_t cookie = ((uint64_t)(probe_index & 0xffU) << 16) |
+                      (uint64_t)(lib->id & 0xffffU);
+    return qf_attach_probe_cookie(lib, program, retprobe, path, offset, cookie,
+                                  label);
+}
+
+static int install_attachment(struct probe_bpf *skel,
+                              const struct qf_adapter *adapter,
+                              struct qf_lib *lib,
+                              const struct qf_seen *seen, bool is_host) {
     uint32_t id = g_next_library_id++;
     if (id == 0) id = g_next_library_id++;
-
-    lib->link_ctx = attach_uprobe_checked(skel->progs.probe_evp_context, false,
-                                          seen->map_path, off_ctx, id,
-                                          "EVP_PKEY_CTX_new_from_name");
-    lib->link_entry = attach_uprobe_checked(
-        skel->progs.probe_evp_keygen_entry, false, seen->map_path, off_gen, id,
-        "EVP_PKEY_generate");
-    lib->link_ret = attach_uprobe_checked(
-        skel->progs.probe_evp_keygen_return, true, seen->map_path, off_gen, id,
-        "EVP_PKEY_generate(return)");
-    if (!lib->link_ctx || !lib->link_entry || !lib->link_ret) {
-        lib->active = false;
-        destroy_attachment(lib, "partial_attach_failure");
-        return -1;
-    }
 
     lib->id = id;
     lib->dev = seen->dev;
@@ -575,17 +554,31 @@ static int install_attachment(struct probe_bpf *skel,
     lib->mtime = seen->mtime;
     lib->representative_pid = seen->pid;
     lib->last_seen = time(NULL);
-    lib->active = true;
     lib->is_host = is_host;
+    lib->adapter = adapter;
     snprintf(lib->map_path, sizeof(lib->map_path), "%s", seen->map_path);
     snprintf(lib->mapped_name, sizeof(lib->mapped_name), "%s",
              seen->mapped_name);
+
+    int attach_rc;
+    if (adapter == &qf_adapter_go)
+        attach_rc = qf_go_attach(skel, lib, seen);
+    else if (adapter->attach)
+        attach_rc = adapter->attach(skel, lib, seen);
+    else
+        attach_rc = -1;
+    if (attach_rc != 0) {
+        destroy_attachment(lib, "attach_failed");
+        return -1;
+    }
+
+    lib->active = true;
     fprintf(stderr,
-            "[attach] id=%u dev=%llu ino=%llu pid=%d map_path=%s mapped=%s "
-            "ctx=0x%zx keygen=0x%zx host=%d\n",
-            lib->id, (unsigned long long)lib->dev,
+            "[attach] adapter=%s id=%u dev=%llu ino=%llu pid=%d map_path=%s "
+            "mapped=%s probes=%d host=%d\n",
+            adapter->name, lib->id, (unsigned long long)lib->dev,
             (unsigned long long)lib->ino, lib->representative_pid,
-            lib->map_path, lib->mapped_name, off_ctx, off_gen,
+            lib->map_path, lib->mapped_name, lib->link_count,
             is_host ? 1 : 0);
     fflush(stderr);
     return 0;
@@ -621,7 +614,7 @@ static int parse_maps_line(const char *line, unsigned long long *start,
     return 0;
 }
 
-static int collect_seen(const char *libname, struct seen_library *seen,
+static int collect_seen(const char *libname, struct qf_seen *seen,
                         int max_seen) {
     int count = 0;
     DIR *proc = opendir("/proc");
@@ -725,27 +718,21 @@ static int collect_seen(const char *libname, struct seen_library *seen,
 /* Library registry and lifecycle                                     */
 /* ------------------------------------------------------------------ */
 
-static struct library_identity *find_by_devino(dev_t dev, ino_t ino) {
+static struct qf_lib *find_by_devino(const struct qf_adapter *adapter,
+                                    dev_t dev, ino_t ino) {
     for (int i = 0; i < MAX_LIBRARIES; i++) {
-        if (g_libraries[i].active && g_libraries[i].dev == dev &&
-            g_libraries[i].ino == ino)
+        if (g_libraries[i].active && g_libraries[i].adapter == adapter &&
+            g_libraries[i].dev == dev && g_libraries[i].ino == ino)
             return &g_libraries[i];
     }
     return NULL;
 }
 
-static struct library_identity *find_by_id(uint32_t id) {
+static struct qf_lib *find_by_id(uint32_t id) {
     if (id == 0) return NULL;
     for (int i = 0; i < MAX_LIBRARIES; i++) {
         if (g_libraries[i].active && g_libraries[i].id == id)
             return &g_libraries[i];
-    }
-    return NULL;
-}
-
-static struct library_identity *free_slot(void) {
-    for (int i = 0; i < g_max_libraries && i < MAX_LIBRARIES; i++) {
-        if (!g_libraries[i].active) return &g_libraries[i];
     }
     return NULL;
 }
@@ -759,18 +746,55 @@ static void prune_process_cache(void) {
     }
 }
 
-static void scan_libraries(struct probe_bpf *skel, const char *libname,
-                           int grace_seconds) {
-    /* ~8 KiB per entry. Keep the discovery buffer out of the thread stack;
-     * a 1024-entry stack array would exceed the default 8 MiB limit. */
-    static struct seen_library seen[MAX_SEEN_LIBRARIES];
-    int seen_count = collect_seen(libname, seen, MAX_SEEN_LIBRARIES);
+/* ------------------------------------------------------------------ */
+/* Adapter selection                                                  */
+/* ------------------------------------------------------------------ */
+
+static const char *g_openssl_libname = "libcrypto.so.3";
+static bool g_adapter_enabled_openssl = true;
+static bool g_adapter_enabled_boringssl = true;
+static bool g_adapter_enabled_gnutls = true;
+static bool g_adapter_enabled_go = true;
+
+static const struct qf_adapter *g_shared_adapters[] = {
+    &qf_adapter_openssl,
+    &qf_adapter_boringssl,
+    &qf_adapter_gnutls,
+};
+
+static bool adapter_enabled(const struct qf_adapter *adapter) {
+    if (adapter == &qf_adapter_openssl) return g_adapter_enabled_openssl;
+    if (adapter == &qf_adapter_boringssl) return g_adapter_enabled_boringssl;
+    if (adapter == &qf_adapter_gnutls) return g_adapter_enabled_gnutls;
+    if (adapter == &qf_adapter_go) return g_adapter_enabled_go;
+    return false;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared-library adapter scan                                        */
+/* ------------------------------------------------------------------ */
+
+static void scan_adapter(struct probe_bpf *skel,
+                         const struct qf_adapter *adapter,
+                         int grace_seconds) {
+    /* ~8 KiB per entry. Keep the discovery buffer out of the thread stack; a
+     * large stack array would exceed the default 8 MiB limit. */
+    static struct qf_seen seen[MAX_SEEN_LIBRARIES];
+    const char *substr = (adapter == &qf_adapter_openssl)
+                             ? g_openssl_libname
+                             : adapter->lib_substr;
+    int seen_count = collect_seen(substr, seen, MAX_SEEN_LIBRARIES);
     if (seen_count < 0) return;
 
     time_t now = time(NULL);
     for (int i = 0; i < seen_count; i++) {
-        struct library_identity *lib =
-            find_by_devino(seen[i].dev, seen[i].ino);
+        /* Path substring discovery can find another library with the same
+         * prefix (for example libcrypto.so.3 for the BoringSSL adapter). The
+         * adapter's own ELF inspection is the authority. */
+        if (adapter->identify && !adapter->identify(seen[i].map_path))
+            continue;
+
+        struct qf_lib *lib = find_by_devino(adapter, seen[i].dev, seen[i].ino);
         if (lib && (lib->size != seen[i].size ||
                     lib->mtime != seen[i].mtime)) {
             /* Inode reuse or an in-place library replacement. The old
@@ -784,19 +808,20 @@ static void scan_libraries(struct probe_bpf *skel, const char *libname,
             lib->representative_pid = seen[i].pid;
             continue;
         }
-        struct library_identity *slot = free_slot();
+        struct qf_lib *slot = qf_registry_alloc(adapter);
         if (!slot) {
             report_unsupported("attachment table full (%d active)",
                                g_max_libraries);
             continue;
         }
-        if (install_attachment(skel, slot, &seen[i], false) != 0) {
+        if (install_attachment(skel, adapter, slot, &seen[i], false) != 0) {
             slot->active = false;
         }
     }
 
     for (int i = 0; i < MAX_LIBRARIES; i++) {
         if (!g_libraries[i].active) continue;
+        if (g_libraries[i].adapter != adapter) continue;
         /* The host library is attached explicitly at startup and is never part
          * of the /proc discovery set, so the container grace window must not
          * detach it. */
@@ -808,6 +833,197 @@ static void scan_libraries(struct probe_bpf *skel, const char *libname,
             destroy_attachment(&g_libraries[i], "not_seen_within_grace");
     }
     prune_process_cache();
+}
+
+/* ------------------------------------------------------------------ */
+/* Go static-binary discovery                                         */
+/* ------------------------------------------------------------------ */
+
+#define GO_CACHE_SIZE 512
+#define GO_CACHE_SECONDS 600
+
+struct go_binary_cache {
+    dev_t dev;
+    ino_t ino;
+    off_t size;
+    time_t mtime;
+    bool is_go;
+    bool supported;
+    bool reported;
+    time_t last_seen;
+};
+
+static struct go_binary_cache g_go_cache[GO_CACHE_SIZE];
+
+static struct go_binary_cache *go_cache_lookup(dev_t dev, ino_t ino,
+                                                off_t size, time_t mtime) {
+    struct go_binary_cache *oldest = NULL;
+    for (int i = 0; i < GO_CACHE_SIZE; i++) {
+        struct go_binary_cache *entry = &g_go_cache[i];
+        if (entry->ino == ino && entry->dev == dev) {
+            if (entry->size == size && entry->mtime == mtime) return entry;
+            /* Same inode, different object: forget the cached verdict. */
+            memset(entry, 0, sizeof(*entry));
+            return NULL;
+        }
+        if (entry->ino == 0) return NULL;
+        if (!oldest || entry->last_seen < oldest->last_seen) oldest = entry;
+    }
+    (void)oldest;
+    return NULL;
+}
+
+static struct go_binary_cache *go_cache_store(dev_t dev, ino_t ino,
+                                               off_t size, time_t mtime,
+                                               bool is_go, bool supported) {
+    struct go_binary_cache *oldest = NULL;
+    struct go_binary_cache *slot = NULL;
+    for (int i = 0; i < GO_CACHE_SIZE; i++) {
+        if (g_go_cache[i].ino == 0) {
+            slot = &g_go_cache[i];
+            break;
+        }
+        if (!oldest || g_go_cache[i].last_seen < oldest->last_seen)
+            oldest = &g_go_cache[i];
+    }
+    if (!slot) slot = oldest;
+    if (!slot) return NULL;
+    memset(slot, 0, sizeof(*slot));
+    slot->dev = dev;
+    slot->ino = ino;
+    slot->size = size;
+    slot->mtime = mtime;
+    slot->is_go = is_go;
+    slot->supported = supported;
+    slot->last_seen = time(NULL);
+    return slot;
+}
+
+static void go_cache_prune(time_t now) {
+    for (int i = 0; i < GO_CACHE_SIZE; i++) {
+        if (g_go_cache[i].ino != 0 &&
+            now - g_go_cache[i].last_seen > GO_CACHE_SECONDS)
+            memset(&g_go_cache[i], 0, sizeof(g_go_cache[i]));
+    }
+}
+
+/*
+ * A Go executable is identified by its ELF layout, not by a file name. Default
+ * `go build` output contains .gopclntab; a binary built with -ldflags="-s -w"
+ * still contains it, but has no .symtab, so symbol resolution below fails and
+ * the adapter reports the binary as unsupported.
+ */
+static void scan_go(struct probe_bpf *skel, int grace_seconds) {
+    static struct qf_seen seen[256];
+    int count = 0;
+    DIR *proc = opendir("/proc");
+    if (!proc) {
+        report_unsupported("go: cannot scan /proc: %s", strerror(errno));
+        return;
+    }
+
+    struct dirent *de;
+    while ((de = readdir(proc)) != NULL && count < 256) {
+        if (!is_numeric_name(de->d_name)) continue;
+        int pid = atoi(de->d_name);
+        int tgid = -1;
+        if (read_tgid(pid, &tgid) != 0 || tgid != pid) continue;
+
+        char proc_exe[64];
+        snprintf(proc_exe, sizeof(proc_exe), "/proc/%d/exe", pid);
+        struct stat st;
+        if (stat(proc_exe, &st) != 0 || !S_ISREG(st.st_mode)) continue;
+
+        bool duplicate = false;
+        for (int i = 0; i < count; i++) {
+            if (seen[i].dev == st.st_dev && seen[i].ino == st.st_ino) {
+                duplicate = true;
+                break;
+            }
+        }
+        if (duplicate) continue;
+
+        struct go_binary_cache *cached =
+            go_cache_lookup(st.st_dev, st.st_ino, st.st_size, st.st_mtime);
+        if (!cached) {
+            bool is_go = qf_elf_has_section(proc_exe, ".gopclntab") ||
+                         qf_elf_has_section(proc_exe, ".go.buildinfo");
+            bool supported = is_go && qf_go_supports_binary(proc_exe);
+            cached = go_cache_store(st.st_dev, st.st_ino, st.st_size,
+                                    st.st_mtime, is_go, supported);
+        }
+        if (!cached) continue;
+        cached->last_seen = time(NULL);
+        if (!cached->is_go || !cached->supported) {
+            if (cached->is_go && !cached->supported && !cached->reported &&
+                qf_go_looks_relevant(proc_exe)) {
+                /* A stripped Go binary has .gopclntab but no symbol table.
+                 * Report a relevant one once and never guess an offset.
+                 * Unrelated Go binaries without any target function name are
+                 * skipped silently. */
+                cached->reported = true;
+                char exe[PATH_MAX];
+                if (!qf_readlink_exe(pid, exe, sizeof(exe)))
+                    snprintf(exe, sizeof(exe), "/proc/%d/exe", pid);
+                qf_report("go: relevant binary has no key-generation "
+                          "symbols (stripped?) path=/proc/%d/exe exe=%s",
+                          pid, exe);
+            }
+            refresh_process_cache(pid);
+            continue;
+        }
+
+        char exe[PATH_MAX];
+        if (!qf_readlink_exe(pid, exe, sizeof(exe)))
+            snprintf(exe, sizeof(exe), "%s", proc_exe);
+
+        seen[count].dev = st.st_dev;
+        seen[count].ino = st.st_ino;
+        seen[count].size = st.st_size;
+        seen[count].mtime = st.st_mtime;
+        seen[count].pid = pid;
+        snprintf(seen[count].map_path, sizeof(seen[count].map_path), "%s",
+                 proc_exe);
+        snprintf(seen[count].mapped_name, sizeof(seen[count].mapped_name), "%s",
+                 exe);
+        count++;
+        refresh_process_cache(pid);
+    }
+    closedir(proc);
+
+    time_t now = time(NULL);
+    for (int i = 0; i < count; i++) {
+        struct qf_lib *lib =
+            find_by_devino(&qf_adapter_go, seen[i].dev, seen[i].ino);
+        if (lib && (lib->size != seen[i].size ||
+                    lib->mtime != seen[i].mtime)) {
+            destroy_attachment(lib, "binary_object_changed");
+            lib = NULL;
+        }
+        if (lib) {
+            lib->last_seen = now;
+            lib->representative_pid = seen[i].pid;
+            continue;
+        }
+        struct qf_lib *slot = qf_registry_alloc(&qf_adapter_go);
+        if (!slot) {
+            report_unsupported("attachment table full (%d active)",
+                               g_max_libraries);
+            continue;
+        }
+        if (install_attachment(skel, &qf_adapter_go, slot, &seen[i], false) !=
+            0) {
+            slot->active = false;
+        }
+    }
+
+    for (int i = 0; i < MAX_LIBRARIES; i++) {
+        if (!g_libraries[i].active) continue;
+        if (g_libraries[i].adapter != &qf_adapter_go) continue;
+        if (now - g_libraries[i].last_seen > grace_seconds)
+            destroy_attachment(&g_libraries[i], "binary_not_running");
+    }
+    go_cache_prune(now);
 }
 
 static int attach_host_library(struct probe_bpf *skel, const char *host_path) {
@@ -827,7 +1043,7 @@ static int attach_host_library(struct probe_bpf *skel, const char *host_path) {
     g_host_ino = st.st_ino;
     g_have_host_identity = true;
 
-    struct seen_library seen = {
+    struct qf_seen seen = {
         .dev = st.st_dev,
         .ino = st.st_ino,
         .size = st.st_size,
@@ -839,12 +1055,13 @@ static int attach_host_library(struct probe_bpf *skel, const char *host_path) {
     if (strncmp(display, "/host/", 6) == 0) display += 5;
     snprintf(seen.mapped_name, sizeof(seen.mapped_name), "%s", display);
 
-    struct library_identity *slot = free_slot();
+    struct qf_lib *slot = qf_registry_alloc(&qf_adapter_openssl);
     if (!slot) {
         report_unsupported("attachment table full before host attach");
         return -1;
     }
-    if (install_attachment(skel, slot, &seen, true) != 0) return -1;
+    if (install_attachment(skel, &qf_adapter_openssl, slot, &seen, true) != 0)
+        return -1;
     return 0;
 }
 
@@ -876,7 +1093,7 @@ static int handle_event(void *ctx, void *data, size_t data_sz) {
     algo[sizeof(e->algo_name)] = '\0';
     if (algo[0] == '\0') snprintf(algo, sizeof(algo), "%s", "Unknown");
 
-    struct library_identity *lib = find_by_id(e->library_id);
+    struct qf_lib *lib = find_by_id(e->library_id);
     struct process_identity ident;
     resolve_process_identity((int)e->pid, e->process_start_time_ns, &ident);
 
@@ -889,6 +1106,8 @@ static int handle_event(void *ctx, void *data, size_t data_sz) {
                  UNRESOLVED);
 
     const char *library_path = UNRESOLVED;
+    const char *implementation = UNRESOLVED;
+    const char *probe = UNRESOLVED;
     unsigned long long library_dev = 0;
     unsigned long long library_ino = 0;
     if (lib) {
@@ -898,6 +1117,10 @@ static int handle_event(void *ctx, void *data, size_t data_sz) {
         library_path = lib->mapped_name;
         library_dev = (unsigned long long)lib->dev;
         library_ino = (unsigned long long)lib->ino;
+        if (lib->adapter) implementation = lib->adapter->implementation;
+        if (e->probe_id < QF_MAX_PROBES &&
+            lib->probe_names[e->probe_id][0])
+            probe = lib->probe_names[e->probe_id];
     }
 
     unsigned long long seq = __sync_fetch_and_add(&event_seq, 1);
@@ -905,7 +1128,7 @@ static int handle_event(void *ctx, void *data, size_t data_sz) {
     snprintf(event_id, sizeof(event_id), "%s-%llu-%u-%llu", g_event_prefix,
              (unsigned long long)e->timestamp_ns, e->pid, seq);
 
-    fputs("{\"schema_version\":\"1.1\",\"event_id\":", stdout);
+    fputs("{\"schema_version\":\"1.2\",\"event_id\":", stdout);
     print_json_string(stdout, event_id);
     printf(",\"event_type\":%u,\"action\":", (unsigned int)e->event_type);
     print_json_string(stdout, action);
@@ -929,6 +1152,10 @@ static int handle_event(void *ctx, void *data, size_t data_sz) {
     print_json_string(stdout, library_path);
     printf(",\"library_dev\":%llu,\"library_ino\":%llu", library_dev,
            library_ino);
+    fputs(",\"implementation\":", stdout);
+    print_json_string(stdout, implementation);
+    fputs(",\"probe\":", stdout);
+    print_json_string(stdout, probe);
     fputs(",\"container\":", stdout);
     print_json_string(stdout, ident.container_short);
     fputs(",\"container_id\":", stdout);
@@ -942,6 +1169,54 @@ static int handle_event(void *ctx, void *data, size_t data_sz) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Runtime statistics                                                 */
+/* ------------------------------------------------------------------ */
+
+static void init_go_algo_names(struct probe_bpf *skel) {
+    int fd = bpf_map__fd(skel->maps.go_algo_names);
+    if (fd < 0) return;
+    static const struct {
+        __u32 id;
+        const char *name;
+    } names[] = {
+        {QF_GO_ALGO_RSA, "RSA"},
+        {QF_GO_ALGO_ECDSA, "ECDSA"},
+        {QF_GO_ALGO_ED25519, "Ed25519"},
+        {QF_GO_ALGO_ECDH, "ECDH"},
+        {QF_GO_ALGO_X25519, "X25519"},
+    };
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        char value[32] = {0};
+        snprintf(value, sizeof(value), "%s", names[i].name);
+        if (bpf_map_update_elem(fd, &names[i].id, value, BPF_ANY) != 0)
+            report_unsupported("go: cannot initialise algorithm name id=%u",
+                               names[i].id);
+    }
+}
+
+static void dump_stats(struct probe_bpf *skel) {
+    int fd = bpf_map__fd(skel->maps.stats);
+    int ncpu = libbpf_num_possible_cpus();
+    if (fd < 0 || ncpu <= 0) return;
+    __u64 *percpu = calloc((size_t)ncpu, sizeof(__u64));
+    if (!percpu) return;
+
+    unsigned long long total[STAT_MAX] = {0};
+    for (__u32 index = 0; index < STAT_MAX; index++) {
+        if (bpf_map_lookup_elem(fd, &index, percpu) != 0) continue;
+        for (int cpu = 0; cpu < ncpu; cpu++) total[index] += percpu[cpu];
+    }
+    fprintf(stderr,
+            "[stats] events_openssl=%llu events_boringssl=%llu "
+            "events_gnutls=%llu events_go=%llu ringbuf_drops=%llu\n",
+            total[STAT_EV_OPENSSL], total[STAT_EV_BORINGSSL],
+            total[STAT_EV_GNUTLS], total[STAT_EV_GO],
+            total[STAT_RINGBUF_DROPS]);
+    fflush(stderr);
+    free(percpu);
+}
+
+/* ------------------------------------------------------------------ */
 /* Main                                                               */
 /* ------------------------------------------------------------------ */
 
@@ -950,6 +1225,7 @@ static void usage(const char *prog) {
             "usage: %s [--scan-interval-ms N] [--grace-seconds N] "
             "[--libname NAME] [--host-lib PATH] [--max-libraries N] "
             "[--exclude-dev-ino DEV:INO] [--no-container-local] "
+            "[--disable-adapter NAME] [--list-adapters] [--classify PATH] "
             "[--scan-once]\n",
             prog);
 }
@@ -969,6 +1245,7 @@ int main(int argc, char **argv) {
             grace_seconds = atoi(argv[++i]);
         } else if (strcmp(argv[i], "--libname") == 0 && i + 1 < argc) {
             libname = argv[++i];
+            g_openssl_libname = libname;
         } else if (strcmp(argv[i], "--host-lib") == 0 && i + 1 < argc) {
             host_lib = argv[++i];
         } else if (strcmp(argv[i], "--max-libraries") == 0 && i + 1 < argc) {
@@ -983,6 +1260,39 @@ int main(int argc, char **argv) {
             g_have_exclude_devino = true;
             g_exclude_dev = (dev_t)dev;
             g_exclude_ino = (ino_t)ino;
+        } else if (strcmp(argv[i], "--disable-adapter") == 0 && i + 1 < argc) {
+            const char *name = argv[++i];
+            if (strcmp(name, "openssl") == 0) g_adapter_enabled_openssl = false;
+            else if (strcmp(name, "boringssl") == 0)
+                g_adapter_enabled_boringssl = false;
+            else if (strcmp(name, "gnutls") == 0)
+                g_adapter_enabled_gnutls = false;
+            else if (strcmp(name, "go") == 0) g_adapter_enabled_go = false;
+            else {
+                fprintf(stderr, "unknown adapter: %s\n", name);
+                return 2;
+            }
+        } else if (strcmp(argv[i], "--list-adapters") == 0) {
+            printf("openssl\nboringssl\ngnutls\ngo\n");
+            return 0;
+        } else if (strcmp(argv[i], "--classify") == 0 && i + 1 < argc) {
+            const char *path = argv[++i];
+            int matches = 0;
+            for (size_t a = 0;
+                 a < sizeof(g_shared_adapters) / sizeof(g_shared_adapters[0]);
+                 a++) {
+                if (g_shared_adapters[a]->identify &&
+                    g_shared_adapters[a]->identify(path)) {
+                    printf("%s\n", g_shared_adapters[a]->name);
+                    matches++;
+                }
+            }
+            if (qf_go_supports_binary(path)) {
+                printf("go\n");
+                matches++;
+            }
+            if (!matches) printf("unsupported\n");
+            return 0;
         } else if (strcmp(argv[i], "--no-container-local") == 0) {
             container_local = false;
         } else if (strcmp(argv[i], "--scan-once") == 0) {
@@ -1008,10 +1318,12 @@ int main(int argc, char **argv) {
     fprintf(stderr,
             "[*] QFense CO-RE agent: source=%s node=%s agent_instance=%s "
             "host_lib=%s libname=%s container_local=%d scan=%dms grace=%ds "
-            "max_libraries=%d\n",
+            "max_libraries=%d adapters=openssl:%d,boringssl:%d,gnutls:%d,go:%d\n",
             g_source, g_node, g_agent_instance, host_lib, libname,
             container_local ? 1 : 0, scan_interval_ms, grace_seconds,
-            g_max_libraries);
+            g_max_libraries, g_adapter_enabled_openssl ? 1 : 0,
+            g_adapter_enabled_boringssl ? 1 : 0,
+            g_adapter_enabled_gnutls ? 1 : 0, g_adapter_enabled_go ? 1 : 0);
 
     signal(SIGINT, sig_handler);
     signal(SIGTERM, sig_handler);
@@ -1022,6 +1334,8 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    init_go_algo_names(skel);
+
     struct ring_buffer *rb =
         ring_buffer__new(bpf_map__fd(skel->maps.rb), handle_event, NULL, NULL);
     if (!rb) {
@@ -1030,15 +1344,24 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    if (attach_host_library(skel, host_lib) != 0) {
+    if (g_adapter_enabled_openssl &&
+        attach_host_library(skel, host_lib) != 0) {
         fprintf(stderr, "[FATAL] host OpenSSL attachment failed\n");
         ring_buffer__free(rb);
         probe_bpf__destroy(skel);
         return 1;
     }
 
-    if (container_local) scan_libraries(skel, libname, grace_seconds);
+    if (container_local) {
+        for (size_t i = 0;
+             i < sizeof(g_shared_adapters) / sizeof(g_shared_adapters[0]); i++) {
+            if (adapter_enabled(g_shared_adapters[i]))
+                scan_adapter(skel, g_shared_adapters[i], grace_seconds);
+        }
+        if (g_adapter_enabled_go) scan_go(skel, grace_seconds);
+    }
     if (scan_once) {
+        dump_stats(skel);
         destroy_all_libraries();
         ring_buffer__free(rb);
         probe_bpf__destroy(skel);
@@ -1061,11 +1384,28 @@ int main(int argc, char **argv) {
         long elapsed_ms = (now.tv_sec - last_scan.tv_sec) * 1000 +
                           (now.tv_nsec - last_scan.tv_nsec) / 1000000;
         if (elapsed_ms >= scan_interval_ms) {
-            if (container_local) scan_libraries(skel, libname, grace_seconds);
+            if (container_local) {
+                for (size_t i = 0;
+                     i < sizeof(g_shared_adapters) /
+                             sizeof(g_shared_adapters[0]);
+                     i++) {
+                    if (adapter_enabled(g_shared_adapters[i]))
+                        scan_adapter(skel, g_shared_adapters[i],
+                                     grace_seconds);
+                }
+                if (g_adapter_enabled_go) scan_go(skel, grace_seconds);
+            }
             last_scan = now;
         }
     }
 
+    /* Drain events that were submitted between the last poll and shutdown.
+     * Without this, a quiet agent can report a received count lower than the
+     * kernel-side emitted counter purely because of exit timing. */
+    while (ring_buffer__consume(rb) > 0) {
+    }
+
+    dump_stats(skel);
     destroy_all_libraries();
     ring_buffer__free(rb);
     probe_bpf__destroy(skel);

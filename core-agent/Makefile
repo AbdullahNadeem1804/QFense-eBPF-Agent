@@ -19,8 +19,11 @@ probe.skel.h: probe.bpf.c vmlinux.h probe.h
 	$(CLANG) $(BPF_CFLAGS) -target bpf -D__TARGET_ARCH_x86 -I/usr/include -c probe.bpf.c -o probe.bpf.o
 	bpftool gen skeleton probe.bpf.o > probe.skel.h
 
-loader: loader.c probe.skel.h probe.h
-	gcc $(CFLAGS) loader.c -o loader $(LDFLAGS)
+AGENT_SOURCES := loader.c adapters/common.c adapters/openssl.c \
+                 adapters/boringssl.c adapters/gnutls.c adapters/go.c
+
+loader: $(AGENT_SOURCES) probe.skel.h probe.h
+	gcc $(CFLAGS) $(AGENT_SOURCES) -o loader $(LDFLAGS)
 
 # Phase 1 follow-up POC: per-inode container-local OpenSSL attachment.
 container_loader: container_loader.c probe.skel.h probe.h

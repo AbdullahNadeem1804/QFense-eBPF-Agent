@@ -7,8 +7,10 @@ validated loosely and recorded with schema_version ``"0"`` in SQLite.
 
 A producer that claims ``schema_version: "1.0"`` gets the Phase 1 contract.
 A producer that claims ``"1.1"`` gets the Phase 2 contract, which adds process,
-library and workload identity. Unsupported or malformed versions are rejected
-instead of guessed. v1.0 events stay valid; no existing field changes meaning.
+library and workload identity. A producer that claims ``"1.2"`` gets the Phase 4
+contract, which adds the instrumentation adapter and resolved probe symbol.
+Unsupported or malformed versions are rejected instead of guessed. Earlier
+versions stay valid; no existing field changes meaning.
 """
 
 import json
@@ -19,7 +21,8 @@ import jsonschema
 SCHEMA_DIR = pathlib.Path(__file__).resolve().parent / "schemas"
 EVENT_SCHEMA_PATH = SCHEMA_DIR / "event-v1.schema.json"
 EVENT_V11_SCHEMA_PATH = SCHEMA_DIR / "event-v1.1.schema.json"
-SUPPORTED_SCHEMA_VERSIONS = ("1.0", "1.1")
+EVENT_V12_SCHEMA_PATH = SCHEMA_DIR / "event-v1.2.schema.json"
+SUPPORTED_SCHEMA_VERSIONS = ("1.0", "1.1", "1.2")
 LEGACY_SCHEMA_VERSION = "0"
 
 with EVENT_SCHEMA_PATH.open("r", encoding="utf-8") as _handle:
@@ -28,9 +31,13 @@ with EVENT_SCHEMA_PATH.open("r", encoding="utf-8") as _handle:
 with EVENT_V11_SCHEMA_PATH.open("r", encoding="utf-8") as _handle:
     EVENT_V11_SCHEMA = json.load(_handle)
 
+with EVENT_V12_SCHEMA_PATH.open("r", encoding="utf-8") as _handle:
+    EVENT_V12_SCHEMA = json.load(_handle)
+
 _VALIDATORS = {
     "1.0": jsonschema.Draft7Validator(EVENT_V1_SCHEMA),
     "1.1": jsonschema.Draft7Validator(EVENT_V11_SCHEMA),
+    "1.2": jsonschema.Draft7Validator(EVENT_V12_SCHEMA),
 }
 
 
@@ -82,6 +89,8 @@ def _check_legacy(event):
         "pod_name",
         "process_identity",
         "library_path",
+        "implementation",
+        "probe",
     )
     for name in string_fields:
         if name in event and event[name] is not None:
@@ -126,8 +135,9 @@ def _check_legacy(event):
 def validate_event(event):
     """Validate an event and return its effective schema version.
 
-    Raises EventValidationError on rejection. Returns ``"1.0"`` or ``"1.1"``
-    for strict events and ``"0"`` for accepted unversioned legacy events.
+    Raises EventValidationError on rejection. Returns ``"1.0"``, ``"1.1"`` or
+    ``"1.2"`` for strict events and ``"0"`` for accepted unversioned legacy
+    events.
     """
     if not isinstance(event, dict):
         raise EventValidationError(
