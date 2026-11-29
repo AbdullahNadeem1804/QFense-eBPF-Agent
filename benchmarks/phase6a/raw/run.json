@@ -1,0 +1,108 @@
+{
+  "started_at": "2026-11-29T20:16:57.578410Z",
+  "seed": 20261129,
+  "trials": 10,
+  "warmups": 1,
+  "workloads": [
+    "rsa2048",
+    "ec_p256",
+    "openssl_sha256",
+    "concurrent_rsa",
+    "high_volume_ec",
+    "container_rsa",
+    "tls_handshake"
+  ],
+  "bench_image": "qfense-bench-agent:v1",
+  "original_image": "qfense-core:v1",
+  "bench_pod": "qfense-bench-pod",
+  "kubeconfig": "/home/abdullah/.kube/config",
+  "config": {
+    "rsa2048": {
+      "kind": "host",
+      "args": [
+        "--algo",
+        "rsa",
+        "--iterations",
+        "20",
+        "--bits",
+        "2048"
+      ],
+      "iterations": 20,
+      "expected": 60
+    },
+    "ec_p256": {
+      "kind": "host",
+      "args": [
+        "--algo",
+        "ec",
+        "--iterations",
+        "200",
+        "--curve",
+        "prime256v1"
+      ],
+      "iterations": 200,
+      "expected": 600
+    },
+    "openssl_sha256": {
+      "kind": "host",
+      "args": [
+        "--algo",
+        "sha256",
+        "--iterations",
+        "200",
+        "--bytes",
+        "1048576"
+      ],
+      "iterations": 200,
+      "expected": 0
+    },
+    "concurrent_rsa": {
+      "kind": "concurrent",
+      "procs": 4,
+      "args": [
+        "--algo",
+        "rsa",
+        "--iterations",
+        "10",
+        "--bits",
+        "2048"
+      ],
+      "iterations": 40,
+      "expected": 120
+    },
+    "high_volume_ec": {
+      "kind": "host",
+      "args": [
+        "--algo",
+        "ec",
+        "--iterations",
+        "2000",
+        "--curve",
+        "prime256v1"
+      ],
+      "iterations": 2000,
+      "expected": 6000
+    },
+    "container_rsa": {
+      "kind": "container",
+      "args": [
+        "--algo",
+        "rsa",
+        "--iterations",
+        "20",
+        "--bits",
+        "2048"
+      ],
+      "iterations": 20,
+      "expected": 60
+    },
+    "tls_handshake": {
+      "kind": "tls",
+      "handshakes": 20,
+      "iterations": 20,
+      "expected": null,
+      "proc_filter": "openssl"
+    }
+  },
+  "finished_at": "2026-11-29T20:33:37.204146Z"
+}

@@ -1,0 +1,9 @@
+{
+  "started_at": "2026-11-29T20:06:49.445472Z",
+  "events": 2000,
+  "trials": 10,
+  "posts": 300,
+  "seed": 20261129,
+  "ingest_url": "http://127.0.0.1:5000/api/v1/ingest",
+  "finished_at": "2026-11-29T20:15:46.103309Z"
+}

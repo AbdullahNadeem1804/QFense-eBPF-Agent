@@ -1,0 +1,14 @@
+{
+  "posts": 300,
+  "db_rows": 300,
+  "event_loss": 0,
+  "non_200": 0,
+  "elapsed_s": 2.676996,
+  "throughput_posts_s": 112.066,
+  "latency_mean_ms": 8.921634,
+  "latency_median_ms": 8.866276,
+  "latency_stdev_ms": 1.153934,
+  "latency_p95_ms": 10.893835,
+  "latency_p99_ms": 12.390751,
+  "latency_max_ms": 15.259912
+}
