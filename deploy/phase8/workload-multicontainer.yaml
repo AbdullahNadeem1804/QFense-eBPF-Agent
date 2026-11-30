@@ -25,7 +25,10 @@ spec:
       command:
         - /bin/sh
         - -c
-        - /usr/local/bin/openssl-bench ec 100 && sleep 45
+        # Keep the container-local libcrypto mapped so the agent can attach
+        # before the short key-generation process starts.
+        - /usr/local/bin/hold /usr/lib/x86_64-linux-gnu/libcrypto.so.3 20 &
+          sleep 3; /usr/local/bin/openssl-bench ec 100; sleep 45
       resources:
         requests:
           cpu: 10m
@@ -40,7 +43,8 @@ spec:
       command:
         - /bin/sh
         - -c
-        - /usr/local/bin/gnutls-bench ec 100 && sleep 45
+        - /usr/local/bin/hold /usr/lib/x86_64-linux-gnu/libgnutls.so.30 20 &
+          sleep 3; /usr/local/bin/gnutls-bench ec 100; sleep 45
       resources:
         requests:
           cpu: 10m
@@ -55,7 +59,7 @@ spec:
       command:
         - /bin/sh
         - -c
-        - QFENSE_START_DELAY_MS=1000 QFENSE_SKIP_TLS=1 /usr/local/bin/go-bench 5 && sleep 45
+        - QFENSE_START_DELAY_MS=5000 QFENSE_SKIP_TLS=1 /usr/local/bin/go-bench 5; sleep 45
       resources:
         requests:
           cpu: 10m
