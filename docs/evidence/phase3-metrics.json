@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T18:01:01.835441Z",
+  "generated_at": "2026-11-30T20:06:51.852518Z",
   "engine_schema": "qfense-correlation/1.0",
   "controlled": {
     "description": "Synthetic enriched inventory with explicit library, pod and container identity plus known drift cases.",
@@ -58,7 +58,7 @@
       }
     },
     "metrics": {
-      "processing_time_ms": 1.648,
+      "processing_time_ms": 0.629,
       "matching_precision": 1.0,
       "matching_recall": 1.0,
       "false_matches": 0,
@@ -106,15 +106,15 @@
     },
     "processing": {
       "runs": [
-        0.751,
-        0.665,
-        0.613,
-        0.86,
-        1.648
+        1.268,
+        0.63,
+        0.599,
+        0.587,
+        0.629
       ],
-      "median_ms": 0.751,
-      "min_ms": 0.613,
-      "max_ms": 1.648
+      "median_ms": 0.629,
+      "min_ms": 0.587,
+      "max_ms": 1.268
     }
   },
   "baseline": {
@@ -172,7 +172,7 @@
       }
     },
     "metrics": {
-      "processing_time_ms": 0.533,
+      "processing_time_ms": 0.466,
       "matching_precision": null,
       "matching_recall": null,
       "false_matches": 0,
@@ -210,15 +210,15 @@
     },
     "processing": {
       "runs": [
-        0.763,
-        0.544,
-        0.553,
-        0.579,
-        0.533
+        0.628,
+        0.539,
+        0.564,
+        0.485,
+        0.466
       ],
-      "median_ms": 0.553,
-      "min_ms": 0.533,
-      "max_ms": 0.763
+      "median_ms": 0.539,
+      "min_ms": 0.466,
+      "max_ms": 0.628
     }
   },
   "headline": {

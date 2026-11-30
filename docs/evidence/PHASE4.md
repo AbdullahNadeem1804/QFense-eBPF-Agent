@@ -33,7 +33,7 @@ engine inputs are preserved. Schema v1.2 only adds provenance.
 
 | Item | Value |
 |---|---|
-| Host | Ubuntu 22.04, Linux 6.x with BTF, x86_64 |
+| Host | Ubuntu 22.04.5, Linux `5.15.0-204-generic` with BTF, x86_64 |
 | OpenSSL host | 3.0.2-0ubuntu1.30 |
 | OpenSSL matrix | 3.0.2, 3.0.20, 3.1.0, 3.2.0, 3.3.0, 3.4.1, 3.5.5 |
 | OpenSSL rejection case | 1.1.1w-0+deb11u1 |

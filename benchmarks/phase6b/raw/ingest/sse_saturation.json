@@ -1,0 +1,28 @@
+{
+  "queue_size": 32,
+  "producer_threads": 8,
+  "consumer_delay_per_chunk_s": 0.01,
+  "rss_start_kb": 35380,
+  "saturation": {
+    "produced": 4000,
+    "post_errors": 0,
+    "post_elapsed_s": 20.91366527,
+    "post_rate_s": 191.26250460448344,
+    "delivered": 189,
+    "dropped": 3457,
+    "queued_at_end": 11,
+    "conservation_delta": 343,
+    "in_flight_or_buffered": 343,
+    "peak_queue_depth": 32,
+    "first_event_ms": 142.586796,
+    "rss_peak_kb": 47052,
+    "rss_end_kb": 47052
+  },
+  "recovery": {
+    "produced": 200,
+    "post_errors": 0,
+    "delivered": 200,
+    "loss": 0,
+    "first_event_ms": 16.290169
+  }
+}

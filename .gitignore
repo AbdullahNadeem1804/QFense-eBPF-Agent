@@ -10,6 +10,8 @@ core-agent/container_loader
 core-agent/probe.bpf.o
 core-agent/probe.skel.h
 core-agent/vmlinux.h
+benchmarks/prephase7/openssl_threads
+benchmarks/prephase7/openssl_seq
 
 # Docker
 *.tar

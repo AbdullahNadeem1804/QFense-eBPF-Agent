@@ -138,6 +138,12 @@ int qf_go_attach(struct probe_bpf *skel, struct qf_lib *lib,
                     GO_SYMBOLS[i].symbol, off, probe_off,
                     probe_off - off);
             fflush(stderr);
+        } else {
+            fprintf(stderr,
+                    "[info] go: no stack-guard prologue symbol=%s "
+                    "entry=0x%zx (entry probe kept)\n",
+                    GO_SYMBOLS[i].symbol, off);
+            fflush(stderr);
         }
         uint64_t cookie = ((uint64_t)GO_SYMBOLS[i].algo_id << 32) |
                           ((uint64_t)i << 16) | (lib->id & 0xffffU);

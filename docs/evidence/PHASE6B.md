@@ -501,3 +501,55 @@ regressions:
 Phase 6B stops here. No loader or dashboard optimization, no correlation logic
 change, and no later-phase work is included. The workload harness, raw CSVs,
 analysis scripts and this document are the deliverables.
+
+## 14. Pre-Phase 7 audit addendum
+
+This addendum records measurements made after Phase 6B. It does not change the
+Phase 6B numbers above; it explains two of them and records the fixes that
+remove the underlying defects.
+
+### 14.1 Correlation 0.900 versus Phase 3 1.00
+
+The matcher and fixtures are the same. The only difference is the monitoring
+window:
+
+- Phase 6B called `correlation.py` without `--window-start-ns/--window-end-ns`,
+  so the window source is `observed_events` and expands to the data:
+  `[500, 2000]`, 14 records selected, 10 predicted pairs.
+- Phase 3's `tests/phase3/evaluate.py` passes an explicit `[1000, 2000]`, so
+  the record at `timestamp_monotonic_ns = 500` is excluded as
+  `before_window`: 13 records selected, 9 predicted pairs.
+
+The extra Phase 6B pair is `static-rsa-pod-k -> obs-pod-k-outside`, a genuine
+key generation that happened before the declared monitoring window and is
+therefore labelled `STATIC_ONLY` in the ground truth. It is a true identity
+match but an out-of-window observation. Hence:
+
+```
+precision = TP / (TP + FP) = 9 / 10 = 0.900   (Phase 6B, observed window)
+precision = TP / (TP + FP) = 9 /  9 = 1.000   (Phase 3, explicit window)
+recall    = TP / (TP + FN) = 9 /  9 = 1.000   (both)
+```
+
+This is an evaluation-window difference, not a rule regression. A comparable
+number requires pinning the window. The stricter, conservative value for an
+auto-expanded observed window is **0.900**.
+
+### 14.2 `container_go` 1013 observed versus 1010 expected
+
+The coverage table above reports zero loss because it clamps negative loss.
+The retained run actually observed **1013** events for 1010 expected, and three
+agent trials (orders 201, 208, 209) reported 102 instead of 101. The focused
+`raw/go_event_id_check` run reproduced the same +1 in trial 44 (10 trials, one
+at 102). The extra event was a second `crypto/ecdsa.GenerateKey` entry caused
+by `runtime.morestack` replaying the function prologue after stack growth; the
+initial ECDSA call is the only one that grows the stack. It was real kernel
+activity but one logical key generation.
+
+The Go adapter now attaches its uprobe after the verified stack-guard prologue,
+so the failing first pass (which branches away) never reaches the probe and the
+replayed pass reaches it once. Re-measurement produced 101/101 in every trial:
+30 focused trials, the 10-trial `benchmarks/prephase7` harness and 3 traceable
+`container_go` trials. No event was suppressed; only the probe offset changed,
+and it falls back to the entry offset when the instruction pattern is absent.
+
