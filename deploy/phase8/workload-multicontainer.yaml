@@ -28,7 +28,7 @@ spec:
         # Keep the container-local libcrypto mapped so the agent can attach
         # before the short key-generation process starts.
         - /usr/local/bin/hold /usr/lib/x86_64-linux-gnu/libcrypto.so.3 20 &
-          sleep 3; /usr/local/bin/openssl-bench ec 100; sleep 45
+          sleep 3; /usr/local/bin/openssl-bench --algo ec --iterations 100 --curve prime256v1; sleep 45
       resources:
         requests:
           cpu: 10m
@@ -44,7 +44,7 @@ spec:
         - /bin/sh
         - -c
         - /usr/local/bin/hold /usr/lib/x86_64-linux-gnu/libgnutls.so.30 20 &
-          sleep 3; /usr/local/bin/gnutls-bench ec 100; sleep 45
+          sleep 3; /usr/local/bin/gnutls-bench 100; sleep 45
       resources:
         requests:
           cpu: 10m
