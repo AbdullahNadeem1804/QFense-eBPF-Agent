@@ -197,6 +197,11 @@ def agent_command(enable, scan_ms=200, grace=3, host_lib=None, host_mount=True):
         "--privileged",
         "--pid=host",
         "--network=host",
+        # The release image sets /app/loader as ENTRYPOINT; override it so the
+        # freshly built loader mounted below is the one that runs, independent
+        # of the binary baked into the image.
+        "--entrypoint",
+        "./loader",
         "-v",
         "/sys/kernel/tracing:/sys/kernel/tracing",
         "-v",
@@ -208,7 +213,6 @@ def agent_command(enable, scan_ms=200, grace=3, host_lib=None, host_mount=True):
         "-v",
         f"{LOADER}:/app/loader:ro",
         IMAGE,
-        "./loader",
         "--scan-interval-ms",
         str(scan_ms),
         "--grace-seconds",
