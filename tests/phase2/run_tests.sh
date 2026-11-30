@@ -17,5 +17,5 @@ python3 -m unittest discover -s tests/phase2 -p 'test_*.py' -q
 OUT="$(mktemp -d /tmp/qfense-phase2-identity-XXXXXX)"
 trap 'rm -rf "$OUT"' EXIT
 gcc -g -O2 -I core-agent -o "$OUT/identity_harness" \
-    tests/phase2/identity_harness.c -lbpf -lelf -lz
+    tests/phase2/identity_harness.c core-agent/adapters/*.c -lbpf -lelf -lz
 "$OUT/identity_harness"

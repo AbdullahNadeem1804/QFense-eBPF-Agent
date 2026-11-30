@@ -94,14 +94,14 @@ int main(void) {
     g_libraries[0].dev = 199;
     g_libraries[0].ino = 575783;
     g_libraries[0].id = 7;
-    check(find_by_devino(199, 575783) == &g_libraries[0],
+    g_libraries[0].adapter = &qf_adapter_openssl;
+    check(find_by_devino(&qf_adapter_openssl, 199, 575783) == &g_libraries[0],
           "same library device/inode is found for deduplication");
-    check(find_by_devino(199, 575784) == NULL,
+    check(find_by_devino(&qf_adapter_openssl, 199, 575784) == NULL,
           "different library inode is a different attachment");
     check(find_by_id(7) == &g_libraries[0], "attachment cookie resolves to library");
     check(find_by_id(8) == NULL, "unknown attachment cookie stays unresolved");
 
-    struct seen_library parsed;
     unsigned long long start = 0, end = 0, inode = 0;
     unsigned int maj = 0, min = 0;
     char mapped[PATH_MAX];
@@ -115,7 +115,6 @@ int main(void) {
           "maps line parses range, device and inode");
     check(strcmp(mapped, "/usr/lib/x86_64-linux-gnu/libcrypto.so.3") == 0,
           "maps line parses the mapped path");
-    (void)parsed;
 
     if (failures) {
         fprintf(stderr, "%d identity check(s) failed\n", failures);
