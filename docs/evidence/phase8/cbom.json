@@ -1,0 +1,1476 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "metadata": {
+    "timestamp": "2026-11-30T22:44:15.979330Z",
+    "component": {
+      "type": "application",
+      "name": "QFense-eBPF-Agent"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2090",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51189611740679-669838-2087"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2087",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51189611684412-669838-2084"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2084",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51189611547423-669838-2081"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2081",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51189205117124-669838-2078"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2078",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51189205060238-669838-2075"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2075",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51189205004553-669838-2072"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2072",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51189204890204-669838-2069"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2068",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188918303939-669838-2065"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2065",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188918249081-669838-2062"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2062",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188918193358-669838-2059"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2059",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188918073545-669838-2056"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2056",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188704350872-669838-2053"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2053",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188704295053-669838-2050"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2050",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188704239231-669838-2047"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2047",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188704109315-669838-2044"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2044",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188518962679-669838-2041"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2041",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188518905659-669838-2038"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2038",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188518849803-669838-2035"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2035",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188518718447-669838-2032"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2031",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188402640918-669838-2028"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2028",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188402586535-669838-2025"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2025",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188402529524-669838-2022"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2022",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188402396781-669838-2019"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2019",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188216618909-669838-2016"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2016",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188216383934-669838-2013"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2013",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188216326076-669838-2010"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2010",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51188216210907-669838-2007"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2007",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187915365752-669838-2004"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2004",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187915303320-669838-2001"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-2001",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187915247002-669838-1998"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1998",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187915119885-669838-1995"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1995",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187809160338-669838-1992"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1992",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187809028032-669838-1989"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1989",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187808969113-669838-1986"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1986",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187808842959-669838-1983"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1983",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187612874403-669838-1980"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1980",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187612818213-669838-1977"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1977",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187612755930-669838-1974"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1974",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187612634325-669838-1971"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1971",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187504571183-669838-1968"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1968",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187504514562-669838-1965"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1965",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187504457614-669838-1962"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1962",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187504334156-669838-1959"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1959",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187307076246-669838-1956"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1956",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187307012286-669838-1953"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1953",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187306946176-669838-1950"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1950",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187306811202-669838-1947"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1946",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'Ed25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "Ed25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187001071439-669838-1943"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1943",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187001017012-669838-1940"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-1940",
+      "name": "process-669838-cgroup-43970f619503",
+      "description": "Observed algorithm string 'ECDSA' from a QFense keygen event. Mapped to CycloneDX family 'ECDSA' because the observed string is an exact family name.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "d07f4d59-dfee-44ee-9f2e-d102e1d40901-51187000961565-669838-1937"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    }
+  ]
+}

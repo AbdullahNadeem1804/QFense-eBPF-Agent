@@ -1,0 +1,7 @@
+workload           pairs  baseline_s    agent_s  delta_ms     pct expected observed  loss  drops
+boringssl_high         3    0.022631   0.023651      1.02    4.51     5400     5400     0      0
+containers_multi       3    0.114837   0.116387      1.55    1.35    14400    14400     0      0
+gnutls_high            3    0.043512   0.044695      1.18    2.72     5400     5400     0      0
+go_high                3    1.136105   1.432473    296.37   26.09      453      453     0      0
+openssl_ec             3    0.007930   0.007850     -0.08   -1.00     1800     1800     0      0
+openssl_high           3    0.076474   0.091139     14.66   19.18    18000    18000     0      0

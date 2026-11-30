@@ -1,0 +1,2 @@
+NAME                                  READY   STATUS    RESTARTS   AGE   IP           NODE     NOMINATED NODE   READINESS GATES
+qfense-agent-phase8-candidate-fbgl5   1/1     Running   0          24s   10.42.0.58   qfense   <none>           <none>

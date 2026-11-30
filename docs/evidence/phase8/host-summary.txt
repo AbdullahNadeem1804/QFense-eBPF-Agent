@@ -1,0 +1,4 @@
+events 871 unique_event_ids 871
+implementations {'go': 25, 'openssl': 126, 'gnutls': 360, 'boringssl': 360}
+containers {'07e2d86d6dbc': 9, 'Host Process': 862}
+processes {'metrics-server(go)': 9, 'openssl(openssl)': 6, 'openssl-bench(openssl)': 120, 'gnutls-bench(gnutls)': 360, 'bssl-bench(boringssl)': 360, 'go-bench(go)': 16}

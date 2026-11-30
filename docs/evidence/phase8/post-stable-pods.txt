@@ -1,0 +1,2 @@
+NAME                 READY   STATUS    RESTARTS   AGE    IP              NODE     NOMINATED NODE   READINESS GATES
+qfense-agent-m5w8n   1/1     Running   0          113m   172.27.24.103   qfense   <none>           <none>

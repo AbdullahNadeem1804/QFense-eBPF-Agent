@@ -1,0 +1,86 @@
+# Phase 8 benchmark reproduction
+
+Environment: Phase 8 host (Ubuntu 22.04.5, kernel 5.15.0-204), release image
+`qfense-core:v1.0.0-rc1` (manifest digest
+`sha256:98655a0b623e8a15adafd77aa5b7f02d7f41de693369b81dcdd4ffbea99356a5`),
+3 paired trials per workload, 1 warm-up pair, disposable output directory.
+The committed `benchmarks/phase6a/raw` and `benchmarks/phase6b/raw` trees were
+not modified. Re-running `analyze.py` on the committed Phase 6B raw data
+produced no diff.
+
+## Selected workload pairs
+
+| Workload | Pairs | Baseline median (s) | Agent median (s) | Delta (ms) | Delta (%) | Expected events | Observed | Loss | Ring drops |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `openssl_ec` | 3 | 0.007930 | 0.007850 | -0.08 | -1.00 | 1,800 | 1,800 | 0 | 0 |
+| `openssl_high` | 3 | 0.076474 | 0.091139 | 14.66 | +19.18 | 18,000 | 18,000 | 0 | 0 |
+| `boringssl_high` | 3 | 0.022631 | 0.023651 | 1.02 | +4.51 | 5,400 | 5,400 | 0 | 0 |
+| `gnutls_high` | 3 | 0.043512 | 0.044695 | 1.18 | +2.72 | 5,400 | 5,400 | 0 | 0 |
+| `go_high` | 3 | 1.136105 | 1.432473 | 296.37 | +26.09 | 453 | 453 | 0 | 0 |
+| `containers_multi` | 3 | 0.114837 | 0.116387 | 1.55 | +1.35 | 14,400 | 14,400 | 0 | 0 |
+
+Total: 45,453 expected, 45,453 observed, zero event loss, zero ring-buffer
+drops.
+
+## Reconciliation with Phase 6A/6B
+
+| Workload | Phase 6B delta | Phase 8 delta | Reading |
+|---|---:|---:|---|
+| `openssl_high` | +54.66% | +19.18% | Same sign; magnitude is host-state dependent (baseline 0.0427 s in 6B vs 0.0765 s here) |
+| `boringssl_high` | +27.19% | +4.51% | Same sign; smaller absolute workload time |
+| `gnutls_high` | +27.62% | +2.72% | Same sign; smaller absolute workload time |
+| `go_high` | +25.63% | +26.09% | Close agreement |
+| `containers_multi` | +12.75% | +1.35% | Same sign; different container/agent startup |
+| `openssl_ec` | +40.22% | -1.00% | Workload is ~8 ms; this run is within timer noise |
+
+The paired delta is the primary result. Absolute times and percentage
+magnitudes vary between campaigns because the host is a single VM and the
+baseline cost changes with host state; the direction of overhead is consistent
+and the event accounting is exact.
+
+Phase 6A's 2,000-key EC result (+49.85%) is not reproduced by the ~8 ms
+`openssl_ec` workload here; it required the larger Phase 6A workload. The
+Phase 6B `openssl_high` result is the comparable measurement.
+
+## Go event-ID check
+
+Nine agent trials (3 each of `go_mixed`, `go_high`, `container_go`) were run
+with `event_id` retained:
+
+| Workload | Trials | Expected | Observed | Loss | Drops | Distinct IDs | ECDSA entries |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `go_mixed` | 3 | 51 | 51 | 0 | 0 | 51 | 11 |
+| `go_high` | 3 | 151 | 151 | 0 | 0 | 151 | 31 |
+| `container_go` | 3 | 101 | 101 | 0 | 0 | 101 | 21 |
+
+The four-extra-event Go overcount was **not reproduced** in these nine trials.
+This is consistent with a rare event (one occurrence in the Phase 6B campaign
+and one in the focused 10-pair rerun) but does not resolve its cause. The
+historical evidence in `benchmarks/phase6b/raw/go_event_id_check/` is retained
+unchanged: the extra row is a distinct kernel emission with a distinct
+`event_id`, not a duplicate storage/delivery row.
+
+## Ingest, SSE and recovery
+
+| Stage | Result |
+|---|---|
+| Replay, baseline | 100 rows, loss 0 |
+| Replay, agent | 100 rows, loss 0 |
+| High-volume POST | 100 events, loss 0 |
+| Recovery | 50 spooled, 50 recovered, loss 0, 0.70 s |
+| SSE | live frames delivered during the dashboard validation |
+
+## Correlation
+
+Reproduced controlled result: 6 matched pairs, precision **0.900**, recall
+**1.000**, 1 false match (`STATIC_ONLY -> MATCHED`). This is the same result
+recorded in Phase 6B. Phase 3's 1.000 came from the Phase 3 evaluation window;
+Phase 6B and Phase 8 use the observed window, which produces one additional
+static-only-to-matched pairing. The difference is documented, not hidden.
+
+Scale (2 trials): 1 component 94 ms, 10 components 101 ms, 50 components
+132 ms, 200 components 306 ms.
+
+## Dependency audit
+
+`pip-audit -r requirements.txt`: no known vulnerabilities found.

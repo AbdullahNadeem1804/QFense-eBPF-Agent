@@ -84,6 +84,8 @@ docker inspect --format '{{.Id}}' qfense-core:v1.0.0-rc1
 ```
 
 Record the image ID in [`evidence/phase8/image.txt`](evidence/phase8/image.txt).
+This image ID is also the OCI manifest digest that the K3s containerd store
+reports after import.
 
 ## 6. Deploy the agent
 
@@ -95,13 +97,22 @@ docker save qfense-core:v1.0.0-rc1 | \
     -v /usr/local/bin/k3s:/k3s:ro ubuntu:22.04 \
     /k3s ctr -a /run/k3s/containerd/containerd.sock -n k8s.io images import -
 
+docker run --rm --privileged \
+  -v /run/k3s/containerd/containerd.sock:/run/k3s/containerd/containerd.sock \
+  -v /usr/local/bin/k3s:/k3s:ro ubuntu:22.04 \
+  /k3s ctr -a /run/k3s/containerd/containerd.sock -n k8s.io images ls \
+  | grep qfense-core:v1.0.0-rc1
+
 kubectl apply -f deploy/phase8/daemonset-candidate.yaml
 kubectl rollout status daemonset/qfense-agent-phase8-candidate -n kube-system --timeout=120s
 kubectl get pods -n kube-system -l app=qfense-agent-phase8-candidate -o wide
 ```
 
-Expected: `1/1 Running`, four adapters attached in the logs, pod image ID equal
-to the built image.
+Expected: `1/1 Running`, four adapters attached in the logs, and the containerd
+listing shows tag `v1.0.0-rc1` with the manifest digest recorded in step 5.
+The pod's `status.containerStatuses[0].imageID` is the containerd **config**
+digest, which is a different hash from the manifest digest; compare the tag and
+manifest digest, not the two hex strings directly.
 
 ## 7. Generate a host crypto workload
 
@@ -143,7 +154,7 @@ Run the container-local workload and inspect the event:
 
 ```bash
 docker run --rm -d --name qfense-ctr qfense-phase8-workload:1 \
-  /usr/local/bin/openssl-bench ec 5
+  /usr/local/bin/openssl-bench --algo ec --iterations 5 --curve prime256v1
 sleep 2
 kubectl logs -n kube-system -l app=qfense-agent-phase8-candidate --tail=300 \
   | grep '"event_id"' | grep -v '"container":"Host Process"' | tail -5
@@ -162,10 +173,10 @@ container-local object.
 QFENSE_START_DELAY_MS=4000 QFENSE_SKIP_TLS=1 /tmp/go-bench 5
 
 # GnuTLS (built in step 8)
-./benchmarks/phase6b/bin/gnutls-bench ec 5
+./benchmarks/phase6b/bin/gnutls-bench 5
 
 # BoringSSL (optional; requires the locally built BoringSSL snapshot)
-./benchmarks/phase6b/bin/bssl-bench ec 5
+./benchmarks/phase6b/bin/bssl-bench 5
 ```
 
 Expected: `implementation=go` keygen-start events, and

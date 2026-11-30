@@ -1,0 +1,1 @@
+daemonset.apps/qfense-agent-phase8-candidate created

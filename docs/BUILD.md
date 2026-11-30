@@ -122,7 +122,7 @@ Verify an archive:
 cd ~/qfense-release
 sha256sum -c SHA256SUMS
 mkdir -p verify && tar -xzf qfense-1.0.0-rc1.tar.gz -C verify
-cd verify/QFense-eBPF-Agent
+cd verify/qfense-1.0.0-rc1
 make -C core-agent
 ```
 

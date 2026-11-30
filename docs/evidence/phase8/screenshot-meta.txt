@@ -1,0 +1,3 @@
+login_title=QFense Enterprise Dashboard
+event_rows=50
+first_row=10:43:57 PM	Keygen Started	EC	openssl-bench (669836)	cbd5f2de4d1d	kubernetes-core-agent	d07f4d59-dfee-44ee-9f2e-…	MEDIUM

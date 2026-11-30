@@ -1,0 +1,3 @@
+severity HIGH confidence medium 0.604
+ruleset qfense-crypto-risk 1.0.0 sha256:594b51890aab3114
+unknowns ['key parameters not observed: modulus_bits, scheme', 'lifecycle steps not observed: keygen_started, algorithm_context', 'library identity unresolved', 'pod/workload identity unresolved', 'intended usage, key lifetime and protection', 'RSA scheme and padding']

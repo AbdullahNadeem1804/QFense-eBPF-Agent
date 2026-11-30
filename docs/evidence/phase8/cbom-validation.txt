@@ -1,0 +1,1 @@
+valid CycloneDX 1.7; components: 50

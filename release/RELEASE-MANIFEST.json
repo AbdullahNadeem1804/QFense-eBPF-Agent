@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "release": {
+    "name": "QFense eBPF Agent",
+    "version": "1.0.0-rc1",
+    "tag": "v1.0.0-rc1",
+    "branch": "phase8-release",
+    "commit": "TBD",
+    "status": "release-candidate",
+    "license": "MIT",
+    "date": "2026-11-30"
+  },
+  "repository": {
+    "source": "https://github.com/AbdullahNadeem1804/QFense-eBPF-Agent",
+    "parent": "https://github.com/AbdullahNadeem1804/QFense",
+    "publishing": "local-tag-only; not pushed"
+  },
+  "agent_image": {
+    "tag": "qfense-core:v1.0.0-rc1",
+    "manifest_digest": "sha256:98655a0b623e8a15adafd77aa5b7f02d7f41de693369b81dcdd4ffbea99356a5",
+    "containerd_config_digest": "sha256:2f6ddbb3e9574c7f25fb3d694f560031cc83db84f2dedc1b22f093f969600a99",
+    "base_image": "ubuntu:22.04",
+    "dockerfile": "core-agent/Dockerfile",
+    "build": "make -C core-agent && docker build -t qfense-core:v1.0.0-rc1 core-agent"
+  },
+  "archive": {
+    "file": "qfense-1.0.0-rc1.tar.gz",
+    "produced_by": "scripts/release.sh v1.0.0-rc1",
+    "checksums": "SHA256SUMS",
+    "contents": "tracked files at the tag only; no binaries, databases, spools or secrets"
+  },
+  "environment": {
+    "os": "Ubuntu 22.04.5 LTS",
+    "kernel": "5.15.0-204-generic",
+    "python": "3.10.12",
+    "clang": "14.0.0",
+    "bpftool": "5.15.224",
+    "libbpf": "0.5.0",
+    "docker": "29.1.3",
+    "kubernetes": "K3s single node"
+  },
+  "validated": {
+    "clean_checkout": "docs/evidence/phase8/clean-install.log",
+    "regression_suites": "docs/evidence/phase8/test-summary.txt",
+    "kubernetes": "docs/evidence/phase8/k8s-validation.log",
+    "image_identity": "docs/evidence/phase8/image.txt",
+    "benchmarks": "docs/evidence/phase8/benchmark-summary.txt",
+    "dependency_audit": "docs/evidence/phase8/pip-audit.txt",
+    "screenshots": [
+      "docs/evidence/phase8/01-login.png",
+      "docs/evidence/phase8/02-dashboard.png"
+    ]
+  },
+  "capability_status": {
+    "openssl3_adapter": "VALIDATED",
+    "boringssl_adapter": "VALIDATED (single pinned shared-object snapshot)",
+    "gnutls_adapter": "VALIDATED",
+    "go_adapter": "VALIDATED (keygen start only)",
+    "openssl_1_1_1": "UNSUPPORTED",
+    "nss": "UNSUPPORTED",
+    "static_crypto": "UNSUPPORTED",
+    "container_attribution": "VALIDATED",
+    "pod_name_namespace": "PARTIALLY IMPLEMENTED (UNRESOLVED without the Kubernetes API)",
+    "multi_node_ha": "PLANNED"
+  },
+  "known_issues": [
+    "Four extra Go ECDSA entry emissions in Phase 6B (204,034 observed vs 204,030 expected); zero loss and zero ring-buffer drops; the extra rows have distinct event IDs.",
+    "Pod namespace/name remains UNRESOLVED without a Kubernetes API lookup; pod UID is recovered when present.",
+    "BoringSSL coverage is validated against one pinned shared-object snapshot, not an upstream version matrix.",
+    "Single-node, single-VM timing results; not a production capacity claim."
+  ],
+  "verification": {
+    "tag_is_annotated": true,
+    "tag_pushed": false,
+    "archive_created": true,
+    "parent_repository_modified": false
+  }
+}
