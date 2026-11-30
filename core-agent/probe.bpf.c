@@ -19,17 +19,7 @@ struct tracked_key {
     __u64 start_time_ns;
 };
 
-struct {
-    /* LRU keeps bounded memory on a long-running node. The key includes the
-     * process start time, so eviction or reuse can never transfer algorithm
-     * state to a different process. */
-    __uint(type, BPF_MAP_TYPE_LRU_HASH);
-    __type(key, struct tracked_key);
-    __type(value, char[32]);
-    __uint(max_entries, 10240);
-} tracked_pids SEC(".maps");
-
-/* OpenSSL 3 name-based context -> algorithm name (tracked_pids).
+/* OpenSSL 3 context identity.
  *
  * BoringSSL has no name-based EVP context. Its context is identified by a
  * pointer whose type comes from EVP_PKEY_CTX_new_id(). The two maps below
@@ -69,6 +59,32 @@ struct {
     __uint(max_entries, 8192);
 } ctx_algo SEC(".maps");
 
+/* OpenSSL 3 context -> algorithm name.
+ *
+ * The name argument of EVP_PKEY_CTX_new_from_name() belongs to the caller.
+ * It can live in a page that has not been faulted in yet, and
+ * bpf_probe_read_user_str() is a nofault read: the first call in a process can
+ * fail even though the name pointer is valid. The entry probe therefore saves
+ * only the pointer, and the return probe reads the string after the library
+ * itself has dereferenced it. One process can own several contexts with
+ * different algorithms at the same time, so the key is the context pointer,
+ * never the PID: a per-process slot lets a concurrent EC keygen inherit the
+ * RSA context's name (and vice versa).
+ */
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __type(key, struct tracked_key);
+    __type(value, __u64);
+    __uint(max_entries, 8192);
+} pending_openssl_name SEC(".maps");
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __type(key, struct ctx_key);
+    __type(value, char[32]);
+    __uint(max_entries, 8192);
+} openssl_ctx_algo SEC(".maps");
+
 /* Go static binaries carry no algorithm argument. The uprobe attachment
  * cookie selects an id, and userspace fills this array with the family name. */
 struct {
@@ -102,13 +118,6 @@ static __always_inline __u64 current_start_time_ns(void) {
     struct task_struct *leader = BPF_CORE_READ(task, group_leader);
     if (!leader) leader = task;
     return BPF_CORE_READ(leader, start_boottime);
-}
-
-static __always_inline void make_key(struct tracked_key *key) {
-    __u64 pid_tgid = bpf_get_current_pid_tgid();
-    key->pid = pid_tgid >> 32;
-    key->pad = 0;
-    key->start_time_ns = current_start_time_ns();
 }
 
 /* Entry/return pairing for one call must be per thread, not per process.
@@ -152,6 +161,13 @@ static __always_inline void fill_event(struct pt_regs *ctx,
     do {                                                                   \
         __builtin_memset((evt)->algo_name, 0, sizeof((evt)->algo_name));   \
         __builtin_memcpy((evt)->algo_name, (literal), sizeof(literal) - 1);\
+    } while (0)
+
+/* Same, for a plain char[32] buffer (e.g. a map value or a local name). */
+#define SET_ALGO_NAME(buf, literal)                                        \
+    do {                                                                   \
+        __builtin_memset((buf), 0, sizeof(buf));                           \
+        __builtin_memcpy((buf), (literal), sizeof(literal) - 1);           \
     } while (0)
 
 static __always_inline void set_evp_id_name(struct crypto_event_t *evt,
@@ -215,14 +231,38 @@ int probe_evp_context(struct pt_regs *ctx) {
     u32 pid = bpf_get_current_pid_tgid() >> 32;
     if (target_pid != -1 && pid != target_pid) return 0;
 
+    /* Save only the caller's name pointer. Reading it here can fail on a
+     * not-yet-resident page; the return probe reads it after libcrypto has
+     * used it. The key is per thread, so two threads creating contexts at
+     * the same time cannot overwrite each other's pending name. */
+    struct tracked_key key = {};
+    make_thread_key(&key);
+    __u64 name_ptr = (__u64)PT_REGS_PARM2(ctx);
+    bpf_map_update_elem(&pending_openssl_name, &key, &name_ptr, BPF_ANY);
+    return 0;
+}
+
+SEC("uretprobe/openssl_context")
+int probe_evp_context_return(struct pt_regs *ctx) {
+    u32 pid = bpf_get_current_pid_tgid() >> 32;
+    if (target_pid != -1 && pid != target_pid) return 0;
+
+    struct tracked_key key = {};
+    make_thread_key(&key);
+    __u64 *name_ptr = bpf_map_lookup_elem(&pending_openssl_name, &key);
+    bpf_map_delete_elem(&pending_openssl_name, &key);
+
+    __u64 ctxp = (__u64)PT_REGS_RC(ctx);
+    if (!ctxp) return 0;
+
     char algo[32] = {};
-    const char *name_ptr = (const char *)PT_REGS_PARM2(ctx);
-    if (name_ptr) {
-        bpf_probe_read_user_str(&algo, sizeof(algo), name_ptr);
-        struct tracked_key key = {};
-        make_key(&key);
-        bpf_map_update_elem(&tracked_pids, &key, &algo, BPF_ANY);
-    }
+    if (name_ptr && *name_ptr &&
+        bpf_probe_read_user_str(&algo, sizeof(algo), (void *)*name_ptr) < 0)
+        SET_ALGO_NAME(algo, "Unknown");
+
+    struct ctx_key ckey = {};
+    make_ctx_key(&ckey, ctxp);
+    bpf_map_update_elem(&openssl_ctx_algo, &ckey, &algo, BPF_ANY);
 
     struct crypto_event_t *evt = reserve_event();
     if (!evt) return 0;
@@ -237,10 +277,17 @@ int probe_evp_keygen_entry(struct pt_regs *ctx) {
     u32 pid = bpf_get_current_pid_tgid() >> 32;
     if (target_pid != -1 && pid != target_pid) return 0;
 
-    struct tracked_key key = {};
-    make_key(&key);
-    char *algo = bpf_map_lookup_elem(&tracked_pids, &key);
+    /* EVP_PKEY_generate(ctx, &pkey): the context pointer is the first
+     * argument. It selects the algorithm recorded by the constructor. */
+    __u64 ctxp = (__u64)PT_REGS_PARM1(ctx);
+    struct ctx_key ckey = {};
+    make_ctx_key(&ckey, ctxp);
+    char *algo = bpf_map_lookup_elem(&openssl_ctx_algo, &ckey);
     if (!algo) return 0;
+
+    struct tracked_key tkey = {};
+    make_thread_key(&tkey);
+    bpf_map_update_elem(&active_ctx, &tkey, &ctxp, BPF_ANY);
 
     struct crypto_event_t *evt = reserve_event();
     if (!evt) return 0;
@@ -255,9 +302,15 @@ int probe_evp_keygen_return(struct pt_regs *ctx) {
     u32 pid = bpf_get_current_pid_tgid() >> 32;
     if (target_pid != -1 && pid != target_pid) return 0;
 
-    struct tracked_key key = {};
-    make_key(&key);
-    char *algo = bpf_map_lookup_elem(&tracked_pids, &key);
+    struct tracked_key tkey = {};
+    make_thread_key(&tkey);
+    __u64 *ctxp = bpf_map_lookup_elem(&active_ctx, &tkey);
+    if (!ctxp) return 0;
+
+    struct ctx_key ckey = {};
+    make_ctx_key(&ckey, *ctxp);
+    char *algo = bpf_map_lookup_elem(&openssl_ctx_algo, &ckey);
+    bpf_map_delete_elem(&active_ctx, &tkey);
     if (!algo) return 0;
 
     long ret = PT_REGS_RC(ctx);

@@ -31,6 +31,10 @@ static int attach_openssl(struct probe_bpf *skel, struct qf_lib *lib,
                         seen->map_path, off_ctx, 0,
                         "EVP_PKEY_CTX_new_from_name") != 0)
         return -1;
+    if (qf_attach_probe(lib, skel->progs.probe_evp_context_return, true,
+                        seen->map_path, off_ctx, 0,
+                        "EVP_PKEY_CTX_new_from_name(return)") != 0)
+        return -1;
     if (qf_attach_probe(lib, skel->progs.probe_evp_keygen_entry, false,
                         seen->map_path, off_gen, 1, "EVP_PKEY_generate") != 0)
         return -1;
