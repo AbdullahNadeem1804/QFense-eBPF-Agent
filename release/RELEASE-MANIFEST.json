@@ -5,7 +5,8 @@
     "version": "1.0.0-rc1",
     "tag": "v1.0.0-rc1",
     "branch": "phase8-release",
-    "commit": "TBD",
+    "commit": "tag: v1.0.0-rc1",
+    "tested_source_commit": "b9a1f6509a85b3417b6251b8d0c5c6cb95da28dc",
     "status": "release-candidate",
     "license": "MIT",
     "date": "2026-11-30"

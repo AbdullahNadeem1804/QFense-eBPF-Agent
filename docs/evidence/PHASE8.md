@@ -8,7 +8,9 @@ pushed or published.
 
 - Branch: `phase8-release`
 - Branch base: `phase7-security-hardening` at `5f215c4`
-- Release commit: `__RELEASE_COMMIT__`
+- Release commit: the commit carrying the annotated tag `v1.0.0-rc1`
+  (`b9a1f65` is the source commit that was built and tested; the tag adds only
+  evidence files, verifiable with `git diff --stat b9a1f65 v1.0.0-rc1`)
 - Local tag: `v1.0.0-rc1` (annotated)
 - Agent image: `qfense-core:v1.0.0-rc1`
 - Image manifest digest:
@@ -86,15 +88,22 @@ Status terms are defined in [`README.md`](README.md).
 ## 4. Clean-checkout reproduction
 
 A fresh clone was made outside the development tree and checked out at the
-release commit, then built, installed and tested without copying generated
-files from the development tree.
+release source commit, then built, installed and tested without copying
+generated files from the development tree.
 
 ```bash
 git clone --no-hardlinks file:///home/abdullah/QFense-eBPF-Agent QFense-eBPF-Agent
-git checkout __CLEAN_CHECKOUT__
+git checkout b9a1f6509a85b3417b6251b8d0c5c6cb95da28dc
 ```
 
-Result: `__CLEAN_RESULT__`
+Result: all 18 suite runs passed (`OK`), 904 test executions, no failures or
+errors. The agent rebuilt from scratch, the dashboard virtualenv installed from
+`requirements.txt`, and the image rebuilt to the identical manifest digest
+`sha256:98655a0b…56a5`.
+
+The transcript (`clean-install.log`) was produced by this run. The tag adds
+only `docs/evidence/**` and `release/RELEASE-MANIFEST.json` after the run; the
+source, tests, manifests and build inputs are identical to `b9a1f65`.
 
 The full transcript, including environment, compiler output, virtualenv
 versions and every suite, is [`phase8/clean-install.log`](phase8/clean-install.log).
@@ -111,21 +120,21 @@ Two environment notes are recorded rather than hidden:
 
 ## 5. Regression suites
 
-All suites passed at the release commit. Counts are from the clean run:
+All suites passed at the release source commit. Counts are from the clean run:
 
-| Suite | Tests | Result |
+| Suite | Test executions | Result |
 |---|---|---|
 | `tests/phase0` | 26 | OK |
 | `tests/phase1` | 95 | OK |
 | `tests/phase2` | 26 + 95 + 17 | OK |
 | `tests/phase3` | 49 | OK |
-| `tests/phase4` | 26 + 95 + 17 + 49 + 20 | OK |
+| `tests/phase4` | 26 + 95 + 17 + 49 + 83 + 20 | OK |
 | `tests/phase5` | 26 + 95 + 17 + 49 + 83 | OK |
 | `tests/phase7` | 36 | OK |
 
-326 distinct test cases passed and no suite failed. The runners re-execute
-dependency suites, so the table above records 821 successful suite executions
-in total. Phase 2's identity
+18 suite runs (904 test executions) passed with no failure and no error. The
+runners re-execute dependency suites, so the same test can appear in more than
+one row. Phase 2's identity
 harness was repaired during this phase: it includes `loader.c` directly and now
 links `core-agent/adapters/*.c`, matching the adapter argument added when the
 multi-library registry was introduced. That repair is a test-build fix, not a
@@ -306,16 +315,18 @@ or submodule pointer was changed.
 | Artifact | Location |
 |---|---|
 | Branch | `phase8-release` |
-| Commit | `__RELEASE_COMMIT__` |
+| Commit | the commit tagged `v1.0.0-rc1`; built and tested at `b9a1f65` |
 | Annotated tag | `v1.0.0-rc1` |
 | Source archive | `~/qfense-release/qfense-1.0.0-rc1.tar.gz` |
-| Checksums | `~/qfense-release/SHA256SUMS` |
+| Checksums | `~/qfense-release/SHA256SUMS` (SHA-256 of the archive and manifest) |
 | Manifest | `release/RELEASE-MANIFEST.json`, copied to `~/qfense-release/` |
 
-Archive SHA-256: `__ARCHIVE_SHA__`
-
 The archive is produced by `git archive` from the tag and contains only tracked
-files. The tag and archive are local; no remote was updated.
+files. Its SHA-256 is recorded in `SHA256SUMS` beside the archive rather than
+inside the tree, because the archive hash cannot be embedded in a file that the
+archive contains. The same applies to the manifest: it records the tag and the
+verified source commit, not its own containing commit. The tag and archive are
+local; no remote was updated.
 
 ## 12. Claim-to-evidence audit
 
