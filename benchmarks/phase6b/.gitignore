@@ -1,0 +1,5 @@
+# Built workloads are reproducible from source; only scripts and measurements
+# are versioned.
+bin/
+__pycache__/
+*.pyc

@@ -1,0 +1,932 @@
+{
+  "run": {
+    "started_at": "2026-11-30T14:25:11.730383Z",
+    "seed": 20261130,
+    "trials": 10,
+    "warmups": 1,
+    "workloads": [
+      "openssl_ec",
+      "openssl_rsa",
+      "openssl_high",
+      "boringssl_full",
+      "boringssl_high",
+      "gnutls_full",
+      "gnutls_high",
+      "go_mixed",
+      "go_high",
+      "mixed_host",
+      "container_go",
+      "containers_multi"
+    ],
+    "image": "qfense-core:v1",
+    "git_commit": "3d4a6dca6b256dc1a68727538847f9f8d19ef75b",
+    "mode": "docker-direct",
+    "config": {
+      "openssl_ec": {
+        "kind": "single",
+        "library": "openssl",
+        "enable": [
+          "openssl"
+        ],
+        "command": [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/openssl-bench",
+          "--algo",
+          "ec",
+          "--iterations",
+          "200",
+          "--curve",
+          "prime256v1"
+        ],
+        "expected_events": 600,
+        "expected_actions": {
+          "Context Created": 200,
+          "Keygen Started": 200,
+          "Keygen Success": 200
+        },
+        "proc": "openssl-bench"
+      },
+      "openssl_rsa": {
+        "kind": "single",
+        "library": "openssl",
+        "enable": [
+          "openssl"
+        ],
+        "command": [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/openssl-bench",
+          "--algo",
+          "rsa",
+          "--iterations",
+          "20",
+          "--bits",
+          "2048"
+        ],
+        "expected_events": 60,
+        "expected_actions": {
+          "Context Created": 20,
+          "Keygen Started": 20,
+          "Keygen Success": 20
+        },
+        "proc": "openssl-bench"
+      },
+      "openssl_high": {
+        "kind": "single",
+        "library": "openssl",
+        "enable": [
+          "openssl"
+        ],
+        "command": [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/openssl-bench",
+          "--algo",
+          "ec",
+          "--iterations",
+          "2000",
+          "--curve",
+          "prime256v1"
+        ],
+        "expected_events": 6000,
+        "expected_actions": {
+          "Context Created": 2000,
+          "Keygen Started": 2000,
+          "Keygen Success": 2000
+        },
+        "proc": "openssl-bench"
+      },
+      "boringssl_full": {
+        "kind": "single",
+        "library": "boringssl",
+        "enable": [
+          "boringssl"
+        ],
+        "command": [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/bssl-bench",
+          "10"
+        ],
+        "expected_events": 120,
+        "expected_actions": {
+          "Context Created": 40,
+          "Keygen Started": 40,
+          "Keygen Success": 40
+        },
+        "proc": "bssl-bench"
+      },
+      "boringssl_high": {
+        "kind": "single",
+        "library": "boringssl",
+        "enable": [
+          "boringssl"
+        ],
+        "command": [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/bssl-bench",
+          "200",
+          "--fast"
+        ],
+        "expected_events": 1800,
+        "expected_actions": {
+          "Context Created": 600,
+          "Keygen Started": 600,
+          "Keygen Success": 600
+        },
+        "proc": "bssl-bench"
+      },
+      "gnutls_full": {
+        "kind": "single",
+        "library": "gnutls",
+        "enable": [
+          "gnutls"
+        ],
+        "command": [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/gnutls-bench",
+          "10"
+        ],
+        "expected_events": 120,
+        "expected_actions": {
+          "Context Created": 40,
+          "Keygen Started": 40,
+          "Keygen Success": 40
+        },
+        "proc": "gnutls-bench"
+      },
+      "gnutls_high": {
+        "kind": "single",
+        "library": "gnutls",
+        "enable": [
+          "gnutls"
+        ],
+        "command": [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/gnutls-bench",
+          "200",
+          "--fast"
+        ],
+        "expected_events": 1800,
+        "expected_actions": {
+          "Context Created": 600,
+          "Keygen Started": 600,
+          "Keygen Success": 600
+        },
+        "proc": "gnutls-bench"
+      },
+      "go_mixed": {
+        "kind": "single",
+        "library": "go",
+        "enable": [
+          "go"
+        ],
+        "command": [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench",
+          "10"
+        ],
+        "expected_events": 51,
+        "expected_actions": {
+          "Keygen Started": 51
+        },
+        "proc": "go-bench",
+        "env": {
+          "QFENSE_SKIP_TLS": "1"
+        },
+        "attach_needles": [
+          "mapped=/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench"
+        ]
+      },
+      "go_high": {
+        "kind": "single",
+        "library": "go",
+        "enable": [
+          "go"
+        ],
+        "command": [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench",
+          "30"
+        ],
+        "expected_events": 151,
+        "expected_actions": {
+          "Keygen Started": 151
+        },
+        "proc": "go-bench",
+        "env": {
+          "QFENSE_SKIP_TLS": "1"
+        },
+        "attach_needles": [
+          "mapped=/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench"
+        ]
+      },
+      "mixed_host": {
+        "kind": "mixed",
+        "library": "mixed",
+        "enable": [
+          "openssl",
+          "boringssl",
+          "gnutls"
+        ],
+        "commands": [
+          [
+            "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/openssl-bench",
+            "--algo",
+            "ec",
+            "--iterations",
+            "1000",
+            "--curve",
+            "prime256v1"
+          ],
+          [
+            "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/bssl-bench",
+            "100",
+            "--fast"
+          ],
+          [
+            "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/gnutls-bench",
+            "100",
+            "--fast"
+          ]
+        ],
+        "expected_events": 4800,
+        "expected_actions": {
+          "Context Created": 1600,
+          "Keygen Started": 1600,
+          "Keygen Success": 1600
+        },
+        "proc": null
+      },
+      "container_go": {
+        "kind": "go_container",
+        "library": "go",
+        "enable": [
+          "go"
+        ],
+        "expected_events": 101,
+        "expected_actions": {
+          "Keygen Started": 101
+        },
+        "proc": "go-bench"
+      },
+      "containers_multi": {
+        "kind": "containers",
+        "library": "mixed",
+        "enable": [
+          "openssl",
+          "boringssl",
+          "gnutls"
+        ],
+        "expected_events": 4800,
+        "expected_actions": {
+          "Context Created": 1600,
+          "Keygen Started": 1600,
+          "Keygen Success": 1600
+        },
+        "host_mount": "/tmp/opencode/p6b-hostlib",
+        "host_lib": "/host/lib/libcrypto.so.3",
+        "proc": null
+      }
+    },
+    "finished_at": "2026-11-30T14:34:25.639288Z",
+    "trials_recorded": 240
+  },
+  "workloads": {
+    "boringssl_full": {
+      "n": 10,
+      "median": 0.8064262419999999,
+      "mean": 0.8364400109,
+      "stdev": 0.13508917943996643,
+      "p95": 1.0515938319,
+      "min": 0.654013054,
+      "max": 1.084172886
+    },
+    "boringssl_high": {
+      "n": 10,
+      "median": 0.022365495,
+      "mean": 0.0228053755,
+      "stdev": 0.0017515559048270487,
+      "p95": 0.025428856599999997,
+      "min": 0.020134936,
+      "max": 0.026737732
+    },
+    "container_go": {
+      "n": 10,
+      "median": 2.5456419365,
+      "mean": 2.5331890199,
+      "stdev": 0.11288419513444867,
+      "p95": 2.6631254350000004,
+      "min": 2.355864059,
+      "max": 2.673471376
+    },
+    "containers_multi": {
+      "n": 10,
+      "median": 0.089487512,
+      "mean": 0.09050372949999999,
+      "stdev": 0.007857389374231994,
+      "p95": 0.09969760159999999,
+      "min": 0.080844267,
+      "max": 0.100062188
+    },
+    "gnutls_full": {
+      "n": 10,
+      "median": 0.392104494,
+      "mean": 0.4070358259,
+      "stdev": 0.07286931703371016,
+      "p95": 0.5116019350500001,
+      "min": 0.305150424,
+      "max": 0.511994952
+    },
+    "gnutls_high": {
+      "n": 10,
+      "median": 0.040191556,
+      "mean": 0.041543678,
+      "stdev": 0.003054888797601749,
+      "p95": 0.04655036794999999,
+      "min": 0.038836438,
+      "max": 0.046945679
+    },
+    "go_high": {
+      "n": 10,
+      "median": 1.488158668,
+      "mean": 1.4585556249,
+      "stdev": 0.16872678357014786,
+      "p95": 1.66740596135,
+      "min": 1.183918865,
+      "max": 1.680924302
+    },
+    "go_mixed": {
+      "n": 10,
+      "median": 0.405841946,
+      "mean": 0.409285899,
+      "stdev": 0.08220393559829878,
+      "p95": 0.5066811072499999,
+      "min": 0.278835382,
+      "max": 0.507063749
+    },
+    "mixed_host": {
+      "n": 10,
+      "median": 0.0402624215,
+      "mean": 0.0401963484,
+      "stdev": 0.0015911009470262472,
+      "p95": 0.0426181705,
+      "min": 0.038168733,
+      "max": 0.04321591
+    },
+    "openssl_ec": {
+      "n": 10,
+      "median": 0.007721485,
+      "mean": 0.007465002599999999,
+      "stdev": 0.0007343923463800532,
+      "p95": 0.00828782965,
+      "min": 0.006604466,
+      "max": 0.0083584
+    },
+    "openssl_high": {
+      "n": 10,
+      "median": 0.066579044,
+      "mean": 0.0664538764,
+      "stdev": 0.0012313889019366347,
+      "p95": 0.0681671242,
+      "min": 0.064816642,
+      "max": 0.068835592
+    },
+    "openssl_rsa": {
+      "n": 10,
+      "median": 2.8195189865000003,
+      "mean": 2.8609276872000002,
+      "stdev": 0.36612230459081463,
+      "p95": 3.4686643991999992,
+      "min": 2.496257974,
+      "max": 3.733062873
+    }
+  },
+  "paired": {
+    "boringssl_full": {
+      "pairs": 10,
+      "median_delta_s": 0.009502812499999957,
+      "median_overhead_pct": 1.1352777458638454,
+      "p95_overhead_pct": 50.6573915256682,
+      "overhead_stdev_pct": 25.736000676293926
+    },
+    "boringssl_high": {
+      "pairs": 10,
+      "median_delta_s": 0.004754966999999999,
+      "median_overhead_pct": 27.187048839373624,
+      "p95_overhead_pct": 41.13842498053303,
+      "overhead_stdev_pct": 10.28797727986782
+    },
+    "container_go": {
+      "pairs": 10,
+      "median_delta_s": 0.18062764600000003,
+      "median_overhead_pct": 7.632437536515979,
+      "p95_overhead_pct": 15.983789529542381,
+      "overhead_stdev_pct": 7.94987368391509
+    },
+    "containers_multi": {
+      "pairs": 10,
+      "median_delta_s": 0.009855212000000002,
+      "median_overhead_pct": 12.752348607364164,
+      "p95_overhead_pct": 35.30119910241665,
+      "overhead_stdev_pct": 13.042438406636254
+    },
+    "gnutls_full": {
+      "pairs": 10,
+      "median_delta_s": 0.011889977499999982,
+      "median_overhead_pct": 4.865289009992414,
+      "p95_overhead_pct": 81.2757997108898,
+      "overhead_stdev_pct": 40.48737521406243
+    },
+    "gnutls_high": {
+      "pairs": 10,
+      "median_delta_s": 0.008711724,
+      "median_overhead_pct": 27.617662891025994,
+      "p95_overhead_pct": 46.14685413977725,
+      "overhead_stdev_pct": 9.402167509410505
+    },
+    "go_high": {
+      "pairs": 10,
+      "median_delta_s": 0.3079813504999999,
+      "median_overhead_pct": 25.628607520883378,
+      "p95_overhead_pct": 53.92481581128423,
+      "overhead_stdev_pct": 20.9593145348682
+    },
+    "go_mixed": {
+      "pairs": 10,
+      "median_delta_s": -0.020875145499999997,
+      "median_overhead_pct": -5.042181355829469,
+      "p95_overhead_pct": 44.62627013216521,
+      "overhead_stdev_pct": 28.667252146717242
+    },
+    "mixed_host": {
+      "pairs": 10,
+      "median_delta_s": 0.014202973000000002,
+      "median_overhead_pct": 55.78052433431647,
+      "p95_overhead_pct": 60.91562607101586,
+      "overhead_stdev_pct": 11.564869071877624
+    },
+    "openssl_ec": {
+      "pairs": 10,
+      "median_delta_s": 0.0023592949999999995,
+      "median_overhead_pct": 40.2249765770391,
+      "p95_overhead_pct": 55.65849980166426,
+      "overhead_stdev_pct": 16.322433906512646
+    },
+    "openssl_high": {
+      "pairs": 10,
+      "median_delta_s": 0.023536870500000005,
+      "median_overhead_pct": 54.655289271292084,
+      "p95_overhead_pct": 63.90801877044382,
+      "overhead_stdev_pct": 6.113543935209699
+    },
+    "openssl_rsa": {
+      "pairs": 10,
+      "median_delta_s": -0.13733232750000024,
+      "median_overhead_pct": -4.50482288442436,
+      "p95_overhead_pct": 27.029458658388645,
+      "overhead_stdev_pct": 16.276405702395593
+    }
+  },
+  "coverage": {
+    "boringssl_full": {
+      "trials": 10,
+      "expected_per_trial": 120,
+      "observed_total": 1200,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 148.812,
+      "p50_ms_median": 0.6581,
+      "p95_ms_median": 1.2328000000000001,
+      "p99_ms_median": 1.59015
+    },
+    "boringssl_high": {
+      "trials": 10,
+      "expected_per_trial": 1800,
+      "observed_total": 18000,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 80481.307,
+      "p50_ms_median": 67.21135,
+      "p95_ms_median": 123.1456,
+      "p99_ms_median": 128.01785
+    },
+    "container_go": {
+      "trials": 10,
+      "expected_per_trial": 101,
+      "observed_total": 1013,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 39.685,
+      "p50_ms_median": 53.3544,
+      "p95_ms_median": 130.91199999999998,
+      "p99_ms_median": 144.9702
+    },
+    "containers_multi": {
+      "trials": 10,
+      "expected_per_trial": 4800,
+      "observed_total": 48000,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 53653.7995,
+      "p50_ms_median": 212.57645000000002,
+      "p95_ms_median": 405.25645,
+      "p99_ms_median": 422.67185
+    },
+    "gnutls_full": {
+      "trials": 10,
+      "expected_per_trial": 120,
+      "observed_total": 1200,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 306.14250000000004,
+      "p50_ms_median": 0.66425,
+      "p95_ms_median": 1.4154499999999999,
+      "p99_ms_median": 2.04555
+    },
+    "gnutls_high": {
+      "trials": 10,
+      "expected_per_trial": 1800,
+      "observed_total": 18000,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 44789.3145,
+      "p50_ms_median": 64.8868,
+      "p95_ms_median": 120.72749999999999,
+      "p99_ms_median": 125.56745000000001
+    },
+    "go_high": {
+      "trials": 10,
+      "expected_per_trial": 151,
+      "observed_total": 1511,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 101.53200000000001,
+      "p50_ms_median": 0.57925,
+      "p95_ms_median": 74.58195,
+      "p99_ms_median": 84.75375
+    },
+    "go_mixed": {
+      "trials": 10,
+      "expected_per_trial": 51,
+      "observed_total": 510,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 125.7625,
+      "p50_ms_median": 0.5309999999999999,
+      "p95_ms_median": 56.757149999999996,
+      "p99_ms_median": 56.78325
+    },
+    "mixed_host": {
+      "trials": 10,
+      "expected_per_trial": 4800,
+      "observed_total": 48000,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 119217.8825,
+      "p50_ms_median": 199.64274999999998,
+      "p95_ms_median": 360.03535,
+      "p99_ms_median": 373.16965000000005
+    },
+    "openssl_ec": {
+      "trials": 10,
+      "expected_per_trial": 600,
+      "observed_total": 6000,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 77714.543,
+      "p50_ms_median": 23.56895,
+      "p95_ms_median": 44.9298,
+      "p99_ms_median": 46.89035
+    },
+    "openssl_high": {
+      "trials": 10,
+      "expected_per_trial": 6000,
+      "observed_total": 60000,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 90118.715,
+      "p50_ms_median": 227.04385000000002,
+      "p95_ms_median": 425.59389999999996,
+      "p99_ms_median": 445.20275000000004
+    },
+    "openssl_rsa": {
+      "trials": 10,
+      "expected_per_trial": 60,
+      "observed_total": 600,
+      "loss_total": 0,
+      "drops_total": 0,
+      "throughput_median": 21.2825,
+      "p50_ms_median": 0.49235,
+      "p95_ms_median": 0.8140499999999999,
+      "p99_ms_median": 1.10655
+    }
+  },
+  "resources": {
+    "boringssl_full": {
+      "events_median": 120.0,
+      "workload_cpu_s_median": 0.806351,
+      "loader_cpu_s_median": 0.03,
+      "loader_rss_kb_median": 5662.0,
+      "loader_cpu_per_event_meaningful": false
+    },
+    "boringssl_high": {
+      "events_median": 1800.0,
+      "workload_cpu_s_median": 0.0223675,
+      "loader_cpu_s_median": 0.03,
+      "loader_rss_kb_median": 5622.0,
+      "loader_cpu_per_event_meaningful": true
+    },
+    "container_go": {
+      "events_median": 101.0,
+      "workload_cpu_s_median": 1.011512,
+      "loader_cpu_s_median": 3.4450000000000003,
+      "loader_rss_kb_median": 34820.0,
+      "loader_cpu_per_event_meaningful": false
+    },
+    "containers_multi": {
+      "events_median": 4800.0,
+      "workload_cpu_s_median": 0.0706315,
+      "loader_cpu_s_median": 0.815,
+      "loader_rss_kb_median": 5470.0,
+      "loader_cpu_per_event_meaningful": false
+    },
+    "gnutls_full": {
+      "events_median": 120.0,
+      "workload_cpu_s_median": 0.39208149999999997,
+      "loader_cpu_s_median": 0.02,
+      "loader_rss_kb_median": 5310.0,
+      "loader_cpu_per_event_meaningful": false
+    },
+    "gnutls_high": {
+      "events_median": 1800.0,
+      "workload_cpu_s_median": 0.0401235,
+      "loader_cpu_s_median": 0.045,
+      "loader_rss_kb_median": 5250.0,
+      "loader_cpu_per_event_meaningful": true
+    },
+    "go_high": {
+      "events_median": 151.0,
+      "workload_cpu_s_median": 1.498829,
+      "loader_cpu_s_median": 0.58,
+      "loader_rss_kb_median": 21412.0,
+      "loader_cpu_per_event_meaningful": false
+    },
+    "go_mixed": {
+      "events_median": 51.0,
+      "workload_cpu_s_median": 0.40854899999999994,
+      "loader_cpu_s_median": 0.1,
+      "loader_rss_kb_median": 21420.0,
+      "loader_cpu_per_event_meaningful": false
+    },
+    "mixed_host": {
+      "events_median": 4800.0,
+      "workload_cpu_s_median": 0.0741365,
+      "loader_cpu_s_median": 0.04,
+      "loader_rss_kb_median": 5464.0,
+      "loader_cpu_per_event_meaningful": true
+    },
+    "openssl_ec": {
+      "events_median": 600.0,
+      "workload_cpu_s_median": 0.0077255,
+      "loader_cpu_s_median": 0.01,
+      "loader_rss_kb_median": 5152.0,
+      "loader_cpu_per_event_meaningful": true
+    },
+    "openssl_high": {
+      "events_median": 6000.0,
+      "workload_cpu_s_median": 0.066523,
+      "loader_cpu_s_median": 0.07,
+      "loader_rss_kb_median": 5188.0,
+      "loader_cpu_per_event_meaningful": true
+    },
+    "openssl_rsa": {
+      "events_median": 60.0,
+      "workload_cpu_s_median": 2.8193729999999997,
+      "loader_cpu_s_median": 0.08,
+      "loader_rss_kb_median": 5234.0,
+      "loader_cpu_per_event_meaningful": false
+    }
+  },
+  "lifecycle": {
+    "boringssl_full": {
+      "agent_start_s_median": 0.14673150000000001,
+      "cleanup_s_median": 0.17075600000000002,
+      "container_start_s_median": null,
+      "container_stop_s_median": null
+    },
+    "boringssl_high": {
+      "agent_start_s_median": 0.14516,
+      "cleanup_s_median": 0.280663,
+      "container_start_s_median": null,
+      "container_stop_s_median": null
+    },
+    "container_go": {
+      "agent_start_s_median": 0.1437185,
+      "cleanup_s_median": 0.291418,
+      "container_start_s_median": 0.2475225,
+      "container_stop_s_median": null
+    },
+    "containers_multi": {
+      "agent_start_s_median": 0.1442525,
+      "cleanup_s_median": 0.34323400000000004,
+      "container_start_s_median": 0.1880335,
+      "container_stop_s_median": 1.1151339999999998
+    },
+    "gnutls_full": {
+      "agent_start_s_median": 0.14615099999999998,
+      "cleanup_s_median": 0.135522,
+      "container_start_s_median": null,
+      "container_stop_s_median": null
+    },
+    "gnutls_high": {
+      "agent_start_s_median": 0.149267,
+      "cleanup_s_median": 0.23584850000000002,
+      "container_start_s_median": null,
+      "container_stop_s_median": null
+    },
+    "go_high": {
+      "agent_start_s_median": 0.14656550000000002,
+      "cleanup_s_median": 0.25754699999999997,
+      "container_start_s_median": null,
+      "container_stop_s_median": null
+    },
+    "go_mixed": {
+      "agent_start_s_median": 0.149311,
+      "cleanup_s_median": 0.241394,
+      "container_start_s_median": null,
+      "container_stop_s_median": null
+    },
+    "mixed_host": {
+      "agent_start_s_median": 0.14866849999999998,
+      "cleanup_s_median": 0.6280304999999999,
+      "container_start_s_median": null,
+      "container_stop_s_median": null
+    },
+    "openssl_ec": {
+      "agent_start_s_median": 0.146929,
+      "cleanup_s_median": 0.1660615,
+      "container_start_s_median": null,
+      "container_stop_s_median": null
+    },
+    "openssl_high": {
+      "agent_start_s_median": 0.15113900000000002,
+      "cleanup_s_median": 0.59077,
+      "container_start_s_median": null,
+      "container_stop_s_median": null
+    },
+    "openssl_rsa": {
+      "agent_start_s_median": 0.1480275,
+      "cleanup_s_median": 0.1486095,
+      "container_start_s_median": null,
+      "container_stop_s_median": null
+    }
+  },
+  "ingest": {
+    "replay": {
+      "baseline": {
+        "trials": 10,
+        "median_elapsed_s": 24.5165925,
+        "median_throughput": 81.5775,
+        "loss_total": 0,
+        "median_dashboard_cpu_s": 5.09,
+        "median_dashboard_rss_kb": 36692.0
+      },
+      "agent": {
+        "trials": 10,
+        "median_elapsed_s": 24.882236499999998,
+        "median_throughput": 80.37899999999999,
+        "loss_total": 0,
+        "median_dashboard_cpu_s": 5.115,
+        "median_dashboard_rss_kb": 36648.0
+      }
+    },
+    "high_volume": {
+      "trials": 5,
+      "events": 5000,
+      "median_elapsed_s": 60.7188,
+      "median_throughput": 82.347,
+      "loss_total": 0,
+      "median_dashboard_cpu_s": 12.62,
+      "median_dashboard_rss_kb": 36828
+    },
+    "recovery": {
+      "trials": 3,
+      "median_spooled": 2000,
+      "median_spool_bytes": 1644667,
+      "median_recovery_s": 24.668929,
+      "median_recovery_throughput": 81.074,
+      "loss_total": 0,
+      "remaining_total": 0
+    },
+    "direct": {
+      "posts": 500,
+      "median_ms": 11.9655545,
+      "p95_ms": 38.82442074999996,
+      "p99_ms": 51.62849756999995,
+      "max_ms": 67.056277
+    },
+    "sse_slow": {
+      "sent": 300,
+      "received": 300,
+      "db_rows": 300,
+      "loss": 0,
+      "p50_ms": 12.981333,
+      "p95_ms": 15.27132555,
+      "p99_ms": 16.377206619999995,
+      "max_ms": 17.827278,
+      "errors": 0
+    },
+    "sse_burst": {
+      "sent": 3000,
+      "received": 3000,
+      "db_rows": 3000,
+      "delivery_loss": 0,
+      "delivery_loss_rate": 0.0,
+      "post_elapsed_s": 15.632513333,
+      "post_throughput_s": 191.90772053698143,
+      "errors": 0
+    }
+  },
+  "correlation": {
+    "scaling": {
+      "1": {
+        "trials": 10,
+        "events": 3,
+        "median_wall_ms": 92.1941745,
+        "median_processing_ms": 0.7215,
+        "median_cpu_s": 0.090359,
+        "median_rss_kb": 30624.0,
+        "matched_median": 1.0
+      },
+      "10": {
+        "trials": 10,
+        "events": 30,
+        "median_wall_ms": 98.089779,
+        "median_processing_ms": 4.1955,
+        "median_cpu_s": 0.096708,
+        "median_rss_kb": 30664.0,
+        "matched_median": 10.0
+      },
+      "50": {
+        "trials": 10,
+        "events": 150,
+        "median_wall_ms": 122.5105605,
+        "median_processing_ms": 19.8525,
+        "median_cpu_s": 0.12099499999999999,
+        "median_rss_kb": 31984.0,
+        "matched_median": 50.0
+      },
+      "200": {
+        "trials": 10,
+        "events": 600,
+        "median_wall_ms": 274.8593325,
+        "median_processing_ms": 79.4665,
+        "median_cpu_s": 0.2732255,
+        "median_rss_kb": 37992.0,
+        "matched_median": 200.0
+      }
+    },
+    "real": {
+      "trials": 10,
+      "events": 600,
+      "median_wall_ms": 165.284715,
+      "median_processing_ms": 71.65950000000001,
+      "matched_median": 1.0,
+      "findings_median": 1.0
+    },
+    "controlled": {
+      "wall_ms": 101.683626,
+      "cpu_s": 0.098089,
+      "maxrss_kb": 30408,
+      "returncode": 0,
+      "findings": 17,
+      "matched": 6,
+      "static_components": 13,
+      "runtime_observations": 14,
+      "processing_time_ms": 1.768,
+      "precision": 0.9,
+      "recall": 1.0,
+      "false_matches": 1,
+      "ground_truth": {
+        "pairs_expected": 9,
+        "pairs_predicted": 10,
+        "true_positives": 9,
+        "false_positives": 1,
+        "false_negatives": 0,
+        "precision": 0.9,
+        "recall": 1.0,
+        "static_drift_checked": 13,
+        "static_drift_correct": 12,
+        "static_drift_accuracy": 0.9231,
+        "runtime_drift_checked": 13,
+        "runtime_drift_correct": 13,
+        "runtime_drift_accuracy": 1.0,
+        "static_confusion": {
+          "ALGORITHM_MISMATCH->ALGORITHM_MISMATCH": 1,
+          "MATCHED->MATCHED": 5,
+          "STATIC_ONLY->MATCHED": 1,
+          "STATIC_ONLY->STATIC_ONLY": 1,
+          "UNRESOLVED->UNRESOLVED": 4,
+          "VERSION_MISMATCH->VERSION_MISMATCH": 1
+        },
+        "runtime_confusion": {
+          "ALGORITHM_MISMATCH->ALGORITHM_MISMATCH": 1,
+          "MATCHED->MATCHED": 6,
+          "RUNTIME_ONLY->RUNTIME_ONLY": 1,
+          "UNRESOLVED->UNRESOLVED": 4,
+          "VERSION_MISMATCH->VERSION_MISMATCH": 1
+        },
+        "errors": []
+      }
+    }
+  }
+}
