@@ -26,6 +26,7 @@ import uuid
 
 import requests
 
+import qfense_security
 from qfense_schema import EventValidationError, validate_event
 
 DEFAULT_NAMESPACE = "kube-system"
@@ -415,15 +416,48 @@ def enrich_event(event, source=DEFAULT_SOURCE, resolver=resolve_container_id):
     return enriched
 
 
-def forward_event(event, dashboard_url, timeout=5.0, session=None):
+_TOKEN_CACHE = {"value": None, "loaded": False}
+_TOKEN_LOCK = threading.Lock()
+
+
+def ingest_token():
+    """Return the configured ingest token, or None when auth is disabled.
+
+    ``QFENSE_INGEST_TOKEN`` wins for explicit configuration.  Otherwise the
+    private token file shared with the dashboard is read once and cached; a
+    rotation is picked up by restarting the bridge.
+    """
+    value = (os.environ.get("QFENSE_INGEST_TOKEN") or "").strip()
+    if value:
+        return value
+    with _TOKEN_LOCK:
+        if not _TOKEN_CACHE["loaded"]:
+            _TOKEN_CACHE["value"] = qfense_security.load_ingest_token()
+            _TOKEN_CACHE["loaded"] = True
+        return _TOKEN_CACHE["value"]
+
+
+def reset_ingest_token_cache():
+    with _TOKEN_LOCK:
+        _TOKEN_CACHE["value"] = None
+        _TOKEN_CACHE["loaded"] = False
+
+
+def forward_event(event, dashboard_url, timeout=5.0, session=None, token=None):
     """POST one event. Raise BridgeError on transport or HTTP failure.
 
     Offsets and 5xx responses are retryable. Other 4xx responses are permanent
-    request rejections and are not retried.
+    request rejections and are not retried.  When an ingest token is configured
+    it is sent as a bearer credential; without one the request keeps the
+    historical shape so loopback development and replay fixtures are unchanged.
     """
     session = session or requests
+    token = token or ingest_token()
+    kwargs = {"json": event, "timeout": timeout}
+    if token:
+        kwargs["headers"] = {"Authorization": f"Bearer {token}"}
     try:
-        response = session.post(dashboard_url, json=event, timeout=timeout)
+        response = session.post(dashboard_url, **kwargs)
     except requests.RequestException as exc:
         raise BridgeError(f"dashboard request failed: {exc}", retryable=True) from exc
 
@@ -497,8 +531,23 @@ class DurableSpool:
         # reentrant lock keeps the event-count bound and file transitions
         # consistent without holding it during network delivery.
         self._lock = threading.RLock()
-        os.makedirs(self.directory, exist_ok=True)
-        os.makedirs(self.failed_directory, exist_ok=True)
+        for directory in (self.directory, self.failed_directory):
+            os.makedirs(directory, mode=0o700, exist_ok=True)
+            try:
+                os.chmod(directory, 0o700)
+            except OSError:
+                pass
+
+    def _write_private(self, path, data):
+        descriptor = os.open(
+            path,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+            0o600,
+        )
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
 
     def _paths(self):
         with self._lock:
@@ -534,11 +583,12 @@ class DurableSpool:
             temporary_path = final_path + ".tmp"
             data = json.dumps(event, sort_keys=True) + "\n"
             try:
-                with open(temporary_path, "w", encoding="utf-8") as handle:
-                    handle.write(data)
-                    handle.flush()
-                    os.fsync(handle.fileno())
+                self._write_private(temporary_path, data)
                 os.replace(temporary_path, final_path)
+                try:
+                    os.chmod(final_path, 0o600)
+                except OSError:
+                    pass
             except OSError as exc:
                 try:
                     os.unlink(temporary_path)
@@ -954,7 +1004,11 @@ class CheckpointStore:
 
     def __init__(self, directory):
         self.directory = os.path.abspath(directory)
-        os.makedirs(self.directory, exist_ok=True)
+        os.makedirs(self.directory, mode=0o700, exist_ok=True)
+        try:
+            os.chmod(self.directory, 0o700)
+        except OSError:
+            pass
         self._lock = threading.RLock()
 
     @staticmethod
@@ -992,11 +1046,20 @@ class CheckpointStore:
         payload = json.dumps(data, sort_keys=True) + "\n"
         with self._lock:
             try:
-                with open(temporary_path, "w", encoding="utf-8") as handle:
+                descriptor = os.open(
+                    temporary_path,
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                    0o600,
+                )
+                with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
                     handle.write(payload)
                     handle.flush()
                     os.fsync(handle.fileno())
                 os.replace(temporary_path, path)
+                try:
+                    os.chmod(path, 0o600)
+                except OSError:
+                    pass
             except OSError as exc:
                 try:
                     os.unlink(temporary_path)
@@ -2350,6 +2413,20 @@ def build_parser():
     parser.add_argument("--namespace", default=DEFAULT_NAMESPACE)
     parser.add_argument("--selector", default=DEFAULT_SELECTOR)
     parser.add_argument("--dashboard-url", default=DEFAULT_DASHBOARD_URL)
+    parser.add_argument(
+        "--ingest-token",
+        default=os.environ.get("QFENSE_INGEST_TOKEN"),
+        help=(
+            "Bearer token sent to the dashboard ingest endpoint. Defaults to "
+            "QFENSE_INGEST_TOKEN or the private token file written by "
+            "``web_dashboard.py --init-token``."
+        ),
+    )
+    parser.add_argument(
+        "--ingest-token-file",
+        default=os.environ.get("QFENSE_INGEST_TOKEN_FILE"),
+        help="Read the ingest token from this private file instead.",
+    )
     parser.add_argument("--source", default=DEFAULT_SOURCE)
     parser.add_argument("--http-timeout", type=float, default=5.0)
     parser.add_argument(
@@ -2870,6 +2947,12 @@ def follow_kubectl(
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
+
+    if getattr(args, "ingest_token", None):
+        os.environ["QFENSE_INGEST_TOKEN"] = args.ingest_token
+    if getattr(args, "ingest_token_file", None):
+        os.environ["QFENSE_INGEST_TOKEN_FILE"] = args.ingest_token_file
+    reset_ingest_token_cache()
 
     env = os.environ.copy()
     if args.kubeconfig:

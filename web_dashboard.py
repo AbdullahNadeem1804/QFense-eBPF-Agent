@@ -1,33 +1,87 @@
 #!/usr/bin/env python3
 """QFense control plane.
 
-Phase 1 adds a strict, versioned event contract, idempotent persistence keyed by
-``event_id``, additive SQLite migrations, bounded per-client SSE fan-out, and an
-official CycloneDX 1.7 schema-valid CBOM export.
+The Phase 1 contract, idempotent persistence keyed by ``event_id``, additive
+SQLite migrations, bounded per-client SSE fan-out and the CycloneDX export are
+preserved.  Phase 7 adds authentication, authorisation boundaries, CSRF
+protection for cookie-authenticated requests, security headers, private file
+permissions, database backup/recovery commands and graceful shutdown.
 
-Existing API paths and response shapes remain backward compatible. Unversioned
-events from pre-Phase-1 agents remain accepted as legacy events and are stored
-with ``schema_version = "0"``. Event-time ``cgroup_id`` is preserved through
-ingestion, SQLite, the duplicate archive and the read API.
+Security model (see ``docs/evidence/PHASE7.md``):
+
+* Ingest and assessment use a bearer token.  The token is required for every
+  remote client; loopback clients may omit it only when no token is configured,
+  which keeps the local development workflow usable.
+* The dashboard requires a password session for every client as soon as a
+  password hash is configured.  Without a password hash, only loopback clients
+  are served; the server refuses to bind a non-loopback address without
+  authentication.
+* Cookie-authenticated state changes require a synchroniser CSRF token.
 """
 
+import argparse
+import atexit
 import datetime
+import getpass
 import json
+import logging
 import os
 import queue
+import secrets
+import signal
 import sqlite3
+import sys
 import threading
+import time
 
-from flask import Flask, Response, jsonify, render_template, request
+from flask import (
+    Flask,
+    Response,
+    g,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 import cbom
+import qfense_security
 import risk_engine
 from qfense_schema import EventValidationError, LEGACY_SCHEMA_VERSION, validate_event
 
+LOG = logging.getLogger("qfense.dashboard")
+logging.basicConfig(
+    level=os.environ.get("QFENSE_LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
+
 app = Flask(__name__)
+_STARTUP_CONFIG = qfense_security.load_config()
+app.secret_key = _STARTUP_CONFIG.secret_key
+app.config.update(
+    MAX_CONTENT_LENGTH=_STARTUP_CONFIG.max_content_length,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=_STARTUP_CONFIG.cookie_secure,
+    SESSION_COOKIE_NAME="qfense_session",
+    PERMANENT_SESSION_LIFETIME=datetime.timedelta(
+        hours=_STARTUP_CONFIG.session_hours
+    ),
+)
+if _STARTUP_CONFIG.trust_proxy:
+    from werkzeug.middleware.proxy_fix import ProxyFix
+
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
 DB_FILE = os.environ.get("QFENSE_DB", "qfense.db")
-SSE_QUEUE_SIZE = int(os.environ.get("QFENSE_SSE_QUEUE_SIZE", "100"))
-SSE_HEARTBEAT_SECONDS = float(os.environ.get("QFENSE_SSE_HEARTBEAT", "15"))
+SSE_QUEUE_SIZE = qfense_security.env_int("QFENSE_SSE_QUEUE_SIZE", 100)
+SSE_HEARTBEAT_SECONDS = qfense_security.env_float("QFENSE_SSE_HEARTBEAT", 15.0)
+SSE_MAX_CLIENTS = qfense_security.env_int("QFENSE_SSE_MAX_CLIENTS", 32)
+INGEST_MAX_BODY = qfense_security.env_int(
+    "QFENSE_MAX_CONTENT_LENGTH", 1024 * 1024
+)
 
 BASE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
@@ -84,8 +138,6 @@ PHASE4_COLUMNS = {
 }
 
 # Columns added by Phase 5. The full explainable assessment is stored as JSON.
-# `risk` and `reason` remain the short compatibility projection used by the
-# existing dashboard and API consumers.
 PHASE5_COLUMNS = {
     "assessment": "TEXT",
     "assessment_version": "TEXT",
@@ -291,31 +343,174 @@ MIGRATIONS = (
 
 
 # --- Database Setup ---
+def _connect(path=None):
+    conn = sqlite3.connect(path or DB_FILE, timeout=10.0)
+    conn.execute("PRAGMA busy_timeout=5000")
+    conn.execute("PRAGMA foreign_keys=ON")
+    try:
+        # Reject schema objects that try to run unsafe SQL at prepare time.
+        conn.execute("PRAGMA trusted_schema=OFF")
+    except sqlite3.DatabaseError:
+        pass
+    return conn
+
+
+def _chmod_database_family(path):
+    for suffix in ("", "-wal", "-shm"):
+        candidate = f"{path}{suffix}"
+        try:
+            if os.path.exists(candidate):
+                os.chmod(candidate, 0o600)
+        except OSError:
+            pass
+
+
+def _backup_database(source_path, destination_path):
+    qfense_security.secure_umask()
+    destination_directory = os.path.dirname(os.path.abspath(destination_path))
+    try:
+        os.makedirs(destination_directory, exist_ok=True)
+    except OSError as exc:
+        raise sqlite3.OperationalError(
+            f"cannot create backup directory: {exc}"
+        ) from exc
+    source = sqlite3.connect(source_path, timeout=10.0)
+    try:
+        destination = sqlite3.connect(destination_path)
+        try:
+            source.backup(destination)
+            check = destination.execute("PRAGMA integrity_check").fetchone()
+        finally:
+            destination.close()
+    finally:
+        source.close()
+    os.chmod(destination_path, 0o600)
+    if not check or check[0] != "ok":
+        raise sqlite3.DatabaseError(
+            f"backup integrity check failed: {check[0] if check else 'no result'}"
+        )
+    return destination_path
+
+
+def _pending_migrations(conn):
+    try:
+        applied = {
+            row[0] for row in conn.execute("SELECT version FROM schema_migrations")
+        }
+    except sqlite3.Error:
+        applied = set()
+    return [item for item in MIGRATIONS if item[0] not in applied]
+
+
 def init_db(db_path=None):
     path = db_path or DB_FILE
-    conn = sqlite3.connect(path, timeout=10.0)
-    conn.execute("PRAGMA journal_mode=WAL")
-    conn.execute("PRAGMA busy_timeout=5000")
-    conn.execute(BASE_SCHEMA)
-    conn.execute(MIGRATION_TABLE_SCHEMA)
-
-    applied = {
-        row[0] for row in conn.execute("SELECT version FROM schema_migrations")
-    }
-    for version, description, migration in MIGRATIONS:
-        if version in applied:
-            continue
-        with conn:
-            migration(conn)
-            conn.execute(
-                "INSERT INTO schema_migrations (version, applied_at, description) "
-                "VALUES (?, ?, ?)",
-                (version, _utc_now(), description),
+    qfense_security.secure_umask()
+    exists = os.path.exists(path) and os.path.getsize(path) > 0
+    conn = _connect(path)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+        pending = _pending_migrations(conn) if exists else list(MIGRATIONS)
+        if exists and pending:
+            stamp = datetime.datetime.now(datetime.timezone.utc).strftime(
+                "%Y%m%dT%H%M%SZ"
             )
-
-    conn.commit()
-    conn.close()
+            backup_path = f"{path}.pre-migration-{stamp}.bak"
+            try:
+                _backup_database(path, backup_path)
+                LOG.info("database backup before migration: %s", backup_path)
+            except (sqlite3.Error, OSError) as exc:
+                raise RuntimeError(
+                    f"refusing to migrate without a backup: {exc}"
+                ) from exc
+        conn.execute(BASE_SCHEMA)
+        conn.execute(MIGRATION_TABLE_SCHEMA)
+        applied = {
+            row[0] for row in conn.execute("SELECT version FROM schema_migrations")
+        }
+        for version, description, migration in MIGRATIONS:
+            if version in applied:
+                continue
+            with conn:
+                migration(conn)
+                conn.execute(
+                    "INSERT INTO schema_migrations (version, applied_at, description) "
+                    "VALUES (?, ?, ?)",
+                    (version, _utc_now(), description),
+                )
+        conn.commit()
+    finally:
+        conn.close()
+    _chmod_database_family(path)
     return path
+
+
+def backup_database(destination=None):
+    """Create a consistent private backup using SQLite's online backup API."""
+    destination = destination or os.environ.get(
+        "QFENSE_BACKUP",
+        f"qfense-backup-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.db",
+    )
+    return _backup_database(DB_FILE, destination)
+
+
+def check_database(path=None):
+    path = path or DB_FILE
+    conn = sqlite3.connect(path, timeout=10.0)
+    try:
+        result = conn.execute("PRAGMA integrity_check").fetchone()
+    finally:
+        conn.close()
+    return bool(result and result[0] == "ok"), result[0] if result else "no result"
+
+
+def restore_database(source, destination=None):
+    """Restore a verified backup over the live database.
+
+    The current database is first copied aside with a timestamp so an operator
+    can roll back a bad restore.  The process must be stopped first; the
+    function intentionally does not coordinate with a running web worker.
+    """
+    destination = destination or DB_FILE
+    source = os.path.abspath(source)
+    destination = os.path.abspath(destination)
+    if not os.path.isfile(source):
+        raise FileNotFoundError(f"backup not found: {source}")
+    ok, detail = check_database(source)
+    if not ok:
+        raise sqlite3.DatabaseError(f"backup integrity check failed: {detail}")
+
+    qfense_security.secure_umask()
+    if os.path.exists(destination):
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime(
+            "%Y%m%dT%H%M%SZ"
+        )
+        _backup_database(destination, f"{destination}.pre-restore-{stamp}.bak")
+
+    temporary = f"{destination}.restore-{os.getpid()}.tmp"
+    try:
+        with open(source, "rb") as incoming, open(temporary, "wb") as outgoing:
+            while True:
+                chunk = incoming.read(1024 * 1024)
+                if not chunk:
+                    break
+                outgoing.write(chunk)
+            outgoing.flush()
+            os.fsync(outgoing.fileno())
+        os.replace(temporary, destination)
+        os.chmod(destination, 0o600)
+    except Exception:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    # Stale WAL/SHM files belong to the replaced database.
+    for suffix in ("-wal", "-shm"):
+        try:
+            os.unlink(f"{destination}{suffix}")
+        except FileNotFoundError:
+            pass
+    return destination
 
 
 def _optional_int(value):
@@ -335,8 +530,7 @@ def save_event_to_db(payload, db_path=None):
     response.
     """
     path = db_path or DB_FILE
-    conn = sqlite3.connect(path, timeout=10.0)
-    conn.execute("PRAGMA busy_timeout=5000")
+    conn = _connect(path)
     try:
         row = {column: payload.get(column) for column in EVENT_COLUMNS}
         row["observed_at"] = payload.get("observed_at") or _utc_now()
@@ -394,7 +588,186 @@ def _event_row_for_api(row):
     return item
 
 
+# --- Authentication and request security ---
+def security_config():
+    return qfense_security.load_config()
+
+
+def _wants_json():
+    return (
+        request.path.startswith("/api/")
+        or request.path == "/stream"
+        or request.accept_mimetypes.best == "application/json"
+    )
+
+
+def _error(status, message, **extra):
+    body = {"status": "error", "error": message}
+    body.update(extra)
+    response = jsonify(body)
+    response.status_code = status
+    if status == 401:
+        response.headers["WWW-Authenticate"] = 'Bearer realm="qfense"'
+    return response
+
+
+def _csrf_failure():
+    if _wants_json():
+        return _error(403, "CSRF token missing or invalid")
+    return render_template("login.html", csrf_token=_csrf_token(),
+                           error="Session expired. Please sign in again.",
+                           next="/"), 403
+
+
+def _csrf_token():
+    token = session.get("csrf_token")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["csrf_token"] = token
+    return token
+
+
+def _csrf_valid():
+    expected = session.get("csrf_token") or ""
+    provided = request.headers.get("X-CSRF-Token") or request.form.get(
+        "csrf_token", ""
+    )
+    return qfense_security.tokens_equal(provided, expected)
+
+
+def _session_valid(config):
+    if not session.get("authenticated"):
+        return False
+    try:
+        issued = float(session.get("auth_at", 0))
+    except (TypeError, ValueError):
+        issued = 0
+    if issued <= 0 or (time.time() - issued) > config.session_hours * 3600:
+        session.clear()
+        return False
+    return True
+
+
+def _ingest_token_valid(config):
+    provided = qfense_security.extract_token(request.headers)
+    if config.ingest_token:
+        return qfense_security.tokens_equal(provided, config.ingest_token)
+    # No token configured: only a local development client may ingest.  This
+    # keeps the loopback bridge workflow usable while failing closed as soon as
+    # the dashboard is exposed on a network address.
+    return qfense_security.is_loopback(request.remote_addr)
+
+
+def _unauthorized(message):
+    if _wants_json() or request.path == "/stream":
+        return _error(401, message)
+    return redirect(url_for("login", next=request.path))
+
+
+def _authenticated_dashboard(config):
+    if _session_valid(config):
+        g.auth_kind = "session"
+        return None
+    if not config.password_hash and qfense_security.is_loopback(
+        request.remote_addr
+    ):
+        g.auth_kind = "local"
+        return None
+    return _unauthorized("dashboard authentication required")
+
+
+_PUBLIC_ENDPOINTS = {"login", "healthz", "readyz", "static"}
+_INGEST_ENDPOINTS = {"ingest_event", "assess_observation"}
+
+
+@app.before_request
+def _enforce_security():
+    config = security_config()
+    g.security_config = config
+    # Flask's MAX_CONTENT_LENGTH is enforced while parsing the body, but
+    # ``get_json(silent=True)`` would convert that into a generic 400.  Check
+    # the declared length first so an oversized request always gets 413.
+    if (
+        request.content_length is not None
+        and request.content_length > config.max_content_length
+    ):
+        return _error(413, "request body is larger than the configured limit")
+    if request.endpoint in _PUBLIC_ENDPOINTS or request.path.startswith("/static/"):
+        return None
+    if request.endpoint == "logout":
+        return None
+    if request.endpoint in _INGEST_ENDPOINTS:
+        if _ingest_token_valid(config):
+            g.auth_kind = "token"
+            return None
+        if _session_valid(config):
+            if request.method in ("POST", "PUT", "PATCH", "DELETE") and not _csrf_valid():
+                return _csrf_failure()
+            g.auth_kind = "session"
+            return None
+        return _unauthorized("ingest authentication required")
+    response = _authenticated_dashboard(config)
+    if response is not None:
+        return response
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and not _csrf_valid():
+        return _csrf_failure()
+    return None
+
+
+@app.after_request
+def _security_headers(response):
+    config = getattr(g, "security_config", None) or security_config()
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault(
+        "Permissions-Policy", "geolocation=(), microphone=(), camera=()"
+    )
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; base-uri 'none'; object-src 'none'; "
+        "frame-ancestors 'none'; form-action 'self'; img-src 'self' data:; "
+        "style-src 'self'; script-src 'self'; connect-src 'self'",
+    )
+    if request.path.startswith("/static/"):
+        response.headers.setdefault("Cache-Control", "public, max-age=300")
+    else:
+        response.headers.setdefault("Cache-Control", "no-store")
+    if request.is_secure or config.cookie_secure:
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+        )
+    return response
+
+
+@app.errorhandler(413)
+def _too_large(_exc):
+    return _error(413, "request body is larger than the configured limit")
+
+
+@app.errorhandler(404)
+def _not_found(_exc):
+    if _wants_json():
+        return _error(404, "not found")
+    return render_template("login.html", csrf_token=_csrf_token(),
+                           error="Page not found.", next="/"), 404
+
+
+@app.errorhandler(500)
+def _internal_error(exc):
+    LOG.exception("unhandled dashboard error: %s", exc)
+    if _wants_json():
+        return _error(500, "internal server error")
+    return "internal server error\n", 500
+
+
 # --- SSE fan-out ---
+class EventBusFull(RuntimeError):
+    """Raised when the configured subscriber bound is reached."""
+
+
 class ClientSubscription:
     """One bounded SSE client queue."""
 
@@ -411,16 +784,19 @@ class EventBus:
     without bound or blocking ingestion for every other client.
     """
 
-    def __init__(self, maxsize=100):
+    def __init__(self, maxsize=100, max_clients=0):
         if maxsize <= 0:
             raise ValueError("maxsize must be positive")
         self.maxsize = maxsize
+        self.max_clients = max(0, int(max_clients))
         self._subscribers = set()
         self._lock = threading.Lock()
 
     def subscribe(self):
         subscription = ClientSubscription(self.maxsize)
         with self._lock:
+            if self.max_clients and len(self._subscribers) >= self.max_clients:
+                raise EventBusFull("too many SSE subscribers")
             self._subscribers.add(subscription)
         return subscription
 
@@ -429,9 +805,26 @@ class EventBus:
             self._subscribers.discard(subscription)
         subscription.closed = True
 
+    def close_all(self):
+        with self._lock:
+            subscribers = list(self._subscribers)
+            self._subscribers.clear()
+        for subscription in subscribers:
+            subscription.closed = True
+            try:
+                while True:
+                    subscription.queue.get_nowait()
+            except queue.Empty:
+                pass
+
     def publish(self, event):
         with self._lock:
             subscribers = list(self._subscribers)
+        LOG.debug(
+            "SSE publish event_id=%s subscribers=%d",
+            (event or {}).get("event_id"),
+            len(subscribers),
+        )
         dropped = 0
         for subscription in subscribers:
             if subscription.closed:
@@ -457,21 +850,138 @@ class EventBus:
             return len(self._subscribers)
 
 
-event_bus = EventBus(SSE_QUEUE_SIZE)
+event_bus = EventBus(SSE_QUEUE_SIZE, max_clients=SSE_MAX_CLIENTS)
+atexit.register(event_bus.close_all)
+
+_login_limiter = qfense_security.SlidingWindowLimiter(
+    _STARTUP_CONFIG.login_max_attempts,
+    _STARTUP_CONFIG.login_window_seconds,
+)
 
 
 # --- Flask Routes ---
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template(
+        "index.html",
+        authenticated=bool(session.get("authenticated")),
+        csrf_token=_csrf_token(),
+    )
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    config = security_config()
+    if not config.password_hash:
+        # A loopback-only development server has no password; send the user to
+        # the dashboard rather than presenting a login form that cannot work.
+        if qfense_security.is_loopback(request.remote_addr):
+            return redirect("/")
+        return _error(503, "dashboard authentication is not configured")
+    if _session_valid(config) and request.method == "GET":
+        return redirect("/")
+    if request.method == "GET":
+        return render_template(
+            "login.html",
+            csrf_token=_csrf_token(),
+            error=None,
+            next=request.args.get("next", "/"),
+        )
+
+    # Login itself is CSRF-protected: the GET form issues a session token and
+    # the POST must echo it.  This blocks login-CSRF without weakening the
+    # unauthenticated GET that creates the session cookie in the first place.
+    if not _csrf_valid():
+        return _csrf_failure()
+
+    client = request.remote_addr or "unknown"
+    if not _login_limiter.allow(client):
+        retry = _login_limiter.retry_after(client)
+        response = render_template(
+            "login.html",
+            csrf_token=_csrf_token(),
+            error="Too many failed attempts. Try again later.",
+            next=request.form.get("next", "/"),
+        )
+        return response, 429, {"Retry-After": str(retry)}
+
+    password = request.form.get("password", "")
+    if not qfense_security.verify_dashboard_password(
+        password, config.password_hash
+    ):
+        _login_limiter.record(client)
+        LOG.warning("failed dashboard login from %s", client)
+        return (
+            render_template(
+                "login.html",
+                csrf_token=_csrf_token(),
+                error="Invalid credentials.",
+                next=request.form.get("next", "/"),
+            ),
+            401,
+        )
+
+    _login_limiter.reset(client)
+    target = request.form.get("next") or "/"
+    if not target.startswith("/") or target.startswith("//"):
+        target = "/"
+    session.clear()
+    session.permanent = True
+    session["authenticated"] = True
+    session["auth_at"] = time.time()
+    session["csrf_token"] = secrets.token_urlsafe(32)
+    return redirect(target)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    config = security_config()
+    if not _session_valid(config):
+        return _error(401, "not authenticated")
+    if not _csrf_valid():
+        return _csrf_failure()
+    session.clear()
+    return redirect("/login")
+
+
+@app.route("/healthz")
+def healthz():
+    return jsonify({"status": "ok", "service": "qfense-dashboard"})
+
+
+@app.route("/readyz")
+def readyz():
+    try:
+        conn = sqlite3.connect(DB_FILE, timeout=2.0)
+        try:
+            conn.execute("SELECT 1 FROM events LIMIT 1").fetchone()
+        finally:
+            conn.close()
+    except sqlite3.Error as exc:
+        LOG.error("readiness check failed: %s", exc)
+        return _error(503, "database not ready")
+    return jsonify({"status": "ready"})
 
 
 @app.route("/api/v1/events")
 def get_events():
-    conn = sqlite3.connect(DB_FILE)
-    conn.row_factory = sqlite3.Row
-    rows = conn.execute("SELECT * FROM events ORDER BY id DESC LIMIT 50").fetchall()
-    conn.close()
+    try:
+        limit = int(request.args.get("limit", "50"))
+    except (TypeError, ValueError):
+        return _error(400, "limit must be an integer")
+    limit = max(1, min(limit, 500))
+    try:
+        conn = _connect()
+        conn.row_factory = sqlite3.Row
+        try:
+            rows = conn.execute(
+                "SELECT * FROM events ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+        finally:
+            conn.close()
+    except sqlite3.Error as exc:
+        LOG.error("event query failed: %s", exc)
+        return _error(503, "database unavailable")
     return jsonify([_event_row_for_api(row) for row in rows])
 
 
@@ -493,51 +1003,19 @@ def assess_observation():
     """
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return (
-            jsonify(
-                {
-                    "status": "error",
-                    "error": "request body must be a JSON object",
-                }
-            ),
-            400,
-        )
+        return _error(400, "request body must be a JSON object")
 
     raw_events = data.get("events")
     if raw_events is None:
         raw_events = [data]
     if not isinstance(raw_events, list) or not raw_events:
-        return (
-            jsonify(
-                {
-                    "status": "error",
-                    "error": "events must be a non-empty list of event objects",
-                }
-            ),
-            400,
-        )
+        return _error(400, "events must be a non-empty list of event objects")
     if len(raw_events) > 1000:
-        return (
-            jsonify(
-                {
-                    "status": "error",
-                    "error": "at most 1000 events may be assessed at once",
-                }
-            ),
-            400,
-        )
+        return _error(400, "at most 1000 events may be assessed at once")
 
     for event in raw_events:
         if not isinstance(event, dict):
-            return (
-                jsonify(
-                    {
-                        "status": "error",
-                        "error": "every entry in events must be an object",
-                    }
-                ),
-                400,
-            )
+            return _error(400, "every entry in events must be an object")
         try:
             validate_event(event)
         except EventValidationError as exc:
@@ -546,7 +1024,7 @@ def assess_observation():
     try:
         assessment = risk_engine.assess_events(raw_events)
     except risk_engine.EvidenceError as exc:
-        return jsonify({"status": "error", "error": str(exc)}), 400
+        return _error(400, str(exc))
 
     return jsonify({"status": "success", "assessment": assessment})
 
@@ -555,15 +1033,7 @@ def assess_observation():
 def ingest_event():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return (
-            jsonify(
-                {
-                    "status": "error",
-                    "error": "request body must be a JSON object",
-                }
-            ),
-            400,
-        )
+        return _error(400, "request body must be a JSON object")
 
     try:
         schema_version = validate_event(data)
@@ -617,7 +1087,11 @@ def ingest_event():
         "implementation": data.get("implementation"),
         "probe": data.get("probe"),
     }
-    inserted = save_event_to_db(payload)
+    try:
+        inserted = save_event_to_db(payload)
+    except sqlite3.Error as exc:
+        LOG.error("event persistence failed: %s", exc)
+        return _error(503, "database unavailable")
     if inserted:
         # SQLite stores the assessment as JSON text; SSE consumers get the
         # decoded document without a second parse on the client.
@@ -638,8 +1112,13 @@ def ingest_event():
 
 @app.route("/stream")
 def stream():
-    def event_stream():
+    try:
         subscription = event_bus.subscribe()
+    except EventBusFull:
+        return _error(503, "too many SSE subscribers")
+    LOG.debug("SSE subscribe count=%d", event_bus.subscriber_count)
+
+    def event_stream():
         heartbeat = float(
             os.environ.get("QFENSE_SSE_HEARTBEAT", SSE_HEARTBEAT_SECONDS)
         )
@@ -659,32 +1138,32 @@ def stream():
     response = Response(event_stream(), mimetype="text/event-stream")
     response.headers["Cache-Control"] = "no-cache"
     response.headers["X-Accel-Buffering"] = "no"
+    response.headers["Connection"] = "keep-alive"
     return response
 
 
 @app.route("/export-cbom")
 def export_cbom():
-    conn = sqlite3.connect(DB_FILE)
-    conn.row_factory = sqlite3.Row
-    rows = conn.execute(
-        "SELECT * FROM events WHERE action = 'Keygen Success' ORDER BY id DESC LIMIT 50"
-    ).fetchall()
-    conn.close()
+    try:
+        conn = _connect()
+        conn.row_factory = sqlite3.Row
+        try:
+            rows = conn.execute(
+                "SELECT * FROM events WHERE action = 'Keygen Success' "
+                "ORDER BY id DESC LIMIT 50"
+            ).fetchall()
+        finally:
+            conn.close()
+    except sqlite3.Error as exc:
+        LOG.error("CBOM query failed: %s", exc)
+        return _error(503, "database unavailable")
 
     document = cbom.build_cbom(rows)
     try:
         cbom.validate_cbom(document)
     except Exception as exc:
-        return (
-            jsonify(
-                {
-                    "status": "error",
-                    "error": "generated CBOM failed CycloneDX 1.7 validation",
-                    "detail": str(exc),
-                }
-            ),
-            500,
-        )
+        LOG.error("generated CBOM failed validation: %s", exc)
+        return _error(500, "generated CBOM failed CycloneDX 1.7 validation")
 
     return Response(
         json.dumps(document, indent=2),
@@ -693,8 +1172,147 @@ def export_cbom():
     )
 
 
-init_db()
+def _hash_password_cli():
+    first = getpass.getpass("New dashboard password: ")
+    second = getpass.getpass("Repeat password: ")
+    if not first or first != second:
+        print("passwords do not match or are empty", file=sys.stderr)
+        return 2
+    from werkzeug.security import generate_password_hash
+
+    print(generate_password_hash(first))
+    return 0
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description="QFense control plane")
+    parser.add_argument(
+        "--host",
+        default=os.environ.get("QFENSE_HOST", "127.0.0.1"),
+        help="Bind address (default: 127.0.0.1).",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=qfense_security.env_int("QFENSE_PORT", 5000),
+    )
+    parser.add_argument(
+        "--backup",
+        nargs="?",
+        const="",
+        help="Write a consistent SQLite backup and exit. "
+        "An optional destination path may be supplied.",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Run SQLite integrity_check and exit.",
+    )
+    parser.add_argument(
+        "--restore",
+        metavar="BACKUP",
+        help="Restore BACKUP over QFENSE_DB after integrity checking it. "
+        "Stop the dashboard first; the current database is backed up.",
+    )
+    parser.add_argument(
+        "--hash-password",
+        action="store_true",
+        help="Prompt for a dashboard password and print its hash, then exit.",
+    )
+    parser.add_argument(
+        "--init-token",
+        action="store_true",
+        help="Create a 0600 ingest token at QFENSE_INGEST_TOKEN_FILE and exit.",
+    )
+    parser.add_argument(
+        "--allow-insecure-remote",
+        action="store_true",
+        help="Allow a non-loopback bind without configured authentication. "
+        "Intended only for an isolated lab network.",
+    )
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+
+    if args.hash_password:
+        return _hash_password_cli()
+    if args.init_token:
+        path = qfense_security.create_ingest_token()
+        print(f"ingest token written to {path} (mode 0600)")
+        return 0
+    if args.check:
+        ok, detail = check_database()
+        print(f"database integrity: {detail}")
+        return 0 if ok else 1
+    if args.backup is not None:
+        destination = args.backup or None
+        path = backup_database(destination)
+        print(f"backup written to {path} (mode 0600)")
+        return 0
+    if args.restore:
+        try:
+            path = restore_database(args.restore)
+        except (OSError, sqlite3.Error) as exc:
+            print(f"[FATAL] restore failed: {exc}", file=sys.stderr)
+            return 1
+        print(f"database restored from {args.restore} to {path}")
+        return 0
+
+    config = security_config()
+    if not qfense_security.is_loopback(args.host):
+        if not (config.password_hash and config.ingest_token):
+            if not args.allow_insecure_remote:
+                print(
+                    "[FATAL] refusing a non-loopback bind without both "
+                    "QFENSE_DASHBOARD_PASSWORD_HASH and QFENSE_INGEST_TOKEN. "
+                    "Set QFENSE_ALLOW_INSECURE_REMOTE only for an isolated lab.",
+                    file=sys.stderr,
+                )
+                return 2
+            LOG.warning(
+                "starting an unauthenticated non-loopback listener because "
+                "--allow-insecure-remote was requested"
+            )
+
+    init_db()
+
+    def _shutdown(signum, _frame):
+        LOG.info("received signal %s, closing SSE subscribers", signum)
+        event_bus.close_all()
+        raise SystemExit(0)
+
+    signal.signal(signal.SIGTERM, _shutdown)
+    signal.signal(signal.SIGINT, _shutdown)
+
+    LOG.info(
+        "QFense control plane on %s:%s ingest_auth=%s dashboard_auth=%s "
+        "db=%s",
+        args.host,
+        args.port,
+        "token" if config.ingest_token else "loopback-only",
+        "password" if config.password_hash else "loopback-only",
+        DB_FILE,
+    )
+    app.run(
+        host=args.host,
+        port=args.port,
+        debug=False,
+        threaded=True,
+        use_reloader=False,
+    )
+    return 0
+
+
+def _auto_init_enabled(argv):
+    """Skip schema work for commands that must run on a damaged database."""
+    recovery_flags = {"--restore", "--check", "--hash-password", "--init-token"}
+    return not any(flag in argv for flag in recovery_flags)
+
+
+if _auto_init_enabled(sys.argv[1:]):
+    init_db()
 
 if __name__ == "__main__":
-    print("[*] Starting QFense Control Plane on port 5000...")
-    app.run(host="0.0.0.0", port=5000, threaded=True)
+    raise SystemExit(main())
