@@ -1,3 +1,26 @@
+# QFense whitepaper — superseded
+
+This file contains the earlier Phase 1 whitepaper. Its performance and
+capability claims are historical and have been superseded by the validated
+release documentation. Do not cite this file for the current system.
+
+Use instead:
+
+- **Technical paper:** [paper/QFENSE-TECHNICAL-PAPER.md](paper/QFENSE-TECHNICAL-PAPER.md)
+- **Release notes:** [RELEASE-NOTES-v1.0.0-rc1.md](RELEASE-NOTES-v1.0.0-rc1.md)
+- **Capability and compatibility matrix:** [COMPATIBILITY.md](COMPATIBILITY.md)
+- **Performance methodology and results:** [PERFORMANCE.md](PERFORMANCE.md)
+- **Limitations:** [LIMITATIONS.md](LIMITATIONS.md)
+- **Phase 8 evidence:** [evidence/PHASE8.md](evidence/PHASE8.md)
+
+For reference, the historical whitepaper is preserved below unmodified. It
+predates the BoringSSL, GnuTLS and Go adapters, the risk engine, the performance
+campaigns and the Phase 7 hardening. In particular, its statement that only
+OpenSSL 3 is supported and its preliminary single-run RSA timing are no longer
+current.
+
+---
+
 # QFense: Runtime Cryptographic Observability for Cloud-Native Infrastructure
 
 **Author:** Abdullah Nadeem
