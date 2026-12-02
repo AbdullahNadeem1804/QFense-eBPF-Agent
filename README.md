@@ -43,7 +43,7 @@ QFense answers that for a supported, documented slice of Linux and Kubernetes:
 The dashboard is live: SSE-streamed events, per-container attribution, risk
 assessments and CBOM export from the same SQLite store the bridge writes.
 
-![QFense dashboard with live events and risk assessment](docs/evidence/phase8/screenshots/03-live-dashboard.png)
+![QFense dashboard: live event stream, container attribution and risk levels](docs/evidence/phase8/screenshots/03-live-dashboard.png)
 
 The validated end-to-end run behind that screenshot:
 
@@ -55,6 +55,12 @@ The validated end-to-end run behind that screenshot:
 | CBOM | CycloneDX 1.7, **50 components**, schema-valid |
 | Risk | RSA `HIGH`, confidence **0.604**, missing parameters listed |
 | Deployment | K3s single node; stable DaemonSet untouched |
+
+![Dashboard, bridge log and raw event stream side by side](assets/live-capture-host.png)
+
+*Host-level capture from the validation campaign: dashboard, bridge output and
+the raw event stream in one window. Events whose container cannot be resolved
+show `UNRESOLVED` — that is the designed behaviour, not a failure.*
 
 ## Architecture
 
