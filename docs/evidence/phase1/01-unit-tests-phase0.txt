@@ -1,0 +1,31 @@
+test_array_body_is_rejected_with_400 (test_api_migration.ApiProvenanceTests) ... ok
+test_legacy_database_is_migrated_in_place (test_api_migration.ApiProvenanceTests) ... ok
+test_missing_fields_are_accepted_for_backward_compatibility (test_api_migration.ApiProvenanceTests) ... ok
+test_null_body_is_rejected_with_400 (test_api_migration.ApiProvenanceTests) ... ok
+test_observed_at_is_server_receive_time_not_kernel_time (test_api_migration.ApiProvenanceTests) ... ok
+test_provenance_is_persisted_and_returned (test_api_migration.ApiProvenanceTests) ... ok
+test_defaults_match_existing_behavior (test_bridge.ArgumentTests) ... ok
+test_kubeconfig_and_replay_arguments (test_bridge.ArgumentTests) ... ok
+test_event_id_is_preserved_and_container_is_added (test_bridge.EventParsingTests) ... ok
+test_json_array_is_rejected (test_bridge.EventParsingTests) ... ok
+test_json_object_is_accepted (test_bridge.EventParsingTests) ... ok
+test_malformed_json_is_rejected (test_bridge.EventParsingTests) ... ok
+test_missing_source_uses_bridge_fallback (test_bridge.EventParsingTests) ... ok
+test_startup_banner_is_ignored (test_bridge.EventParsingTests) ... ok
+test_container_cgroup_without_parsable_id_is_unresolved (test_bridge.ResolveContainerIdTests) ... ok
+test_docker_cgroup_id_is_shortened (test_bridge.ResolveContainerIdTests) ... ok
+test_host_systemd_slice_is_host_process (test_bridge.ResolveContainerIdTests) ... ok
+test_invalid_pid_is_unresolved (test_bridge.ResolveContainerIdTests) ... ok
+test_kubernetes_cgroup_v2_id_is_shortened (test_bridge.ResolveContainerIdTests) ... ok
+test_missing_process_is_unresolved (test_bridge.ResolveContainerIdTests) ... ok
+test_unknown_cgroup_is_not_guessed_as_host (test_bridge.ResolveContainerIdTests) ... ok
+test_delivery_failure_is_counted_and_reported (test_bridge.StreamTests) ... ok
+test_events_are_posted_and_garbage_is_ignored (test_bridge.StreamTests) ... ok
+test_malformed_json_is_counted (test_bridge.StreamTests) ... ok
+test_event_id_survives_the_whole_pipeline (test_pipeline.LoaderToApiPipelineTests) ... ok
+test_three_events_keep_three_distinct_ids (test_pipeline.LoaderToApiPipelineTests) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.670s
+
+OK

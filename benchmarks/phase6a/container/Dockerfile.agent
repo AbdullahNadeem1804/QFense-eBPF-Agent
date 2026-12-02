@@ -1,0 +1,10 @@
+# Build the source tree's CO-RE loader into the validated runtime image.
+#
+# The released `qfense-core:v1` image predates the Phase 2 container-local
+# library discovery path, so container workloads would have no uprobe. Building
+# from the checked-out source keeps the measured agent identical to the code in
+# this repository while retaining the image's libbpf/libcrypto dependencies.
+FROM qfense-core:v1
+
+COPY core-agent/loader /app/loader
+RUN chmod 0755 /app/loader

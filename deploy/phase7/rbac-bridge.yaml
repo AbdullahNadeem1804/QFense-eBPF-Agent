@@ -1,0 +1,45 @@
+# Least-privilege identity for an in-cluster log bridge.
+#
+# The default Phase 4/6 deployment runs the bridge on the host with a
+# kubeconfig.  This manifest is for the equivalent in-cluster option: it grants
+# exactly the two read operations the bridge performs (discover agent pods and
+# follow their logs) and nothing else.  The agent itself has no API access.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: qfense-bridge
+  namespace: kube-system
+  labels:
+    app: qfense-bridge
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: qfense-bridge-log-reader
+  namespace: kube-system
+  labels:
+    app: qfense-bridge
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: qfense-bridge-log-reader
+  namespace: kube-system
+  labels:
+    app: qfense-bridge
+subjects:
+  - kind: ServiceAccount
+    name: qfense-bridge
+    namespace: kube-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: qfense-bridge-log-reader

@@ -1,0 +1,281 @@
+{
+  "started_at": "2026-11-30T20:01:34.515686Z",
+  "seed": 20261130,
+  "trials": 3,
+  "warmups": 1,
+  "workloads": [
+    "openssl_ec",
+    "openssl_rsa",
+    "openssl_high",
+    "boringssl_full",
+    "boringssl_high",
+    "gnutls_full",
+    "gnutls_high",
+    "go_mixed",
+    "go_high",
+    "mixed_host",
+    "container_go",
+    "containers_multi"
+  ],
+  "image": "qfense-core:v1",
+  "git_commit": "d0a19f1d6922e7ec378444c81ebb6d50749b55c3",
+  "mode": "docker-direct",
+  "config": {
+    "openssl_ec": {
+      "kind": "single",
+      "library": "openssl",
+      "enable": [
+        "openssl"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/openssl-bench",
+        "--algo",
+        "ec",
+        "--iterations",
+        "200",
+        "--curve",
+        "prime256v1"
+      ],
+      "expected_events": 600,
+      "expected_actions": {
+        "Context Created": 200,
+        "Keygen Started": 200,
+        "Keygen Success": 200
+      },
+      "proc": "openssl-bench"
+    },
+    "openssl_rsa": {
+      "kind": "single",
+      "library": "openssl",
+      "enable": [
+        "openssl"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/openssl-bench",
+        "--algo",
+        "rsa",
+        "--iterations",
+        "20",
+        "--bits",
+        "2048"
+      ],
+      "expected_events": 60,
+      "expected_actions": {
+        "Context Created": 20,
+        "Keygen Started": 20,
+        "Keygen Success": 20
+      },
+      "proc": "openssl-bench"
+    },
+    "openssl_high": {
+      "kind": "single",
+      "library": "openssl",
+      "enable": [
+        "openssl"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/openssl-bench",
+        "--algo",
+        "ec",
+        "--iterations",
+        "2000",
+        "--curve",
+        "prime256v1"
+      ],
+      "expected_events": 6000,
+      "expected_actions": {
+        "Context Created": 2000,
+        "Keygen Started": 2000,
+        "Keygen Success": 2000
+      },
+      "proc": "openssl-bench"
+    },
+    "boringssl_full": {
+      "kind": "single",
+      "library": "boringssl",
+      "enable": [
+        "boringssl"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/bssl-bench",
+        "10"
+      ],
+      "expected_events": 120,
+      "expected_actions": {
+        "Context Created": 40,
+        "Keygen Started": 40,
+        "Keygen Success": 40
+      },
+      "proc": "bssl-bench"
+    },
+    "boringssl_high": {
+      "kind": "single",
+      "library": "boringssl",
+      "enable": [
+        "boringssl"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/bssl-bench",
+        "200",
+        "--fast"
+      ],
+      "expected_events": 1800,
+      "expected_actions": {
+        "Context Created": 600,
+        "Keygen Started": 600,
+        "Keygen Success": 600
+      },
+      "proc": "bssl-bench"
+    },
+    "gnutls_full": {
+      "kind": "single",
+      "library": "gnutls",
+      "enable": [
+        "gnutls"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/gnutls-bench",
+        "10"
+      ],
+      "expected_events": 120,
+      "expected_actions": {
+        "Context Created": 40,
+        "Keygen Started": 40,
+        "Keygen Success": 40
+      },
+      "proc": "gnutls-bench"
+    },
+    "gnutls_high": {
+      "kind": "single",
+      "library": "gnutls",
+      "enable": [
+        "gnutls"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/gnutls-bench",
+        "200",
+        "--fast"
+      ],
+      "expected_events": 1800,
+      "expected_actions": {
+        "Context Created": 600,
+        "Keygen Started": 600,
+        "Keygen Success": 600
+      },
+      "proc": "gnutls-bench"
+    },
+    "go_mixed": {
+      "kind": "single",
+      "library": "go",
+      "enable": [
+        "go"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench",
+        "10"
+      ],
+      "expected_events": 51,
+      "expected_actions": {
+        "Keygen Started": 51
+      },
+      "proc": "go-bench",
+      "env": {
+        "QFENSE_SKIP_TLS": "1"
+      },
+      "attach_needles": [
+        "mapped=/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench"
+      ]
+    },
+    "go_high": {
+      "kind": "single",
+      "library": "go",
+      "enable": [
+        "go"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench",
+        "30"
+      ],
+      "expected_events": 151,
+      "expected_actions": {
+        "Keygen Started": 151
+      },
+      "proc": "go-bench",
+      "env": {
+        "QFENSE_SKIP_TLS": "1"
+      },
+      "attach_needles": [
+        "mapped=/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench"
+      ]
+    },
+    "mixed_host": {
+      "kind": "mixed",
+      "library": "mixed",
+      "enable": [
+        "openssl",
+        "boringssl",
+        "gnutls"
+      ],
+      "commands": [
+        [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/openssl-bench",
+          "--algo",
+          "ec",
+          "--iterations",
+          "1000",
+          "--curve",
+          "prime256v1"
+        ],
+        [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/bssl-bench",
+          "100",
+          "--fast"
+        ],
+        [
+          "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/gnutls-bench",
+          "100",
+          "--fast"
+        ]
+      ],
+      "expected_events": 4800,
+      "expected_actions": {
+        "Context Created": 1600,
+        "Keygen Started": 1600,
+        "Keygen Success": 1600
+      },
+      "proc": null
+    },
+    "container_go": {
+      "kind": "go_container",
+      "library": "go",
+      "enable": [
+        "go"
+      ],
+      "expected_events": 101,
+      "expected_actions": {
+        "Keygen Started": 101
+      },
+      "proc": "go-bench"
+    },
+    "containers_multi": {
+      "kind": "containers",
+      "library": "mixed",
+      "enable": [
+        "openssl",
+        "boringssl",
+        "gnutls"
+      ],
+      "expected_events": 4800,
+      "expected_actions": {
+        "Context Created": 1600,
+        "Keygen Started": 1600,
+        "Keygen Success": 1600
+      },
+      "host_mount": "/tmp/opencode/p6b-hostlib",
+      "host_lib": "/host/lib/libcrypto.so.3",
+      "proc": null
+    }
+  },
+  "finished_at": "2026-11-30T20:04:57.131807Z",
+  "trials_recorded": 72
+}

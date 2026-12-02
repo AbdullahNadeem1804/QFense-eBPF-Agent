@@ -1,0 +1,100 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "metadata": {
+    "timestamp": "2026-11-28T19:52:16.236671Z",
+    "component": {
+      "type": "application",
+      "name": "QFense-eBPF-Agent"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-12",
+      "name": "process-358847-cgroup-bc3589e20556",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "6259bdf5-ce0c-45af-8804-2af9ea1adb32-449646623625160-358847-17"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-9",
+      "name": "process-358731-cgroup-bc3589e20556",
+      "description": "Observed algorithm string 'X25519' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "X25519"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "6259bdf5-ce0c-45af-8804-2af9ea1adb32-449614607452705-358731-14"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "qfense-algorithm-3",
+      "name": "process-358526-cgroup-bc3589e20556",
+      "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qfense:observed-algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "qfense:event-id",
+          "value": "6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536234073524-358526-11"
+        },
+        {
+          "name": "qfense:source",
+          "value": "kubernetes-core-agent"
+        }
+      ]
+    }
+  ]
+}

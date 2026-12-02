@@ -1,0 +1,44 @@
+{
+  "started_at": "2026-11-30T14:36:37.932920Z",
+  "replay_events": 2000,
+  "replay_trials": 10,
+  "high_events": 5000,
+  "high_trials": 5,
+  "posts": 500,
+  "sse_events": 300,
+  "sse_burst": {
+    "sent": 3000,
+    "received": 3000,
+    "db_rows": 3000,
+    "delivery_loss": 0,
+    "delivery_loss_rate": 0.0,
+    "post_elapsed_s": 15.632513333,
+    "post_throughput_s": 191.90772053698143,
+    "errors": 0
+  },
+  "recovery_events": 2000,
+  "recovery_trials": 3,
+  "seed": 20261130,
+  "direct": {
+    "posts": 500,
+    "rows": 500,
+    "errors": 0,
+    "elapsed_s": 7.184339861,
+    "p50_ms": 11.9655545,
+    "p95_ms": 38.82442074999996,
+    "p99_ms": 51.62849756999995,
+    "throughput_posts_s": 69.59581668932964
+  },
+  "sse_slow": {
+    "sent": 300,
+    "received": 300,
+    "db_rows": 300,
+    "loss": 0,
+    "p50_ms": 12.981333,
+    "p95_ms": 15.27132555,
+    "p99_ms": 16.377206619999995,
+    "max_ms": 17.827278,
+    "errors": 0
+  },
+  "finished_at": "2026-11-30T14:54:06.838098Z"
+}

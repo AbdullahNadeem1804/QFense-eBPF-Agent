@@ -1,0 +1,2042 @@
+{
+  "schema_version": "qfense-correlation/1.0",
+  "generated_at": "2026-11-30T14:55:11.692445Z",
+  "monitoring_window": {
+    "start_ns": 500,
+    "end_ns": 2000,
+    "source": "observed_events",
+    "records_total": 14,
+    "records_selected": 14,
+    "records_excluded": {},
+    "observed_start_ns": 500,
+    "observed_end_ns": 2000
+  },
+  "inputs": {
+    "static": "/home/abdullah/QFense-eBPF-Agent/tests/phase3/fixtures/static_enriched.json",
+    "runtime": "/home/abdullah/QFense-eBPF-Agent/tests/phase3/fixtures/runtime_controlled.jsonl",
+    "static_spec_version": "1.6",
+    "static_components_total": 13,
+    "static_components_used": 13,
+    "static_components_skipped": 0,
+    "runtime_records_total": 14,
+    "runtime_records_selected": 14,
+    "actions": [
+      "Keygen Success"
+    ]
+  },
+  "summary": {
+    "static_components": 13,
+    "runtime_observations": 14,
+    "findings": 17,
+    "drift": {
+      "STATIC_ONLY": 1,
+      "RUNTIME_ONLY": 1,
+      "MATCHED": 6,
+      "VERSION_MISMATCH": 1,
+      "ALGORITHM_MISMATCH": 1,
+      "UNRESOLVED": 7
+    },
+    "static_components_by_drift": {
+      "STATIC_ONLY": 1,
+      "RUNTIME_ONLY": 0,
+      "MATCHED": 6,
+      "VERSION_MISMATCH": 1,
+      "ALGORITHM_MISMATCH": 1,
+      "UNRESOLVED": 4
+    },
+    "runtime_observations_by_drift": {
+      "STATIC_ONLY": 0,
+      "RUNTIME_ONLY": 1,
+      "MATCHED": 7,
+      "VERSION_MISMATCH": 1,
+      "ALGORITHM_MISMATCH": 1,
+      "UNRESOLVED": 4
+    }
+  },
+  "metrics": {
+    "processing_time_ms": 1.768,
+    "matching_precision": 0.9,
+    "matching_recall": 1.0,
+    "false_matches": 1,
+    "unresolved_rate": 0.4118,
+    "inventory_coverage": {
+      "static_components": 13,
+      "static_with_runtime_link": 9,
+      "static_matched_fraction": 0.6923,
+      "runtime_observations": 14,
+      "runtime_with_static_link": 10,
+      "runtime_matched_fraction": 0.7143,
+      "static_identity_resolved_fraction": 0.9231,
+      "runtime_identity_resolved_fraction": 1.0
+    }
+  },
+  "static_components": [
+    {
+      "component_id": "static-fc53a20c43868e79",
+      "source_ref": "static-rsa-pod-a",
+      "bom_refs": [
+        "static-rsa-pod-a"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": "3.0.2",
+      "identity": {
+        "library_path": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+        "pod_uid": "11111111-1111-4111-8111-111111111111",
+        "container_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Python",
+          "file": "services/payments/rsa_keys.py",
+          "line": 10,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Python",
+        "file_location": "services/payments/rsa_keys.py",
+        "line_number": "10",
+        "library_path": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+        "pod_uid": "11111111-1111-4111-8111-111111111111",
+        "container_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": "algorithm",
+      "drift": "MATCHED",
+      "finding_id": "finding-7cf7936d3da5d156",
+      "correlation_refs": [
+        "obs-pod-a"
+      ]
+    },
+    {
+      "component_id": "static-1eb6ca641cd14292",
+      "source_ref": "static-ec-pod-b",
+      "bom_refs": [
+        "static-ec-pod-b"
+      ],
+      "name": "EC",
+      "algorithm": "EC",
+      "algorithm_raw": "EC",
+      "version": "3.0.2",
+      "identity": {
+        "library_path": "/opt/lib/libcrypto.so.3",
+        "pod_uid": "22222222-2222-4222-8222-222222222222",
+        "container_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Python",
+          "file": "services/tls/ec_keys.py",
+          "line": 9,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Python",
+        "file_location": "services/tls/ec_keys.py",
+        "line_number": "9",
+        "library_path": "/opt/lib/libcrypto.so.3",
+        "pod_uid": "22222222-2222-4222-8222-222222222222",
+        "container_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "STATIC_ONLY",
+      "finding_id": "finding-f0187c48ba22931d",
+      "correlation_refs": []
+    },
+    {
+      "component_id": "static-a73cd9edc9066ada",
+      "source_ref": "static-rsa-pod-d",
+      "bom_refs": [
+        "static-rsa-pod-d"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": "1.1.1",
+      "identity": {
+        "library_path": "/opt/legacy/libcrypto.so.1.1",
+        "pod_uid": "44444444-4444-4444-8444-444444444444",
+        "container_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Python",
+          "file": "services/payments/legacy_rsa.py",
+          "line": 20,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Python",
+        "file_location": "services/payments/legacy_rsa.py",
+        "line_number": "20",
+        "library_path": "/opt/legacy/libcrypto.so.1.1",
+        "pod_uid": "44444444-4444-4444-8444-444444444444",
+        "container_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "VERSION_MISMATCH",
+      "finding_id": "finding-fc73bdd48bfef6fb",
+      "correlation_refs": [
+        "obs-pod-d"
+      ]
+    },
+    {
+      "component_id": "static-560c5f288d474ff9",
+      "source_ref": "static-rsa-pod-e",
+      "bom_refs": [
+        "static-rsa-pod-e"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": "3.0.2",
+      "identity": {
+        "library_path": "/opt/mixed/libcrypto.so.3",
+        "pod_uid": "55555555-5555-4555-8555-555555555555",
+        "container_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Python",
+          "file": "services/mixed/algorithm.py",
+          "line": 30,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Python",
+        "file_location": "services/mixed/algorithm.py",
+        "line_number": "30",
+        "library_path": "/opt/mixed/libcrypto.so.3",
+        "pod_uid": "55555555-5555-4555-8555-555555555555",
+        "container_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "ALGORITHM_MISMATCH",
+      "finding_id": "finding-f203816c9592a293",
+      "correlation_refs": [
+        "obs-pod-e"
+      ]
+    },
+    {
+      "component_id": "static-db1db5378cb5a178",
+      "source_ref": "static-rsa-ambig-1",
+      "bom_refs": [
+        "static-rsa-ambig-1"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": null,
+      "identity": {
+        "library_path": "/opt/ambig/libcrypto.so.3"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Python",
+          "file": "services/ambiguous/a.py",
+          "line": 4,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Python",
+        "file_location": "services/ambiguous/a.py",
+        "line_number": "4",
+        "library_path": "/opt/ambig/libcrypto.so.3"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "UNRESOLVED",
+      "finding_id": "finding-4930691c78669887",
+      "correlation_refs": []
+    },
+    {
+      "component_id": "static-972c7f8cc0a48356",
+      "source_ref": "static-rsa-ambig-2",
+      "bom_refs": [
+        "static-rsa-ambig-2"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": null,
+      "identity": {
+        "library_path": "/opt/ambig/libcrypto.so.3"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Java",
+          "file": "services/ambiguous/B.java",
+          "line": 7,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Java",
+        "file_location": "services/ambiguous/B.java",
+        "line_number": "7",
+        "library_path": "/opt/ambig/libcrypto.so.3"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "UNRESOLVED",
+      "finding_id": "finding-502c25f2635ff516",
+      "correlation_refs": []
+    },
+    {
+      "component_id": "static-f51b1e46fad23338",
+      "source_ref": "static-rsa-shared-lib",
+      "bom_refs": [
+        "static-rsa-shared-lib"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": "3.0.2",
+      "identity": {
+        "library_path": "/opt/shared/libcrypto.so.3"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Python",
+          "file": "services/shared/keygen.py",
+          "line": 11,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Python",
+        "file_location": "services/shared/keygen.py",
+        "line_number": "11",
+        "library_path": "/opt/shared/libcrypto.so.3"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "MATCHED",
+      "finding_id": "finding-88825d32c0eb8b68",
+      "correlation_refs": [
+        "obs-pod-h",
+        "obs-pod-i"
+      ]
+    },
+    {
+      "component_id": "static-f73be69dc66a7a28",
+      "source_ref": "static-rsa-nometa",
+      "bom_refs": [
+        "static-rsa-nometa"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": "3.0.2",
+      "identity": {},
+      "identity_status": "UNRESOLVED",
+      "occurrences": [
+        {
+          "language": "Python",
+          "file": "services/missing_metadata/keygen.py",
+          "line": 6,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Python",
+        "file_location": "services/missing_metadata/keygen.py",
+        "line_number": "6"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "UNRESOLVED",
+      "finding_id": "finding-8eed67337ca99562",
+      "correlation_refs": []
+    },
+    {
+      "component_id": "static-8827a50293cf27d8",
+      "source_ref": "static-rsa-host",
+      "bom_refs": [
+        "static-rsa-host"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": "3.0.2",
+      "identity": {
+        "library_path": "/lib/x86_64-linux-gnu/libcrypto.so.3"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "C",
+          "file": "host/openssl_client.c",
+          "line": 25,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "C",
+        "file_location": "host/openssl_client.c",
+        "line_number": "25",
+        "library_path": "/lib/x86_64-linux-gnu/libcrypto.so.3"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "MATCHED",
+      "finding_id": "finding-9842c2fe13f3b2a3",
+      "correlation_refs": [
+        "obs-host"
+      ]
+    },
+    {
+      "component_id": "static-6794c2433a193699",
+      "source_ref": "static-rsa-pod-k",
+      "bom_refs": [
+        "static-rsa-pod-k"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": "3.0.2",
+      "identity": {
+        "library_path": "/opt/k/libcrypto.so.3",
+        "pod_uid": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "container_id": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Go",
+          "file": "services/idle/keygen.go",
+          "line": 15,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Go",
+        "file_location": "services/idle/keygen.go",
+        "line_number": "15",
+        "library_path": "/opt/k/libcrypto.so.3",
+        "pod_uid": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "container_id": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "MATCHED",
+      "finding_id": "finding-7098cdeafa1cc03b",
+      "correlation_refs": [
+        "obs-pod-k-outside"
+      ]
+    },
+    {
+      "component_id": "static-dcaa1e178f380a5d",
+      "source_ref": "static-rsa-version-unknown",
+      "bom_refs": [
+        "static-rsa-version-unknown"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": null,
+      "identity": {
+        "library_path": "/opt/nover/libcrypto.so.3",
+        "pod_uid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "container_id": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Python",
+          "file": "services/unversioned/keygen.py",
+          "line": 12,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Python",
+        "file_location": "services/unversioned/keygen.py",
+        "line_number": "12",
+        "library_path": "/opt/nover/libcrypto.so.3",
+        "pod_uid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "container_id": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "MATCHED",
+      "finding_id": "finding-13e8299f15b1a954",
+      "correlation_refs": [
+        "obs-pod-j"
+      ]
+    },
+    {
+      "component_id": "static-e9789430e11e1c5b",
+      "source_ref": "static-rsa-pod-n",
+      "bom_refs": [
+        "static-rsa-pod-n"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": "3.0.2",
+      "identity": {
+        "pod_uid": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "container_id": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Python",
+          "file": "services/workload_only/keygen.py",
+          "line": 8,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Python",
+        "file_location": "services/workload_only/keygen.py",
+        "line_number": "8",
+        "pod_uid": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "container_id": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "MATCHED",
+      "finding_id": "finding-a325617b82cc7fa0",
+      "correlation_refs": [
+        "obs-pod-n"
+      ]
+    },
+    {
+      "component_id": "static-bf3766b741fee27e",
+      "source_ref": "static-rsa-incomparable",
+      "bom_refs": [
+        "static-rsa-incomparable"
+      ],
+      "name": "RSA",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "version": "rolling",
+      "identity": {
+        "library_path": "/opt/weird/libcrypto.so.3",
+        "pod_uid": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+        "container_id": "7777777777777777777777777777777777777777777777777777777777777777"
+      },
+      "identity_status": "RESOLVED",
+      "occurrences": [
+        {
+          "language": "Python",
+          "file": "services/rolling/keygen.py",
+          "line": 18,
+          "source": "properties"
+        }
+      ],
+      "properties": {
+        "language": "Python",
+        "file_location": "services/rolling/keygen.py",
+        "line_number": "18",
+        "library_path": "/opt/weird/libcrypto.so.3",
+        "pod_uid": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+        "container_id": "7777777777777777777777777777777777777777777777777777777777777777"
+      },
+      "purl": null,
+      "cyclonedx_type": "cryptographic-asset",
+      "crypto_asset_type": null,
+      "drift": "UNRESOLVED",
+      "finding_id": "finding-69fe7d16c7fff16a",
+      "correlation_refs": [
+        "obs-pod-weird"
+      ]
+    }
+  ],
+  "runtime_observations": [
+    {
+      "observation_id": "obs-8c56777910de2a3b",
+      "observation_ref": "obs-host",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/lib/x86_64-linux-gnu/libcrypto.so.3",
+      "library_version": "3.0.2",
+      "library_dev": 64768,
+      "library_ino": 402806,
+      "container_id": null,
+      "container": "Host Process",
+      "pod_uid": null,
+      "namespace": null,
+      "pod_name": null,
+      "node": "qfense",
+      "process_identity": "8000:888888888",
+      "pid": 8000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-host"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 1700,
+      "last_timestamp_ns": 1700,
+      "source": "host-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "MATCHED",
+      "finding_ids": [
+        "finding-9842c2fe13f3b2a3"
+      ],
+      "correlation_refs": [
+        "static-8827a50293cf27d8"
+      ]
+    },
+    {
+      "observation_id": "obs-7578447c306ad68e",
+      "observation_ref": "obs-missing-algo",
+      "algorithm": null,
+      "algorithm_raw": "UNRESOLVED",
+      "library_path": "/opt/m/libcrypto.so.3",
+      "library_version": null,
+      "library_dev": 220,
+      "library_ino": 600011,
+      "container_id": "9999999999999999999999999999999999999999999999999999999999999999",
+      "container": "999999999999",
+      "pod_uid": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      "namespace": "default",
+      "pod_name": "fixture-m",
+      "node": "qfense",
+      "process_identity": "13000:131313131",
+      "pid": 13000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-missing-algo"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 2000,
+      "last_timestamp_ns": 2000,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "UNRESOLVED",
+      "finding_ids": [
+        "finding-e8f114ac62ba2a50"
+      ],
+      "correlation_refs": []
+    },
+    {
+      "observation_id": "obs-7b92f5c9a7e44cd8",
+      "observation_ref": "obs-pod-a",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+      "library_version": "3.0.2",
+      "library_dev": 110,
+      "library_ino": 575783,
+      "container_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "container": "aaaaaaaaaaaa",
+      "pod_uid": "11111111-1111-4111-8111-111111111111",
+      "namespace": "default",
+      "pod_name": "fixture-a",
+      "node": "qfense",
+      "process_identity": "1000:111111111",
+      "pid": 1000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-a"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 1000,
+      "last_timestamp_ns": 1000,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "MATCHED",
+      "finding_ids": [
+        "finding-7cf7936d3da5d156"
+      ],
+      "correlation_refs": [
+        "static-fc53a20c43868e79"
+      ]
+    },
+    {
+      "observation_id": "obs-acf9cdc15c448880",
+      "observation_ref": "obs-pod-c",
+      "algorithm": "ML-KEM",
+      "algorithm_raw": "ML-KEM",
+      "library_path": "/opt/pqc/liboqs.so",
+      "library_version": "0.12.0",
+      "library_dev": 210,
+      "library_ino": 600010,
+      "container_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "container": "cccccccccccc",
+      "pod_uid": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "namespace": "default",
+      "pod_name": "fixture-c",
+      "node": "qfense",
+      "process_identity": "12000:121212121",
+      "pid": 12000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-c"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 2000,
+      "last_timestamp_ns": 2000,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "RUNTIME_ONLY",
+      "finding_ids": [
+        "finding-277703ae8f34595c"
+      ],
+      "correlation_refs": []
+    },
+    {
+      "observation_id": "obs-65a3e5c0319a7719",
+      "observation_ref": "obs-pod-d",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/opt/legacy/libcrypto.so.1.1",
+      "library_version": "3.0.2",
+      "library_dev": 120,
+      "library_ino": 600001,
+      "container_id": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "container": "dddddddddddd",
+      "pod_uid": "44444444-4444-4444-8444-444444444444",
+      "namespace": "default",
+      "pod_name": "fixture-d",
+      "node": "qfense",
+      "process_identity": "2000:222222222",
+      "pid": 2000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-d"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 1100,
+      "last_timestamp_ns": 1100,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "VERSION_MISMATCH",
+      "finding_ids": [
+        "finding-fc73bdd48bfef6fb"
+      ],
+      "correlation_refs": [
+        "static-a73cd9edc9066ada"
+      ]
+    },
+    {
+      "observation_id": "obs-528d6a36c670fbfa",
+      "observation_ref": "obs-pod-e",
+      "algorithm": "EC",
+      "algorithm_raw": "EC",
+      "library_path": "/opt/mixed/libcrypto.so.3",
+      "library_version": "3.0.2",
+      "library_dev": 130,
+      "library_ino": 600002,
+      "container_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "container": "eeeeeeeeeeee",
+      "pod_uid": "55555555-5555-4555-8555-555555555555",
+      "namespace": "default",
+      "pod_name": "fixture-e",
+      "node": "qfense",
+      "process_identity": "3000:333333333",
+      "pid": 3000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-e"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 1200,
+      "last_timestamp_ns": 1200,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "ALGORITHM_MISMATCH",
+      "finding_ids": [
+        "finding-f203816c9592a293"
+      ],
+      "correlation_refs": [
+        "static-560c5f288d474ff9"
+      ]
+    },
+    {
+      "observation_id": "obs-36c832d18193a8ad",
+      "observation_ref": "obs-pod-f",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/opt/ambig/libcrypto.so.3",
+      "library_version": null,
+      "library_dev": 140,
+      "library_ino": 600003,
+      "container_id": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "container": "ffffffffffff",
+      "pod_uid": "66666666-6666-4666-8666-666666666666",
+      "namespace": "default",
+      "pod_name": "fixture-f",
+      "node": "qfense",
+      "process_identity": "4000:444444444",
+      "pid": 4000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-f"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 1300,
+      "last_timestamp_ns": 1300,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "UNRESOLVED",
+      "finding_ids": [
+        "finding-d63173ac41896e48"
+      ],
+      "correlation_refs": []
+    },
+    {
+      "observation_id": "obs-b421b0f51be0ddf8",
+      "observation_ref": "obs-pod-g",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/opt/nometa/libcrypto.so.3",
+      "library_version": null,
+      "library_dev": 150,
+      "library_ino": 600004,
+      "container_id": "8888888888888888888888888888888888888888888888888888888888888888",
+      "container": "888888888888",
+      "pod_uid": "77777777-7777-4777-8777-777777777777",
+      "namespace": "default",
+      "pod_name": "fixture-g",
+      "node": "qfense",
+      "process_identity": "5000:555555555",
+      "pid": 5000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-g"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 1400,
+      "last_timestamp_ns": 1400,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "UNRESOLVED",
+      "finding_ids": [
+        "finding-81464b657f516ad4"
+      ],
+      "correlation_refs": []
+    },
+    {
+      "observation_id": "obs-36f81029ec9c14aa",
+      "observation_ref": "obs-pod-h",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/opt/shared/libcrypto.so.3",
+      "library_version": "3.0.2",
+      "library_dev": 160,
+      "library_ino": 600005,
+      "container_id": "1111111111111111111111111111111111111111111111111111111111111111",
+      "container": "111111111111",
+      "pod_uid": "88888888-8888-4888-8888-888888888888",
+      "namespace": "default",
+      "pod_name": "fixture-h",
+      "node": "qfense",
+      "process_identity": "6000:666666666",
+      "pid": 6000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-h"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 1500,
+      "last_timestamp_ns": 1500,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "MATCHED",
+      "finding_ids": [
+        "finding-88825d32c0eb8b68"
+      ],
+      "correlation_refs": [
+        "static-f51b1e46fad23338"
+      ]
+    },
+    {
+      "observation_id": "obs-2aca805ea6cfc300",
+      "observation_ref": "obs-pod-i",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/opt/shared/libcrypto.so.3",
+      "library_version": "3.0.2",
+      "library_dev": 170,
+      "library_ino": 600006,
+      "container_id": "2222222222222222222222222222222222222222222222222222222222222222",
+      "container": "222222222222",
+      "pod_uid": "99999999-9999-4999-8999-999999999999",
+      "namespace": "default",
+      "pod_name": "fixture-i",
+      "node": "qfense",
+      "process_identity": "7000:777777777",
+      "pid": 7000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-i"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 1600,
+      "last_timestamp_ns": 1600,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "MATCHED",
+      "finding_ids": [
+        "finding-88825d32c0eb8b68"
+      ],
+      "correlation_refs": [
+        "static-f51b1e46fad23338"
+      ]
+    },
+    {
+      "observation_id": "obs-4c3ad4af499370d3",
+      "observation_ref": "obs-pod-j",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/opt/nover/libcrypto.so.3",
+      "library_version": null,
+      "library_dev": 180,
+      "library_ino": 600007,
+      "container_id": "3333333333333333333333333333333333333333333333333333333333333333",
+      "container": "333333333333",
+      "pod_uid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "namespace": "default",
+      "pod_name": "fixture-j",
+      "node": "qfense",
+      "process_identity": "9000:999999999",
+      "pid": 9000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-j"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 1800,
+      "last_timestamp_ns": 1800,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "MATCHED",
+      "finding_ids": [
+        "finding-13e8299f15b1a954"
+      ],
+      "correlation_refs": [
+        "static-dcaa1e178f380a5d"
+      ]
+    },
+    {
+      "observation_id": "obs-2eaff1f47b80ccdf",
+      "observation_ref": "obs-pod-k-outside",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/opt/k/libcrypto.so.3",
+      "library_version": "3.0.2",
+      "library_dev": 230,
+      "library_ino": 600012,
+      "container_id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "container": "444444444444",
+      "pod_uid": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "namespace": "default",
+      "pod_name": "fixture-k",
+      "node": "qfense",
+      "process_identity": "14000:141414141",
+      "pid": 14000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-k-outside"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 500,
+      "last_timestamp_ns": 500,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "MATCHED",
+      "finding_ids": [
+        "finding-7098cdeafa1cc03b"
+      ],
+      "correlation_refs": [
+        "static-6794c2433a193699"
+      ]
+    },
+    {
+      "observation_id": "obs-d48fceb7332a95a7",
+      "observation_ref": "obs-pod-n",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/opt/n/libcrypto.so.3",
+      "library_version": "3.0.2",
+      "library_dev": 190,
+      "library_ino": 600008,
+      "container_id": "5555555555555555555555555555555555555555555555555555555555555555",
+      "container": "555555555555",
+      "pod_uid": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "namespace": "default",
+      "pod_name": "fixture-n",
+      "node": "qfense",
+      "process_identity": "10000:101010101",
+      "pid": 10000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-n"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 1900,
+      "last_timestamp_ns": 1900,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "MATCHED",
+      "finding_ids": [
+        "finding-a325617b82cc7fa0"
+      ],
+      "correlation_refs": [
+        "static-e9789430e11e1c5b"
+      ]
+    },
+    {
+      "observation_id": "obs-e24992fe9ec45f85",
+      "observation_ref": "obs-pod-weird",
+      "algorithm": "RSA",
+      "algorithm_raw": "RSA",
+      "library_path": "/opt/weird/libcrypto.so.3",
+      "library_version": "nightly",
+      "library_dev": 200,
+      "library_ino": 600009,
+      "container_id": "7777777777777777777777777777777777777777777777777777777777777777",
+      "container": "777777777777",
+      "pod_uid": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+      "namespace": "default",
+      "pod_name": "fixture-weird",
+      "node": "qfense",
+      "process_identity": "11000:111111111",
+      "pid": 11000,
+      "tgid": null,
+      "process_start_time_ns": null,
+      "actions": [
+        "Keygen Success"
+      ],
+      "event_ids": [
+        "evt-pod-weird"
+      ],
+      "operation_count": 1,
+      "first_timestamp_ns": 2000,
+      "last_timestamp_ns": 2000,
+      "source": "kubernetes-core-agent",
+      "agent_instance": "phase3-fixture",
+      "identity_status": "RESOLVED",
+      "identity_conflict": false,
+      "library_version_conflict": false,
+      "algorithm_conflict": false,
+      "record_count": 1,
+      "drift": "UNRESOLVED",
+      "finding_ids": [
+        "finding-69fe7d16c7fff16a"
+      ],
+      "correlation_refs": [
+        "static-bf3766b741fee27e"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "finding-7cf7936d3da5d156",
+      "drift": "MATCHED",
+      "static_component_id": "static-fc53a20c43868e79",
+      "static_ref": "static-rsa-pod-a",
+      "static_refs": [
+        "static-rsa-pod-a"
+      ],
+      "runtime_refs": [
+        "obs-pod-a"
+      ],
+      "reason": "component identity, algorithm and version matched",
+      "confidence": {
+        "score": 0.99,
+        "label": "high"
+      },
+      "links": [
+        {
+          "runtime_ref": "obs-pod-a",
+          "runtime_id": "obs-7b92f5c9a7e44cd8",
+          "drift": "MATCHED",
+          "reason": "component identity, algorithm and version matched",
+          "confidence": {
+            "score": 0.99,
+            "label": "high"
+          },
+          "evidence": [
+            {
+              "type": "library_path",
+              "static": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+              "runtime": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+              "match": "exact",
+              "weight": 0.5
+            },
+            {
+              "type": "pod_uid",
+              "static": "11111111-1111-4111-8111-111111111111",
+              "runtime": "11111111-1111-4111-8111-111111111111",
+              "match": "exact",
+              "weight": 0.3
+            },
+            {
+              "type": "container_id",
+              "static": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "runtime": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "match": "exact",
+              "weight": 0.35
+            },
+            {
+              "type": "algorithm",
+              "static": "RSA",
+              "runtime": "RSA",
+              "match": "exact"
+            },
+            {
+              "type": "version",
+              "static": "3.0.2",
+              "runtime": "3.0.2",
+              "result": "equal"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-f0187c48ba22931d",
+      "drift": "STATIC_ONLY",
+      "static_component_id": "static-1eb6ca641cd14292",
+      "static_ref": "static-ec-pod-b",
+      "static_refs": [
+        "static-ec-pod-b"
+      ],
+      "runtime_refs": [],
+      "reason": "not observed during the supplied monitoring window; this does not mean the component is unused",
+      "confidence": {
+        "score": 0.5,
+        "label": "low"
+      },
+      "links": [],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-fc73bdd48bfef6fb",
+      "drift": "VERSION_MISMATCH",
+      "static_component_id": "static-a73cd9edc9066ada",
+      "static_ref": "static-rsa-pod-d",
+      "static_refs": [
+        "static-rsa-pod-d"
+      ],
+      "runtime_refs": [
+        "obs-pod-d"
+      ],
+      "reason": "component identity and algorithm matched but static version 1.1.1 differs from runtime version 3.0.2",
+      "confidence": {
+        "score": 0.99,
+        "label": "high"
+      },
+      "links": [
+        {
+          "runtime_ref": "obs-pod-d",
+          "runtime_id": "obs-65a3e5c0319a7719",
+          "drift": "VERSION_MISMATCH",
+          "reason": "component identity and algorithm matched but static version 1.1.1 differs from runtime version 3.0.2",
+          "confidence": {
+            "score": 0.99,
+            "label": "high"
+          },
+          "evidence": [
+            {
+              "type": "library_path",
+              "static": "/opt/legacy/libcrypto.so.1.1",
+              "runtime": "/opt/legacy/libcrypto.so.1.1",
+              "match": "exact",
+              "weight": 0.5
+            },
+            {
+              "type": "pod_uid",
+              "static": "44444444-4444-4444-8444-444444444444",
+              "runtime": "44444444-4444-4444-8444-444444444444",
+              "match": "exact",
+              "weight": 0.3
+            },
+            {
+              "type": "container_id",
+              "static": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "runtime": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "match": "exact",
+              "weight": 0.35
+            },
+            {
+              "type": "algorithm",
+              "static": "RSA",
+              "runtime": "RSA",
+              "match": "exact"
+            },
+            {
+              "type": "version",
+              "static": "1.1.1",
+              "runtime": "3.0.2",
+              "result": "different"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-f203816c9592a293",
+      "drift": "ALGORITHM_MISMATCH",
+      "static_component_id": "static-560c5f288d474ff9",
+      "static_ref": "static-rsa-pod-e",
+      "static_refs": [
+        "static-rsa-pod-e"
+      ],
+      "runtime_refs": [
+        "obs-pod-e"
+      ],
+      "reason": "component identity matched but static algorithm RSA differs from runtime algorithm EC",
+      "confidence": {
+        "score": 0.99,
+        "label": "high"
+      },
+      "links": [
+        {
+          "runtime_ref": "obs-pod-e",
+          "runtime_id": "obs-528d6a36c670fbfa",
+          "drift": "ALGORITHM_MISMATCH",
+          "reason": "component identity matched but static algorithm RSA differs from runtime algorithm EC",
+          "confidence": {
+            "score": 0.99,
+            "label": "high"
+          },
+          "evidence": [
+            {
+              "type": "library_path",
+              "static": "/opt/mixed/libcrypto.so.3",
+              "runtime": "/opt/mixed/libcrypto.so.3",
+              "match": "exact",
+              "weight": 0.5
+            },
+            {
+              "type": "pod_uid",
+              "static": "55555555-5555-4555-8555-555555555555",
+              "runtime": "55555555-5555-4555-8555-555555555555",
+              "match": "exact",
+              "weight": 0.3
+            },
+            {
+              "type": "container_id",
+              "static": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "runtime": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "match": "exact",
+              "weight": 0.35
+            },
+            {
+              "type": "algorithm",
+              "static": "RSA",
+              "runtime": "EC",
+              "match": "mismatch"
+            },
+            {
+              "type": "version",
+              "static": "3.0.2",
+              "runtime": "3.0.2",
+              "result": "equal"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-4930691c78669887",
+      "drift": "UNRESOLVED",
+      "static_component_id": "static-db1db5378cb5a178",
+      "static_ref": "static-rsa-ambig-1",
+      "static_refs": [
+        "static-rsa-ambig-1"
+      ],
+      "runtime_refs": [],
+      "reason": "multiple static components have equally specific identity for the same runtime observation",
+      "confidence": {
+        "score": 0.0,
+        "label": "unresolved"
+      },
+      "links": [],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-502c25f2635ff516",
+      "drift": "UNRESOLVED",
+      "static_component_id": "static-972c7f8cc0a48356",
+      "static_ref": "static-rsa-ambig-2",
+      "static_refs": [
+        "static-rsa-ambig-2"
+      ],
+      "runtime_refs": [],
+      "reason": "multiple static components have equally specific identity for the same runtime observation",
+      "confidence": {
+        "score": 0.0,
+        "label": "unresolved"
+      },
+      "links": [],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-88825d32c0eb8b68",
+      "drift": "MATCHED",
+      "static_component_id": "static-f51b1e46fad23338",
+      "static_ref": "static-rsa-shared-lib",
+      "static_refs": [
+        "static-rsa-shared-lib"
+      ],
+      "runtime_refs": [
+        "obs-pod-h",
+        "obs-pod-i"
+      ],
+      "reason": "component identity, algorithm and version matched",
+      "confidence": {
+        "score": 0.75,
+        "label": "medium"
+      },
+      "links": [
+        {
+          "runtime_ref": "obs-pod-h",
+          "runtime_id": "obs-36f81029ec9c14aa",
+          "drift": "MATCHED",
+          "reason": "component identity, algorithm and version matched",
+          "confidence": {
+            "score": 0.75,
+            "label": "medium"
+          },
+          "evidence": [
+            {
+              "type": "library_path",
+              "static": "/opt/shared/libcrypto.so.3",
+              "runtime": "/opt/shared/libcrypto.so.3",
+              "match": "exact",
+              "weight": 0.5
+            },
+            {
+              "type": "algorithm",
+              "static": "RSA",
+              "runtime": "RSA",
+              "match": "exact"
+            },
+            {
+              "type": "version",
+              "static": "3.0.2",
+              "runtime": "3.0.2",
+              "result": "equal"
+            }
+          ]
+        },
+        {
+          "runtime_ref": "obs-pod-i",
+          "runtime_id": "obs-2aca805ea6cfc300",
+          "drift": "MATCHED",
+          "reason": "component identity, algorithm and version matched",
+          "confidence": {
+            "score": 0.75,
+            "label": "medium"
+          },
+          "evidence": [
+            {
+              "type": "library_path",
+              "static": "/opt/shared/libcrypto.so.3",
+              "runtime": "/opt/shared/libcrypto.so.3",
+              "match": "exact",
+              "weight": 0.5
+            },
+            {
+              "type": "algorithm",
+              "static": "RSA",
+              "runtime": "RSA",
+              "match": "exact"
+            },
+            {
+              "type": "version",
+              "static": "3.0.2",
+              "runtime": "3.0.2",
+              "result": "equal"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-8eed67337ca99562",
+      "drift": "UNRESOLVED",
+      "static_component_id": "static-f73be69dc66a7a28",
+      "static_ref": "static-rsa-nometa",
+      "static_refs": [
+        "static-rsa-nometa"
+      ],
+      "runtime_refs": [],
+      "reason": "static component has no library, pod UID or container identity that can be linked to a runtime workload",
+      "confidence": {
+        "score": 0.0,
+        "label": "unresolved"
+      },
+      "links": [],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-9842c2fe13f3b2a3",
+      "drift": "MATCHED",
+      "static_component_id": "static-8827a50293cf27d8",
+      "static_ref": "static-rsa-host",
+      "static_refs": [
+        "static-rsa-host"
+      ],
+      "runtime_refs": [
+        "obs-host"
+      ],
+      "reason": "component identity, algorithm and version matched",
+      "confidence": {
+        "score": 0.75,
+        "label": "medium"
+      },
+      "links": [
+        {
+          "runtime_ref": "obs-host",
+          "runtime_id": "obs-8c56777910de2a3b",
+          "drift": "MATCHED",
+          "reason": "component identity, algorithm and version matched",
+          "confidence": {
+            "score": 0.75,
+            "label": "medium"
+          },
+          "evidence": [
+            {
+              "type": "library_path",
+              "static": "/lib/x86_64-linux-gnu/libcrypto.so.3",
+              "runtime": "/lib/x86_64-linux-gnu/libcrypto.so.3",
+              "match": "exact",
+              "weight": 0.5
+            },
+            {
+              "type": "algorithm",
+              "static": "RSA",
+              "runtime": "RSA",
+              "match": "exact"
+            },
+            {
+              "type": "version",
+              "static": "3.0.2",
+              "runtime": "3.0.2",
+              "result": "equal"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-7098cdeafa1cc03b",
+      "drift": "MATCHED",
+      "static_component_id": "static-6794c2433a193699",
+      "static_ref": "static-rsa-pod-k",
+      "static_refs": [
+        "static-rsa-pod-k"
+      ],
+      "runtime_refs": [
+        "obs-pod-k-outside"
+      ],
+      "reason": "component identity, algorithm and version matched",
+      "confidence": {
+        "score": 0.99,
+        "label": "high"
+      },
+      "links": [
+        {
+          "runtime_ref": "obs-pod-k-outside",
+          "runtime_id": "obs-2eaff1f47b80ccdf",
+          "drift": "MATCHED",
+          "reason": "component identity, algorithm and version matched",
+          "confidence": {
+            "score": 0.99,
+            "label": "high"
+          },
+          "evidence": [
+            {
+              "type": "library_path",
+              "static": "/opt/k/libcrypto.so.3",
+              "runtime": "/opt/k/libcrypto.so.3",
+              "match": "exact",
+              "weight": 0.5
+            },
+            {
+              "type": "pod_uid",
+              "static": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+              "runtime": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+              "match": "exact",
+              "weight": 0.3
+            },
+            {
+              "type": "container_id",
+              "static": "4444444444444444444444444444444444444444444444444444444444444444",
+              "runtime": "4444444444444444444444444444444444444444444444444444444444444444",
+              "match": "exact",
+              "weight": 0.35
+            },
+            {
+              "type": "algorithm",
+              "static": "RSA",
+              "runtime": "RSA",
+              "match": "exact"
+            },
+            {
+              "type": "version",
+              "static": "3.0.2",
+              "runtime": "3.0.2",
+              "result": "equal"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-13e8299f15b1a954",
+      "drift": "MATCHED",
+      "static_component_id": "static-dcaa1e178f380a5d",
+      "static_ref": "static-rsa-version-unknown",
+      "static_refs": [
+        "static-rsa-version-unknown"
+      ],
+      "runtime_refs": [
+        "obs-pod-j"
+      ],
+      "reason": "component identity and algorithm matched; at least one version is unknown and was not invented",
+      "confidence": {
+        "score": 0.99,
+        "label": "high"
+      },
+      "links": [
+        {
+          "runtime_ref": "obs-pod-j",
+          "runtime_id": "obs-4c3ad4af499370d3",
+          "drift": "MATCHED",
+          "reason": "component identity and algorithm matched; at least one version is unknown and was not invented",
+          "confidence": {
+            "score": 0.99,
+            "label": "high"
+          },
+          "evidence": [
+            {
+              "type": "library_path",
+              "static": "/opt/nover/libcrypto.so.3",
+              "runtime": "/opt/nover/libcrypto.so.3",
+              "match": "exact",
+              "weight": 0.5
+            },
+            {
+              "type": "pod_uid",
+              "static": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "runtime": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "match": "exact",
+              "weight": 0.3
+            },
+            {
+              "type": "container_id",
+              "static": "3333333333333333333333333333333333333333333333333333333333333333",
+              "runtime": "3333333333333333333333333333333333333333333333333333333333333333",
+              "match": "exact",
+              "weight": 0.35
+            },
+            {
+              "type": "algorithm",
+              "static": "RSA",
+              "runtime": "RSA",
+              "match": "exact"
+            },
+            {
+              "type": "version",
+              "static": null,
+              "runtime": null,
+              "result": "unknown"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-a325617b82cc7fa0",
+      "drift": "MATCHED",
+      "static_component_id": "static-e9789430e11e1c5b",
+      "static_ref": "static-rsa-pod-n",
+      "static_refs": [
+        "static-rsa-pod-n"
+      ],
+      "runtime_refs": [
+        "obs-pod-n"
+      ],
+      "reason": "component identity, algorithm and version matched",
+      "confidence": {
+        "score": 0.9,
+        "label": "high"
+      },
+      "links": [
+        {
+          "runtime_ref": "obs-pod-n",
+          "runtime_id": "obs-d48fceb7332a95a7",
+          "drift": "MATCHED",
+          "reason": "component identity, algorithm and version matched",
+          "confidence": {
+            "score": 0.9,
+            "label": "high"
+          },
+          "evidence": [
+            {
+              "type": "pod_uid",
+              "static": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+              "runtime": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+              "match": "exact",
+              "weight": 0.3
+            },
+            {
+              "type": "container_id",
+              "static": "5555555555555555555555555555555555555555555555555555555555555555",
+              "runtime": "5555555555555555555555555555555555555555555555555555555555555555",
+              "match": "exact",
+              "weight": 0.35
+            },
+            {
+              "type": "algorithm",
+              "static": "RSA",
+              "runtime": "RSA",
+              "match": "exact"
+            },
+            {
+              "type": "version",
+              "static": "3.0.2",
+              "runtime": "3.0.2",
+              "result": "equal"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-69fe7d16c7fff16a",
+      "drift": "UNRESOLVED",
+      "static_component_id": "static-bf3766b741fee27e",
+      "static_ref": "static-rsa-incomparable",
+      "static_refs": [
+        "static-rsa-incomparable"
+      ],
+      "runtime_refs": [
+        "obs-pod-weird"
+      ],
+      "reason": "versions are present but cannot be compared safely",
+      "confidence": {
+        "score": 0.99,
+        "label": "high"
+      },
+      "links": [
+        {
+          "runtime_ref": "obs-pod-weird",
+          "runtime_id": "obs-e24992fe9ec45f85",
+          "drift": "UNRESOLVED",
+          "reason": "versions are present but cannot be compared safely",
+          "confidence": {
+            "score": 0.99,
+            "label": "high"
+          },
+          "evidence": [
+            {
+              "type": "library_path",
+              "static": "/opt/weird/libcrypto.so.3",
+              "runtime": "/opt/weird/libcrypto.so.3",
+              "match": "exact",
+              "weight": 0.5
+            },
+            {
+              "type": "pod_uid",
+              "static": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+              "runtime": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+              "match": "exact",
+              "weight": 0.3
+            },
+            {
+              "type": "container_id",
+              "static": "7777777777777777777777777777777777777777777777777777777777777777",
+              "runtime": "7777777777777777777777777777777777777777777777777777777777777777",
+              "match": "exact",
+              "weight": 0.35
+            },
+            {
+              "type": "algorithm",
+              "static": "RSA",
+              "runtime": "RSA",
+              "match": "exact"
+            },
+            {
+              "type": "version",
+              "static": "rolling",
+              "runtime": "nightly",
+              "result": "incomparable"
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-e8f114ac62ba2a50",
+      "drift": "UNRESOLVED",
+      "static_component_id": null,
+      "static_ref": null,
+      "static_refs": [],
+      "runtime_refs": [
+        "obs-missing-algo"
+      ],
+      "reason": "runtime algorithm is missing",
+      "confidence": {
+        "score": 0.0,
+        "label": "unresolved"
+      },
+      "links": [],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-277703ae8f34595c",
+      "drift": "RUNTIME_ONLY",
+      "static_component_id": null,
+      "static_ref": null,
+      "static_refs": [],
+      "runtime_refs": [
+        "obs-pod-c"
+      ],
+      "reason": "observed at runtime but not found in the supplied static inventory; this does not mean the observation is malicious",
+      "confidence": {
+        "score": 0.6,
+        "label": "medium"
+      },
+      "links": [],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-d63173ac41896e48",
+      "drift": "UNRESOLVED",
+      "static_component_id": null,
+      "static_ref": null,
+      "static_refs": [],
+      "runtime_refs": [
+        "obs-pod-f"
+      ],
+      "reason": "multiple static components have equally specific identity for this runtime observation",
+      "confidence": {
+        "score": 0.0,
+        "label": "unresolved"
+      },
+      "links": [],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-81464b657f516ad4",
+      "drift": "UNRESOLVED",
+      "static_component_id": null,
+      "static_ref": null,
+      "static_refs": [],
+      "runtime_refs": [
+        "obs-pod-g"
+      ],
+      "reason": "the algorithm appears in the static inventory but no static component has identity evidence for this workload",
+      "confidence": {
+        "score": 0.0,
+        "label": "unresolved"
+      },
+      "links": [],
+      "evidence": [
+        {
+          "type": "monitoring_window",
+          "start_ns": 500,
+          "end_ns": 2000,
+          "defined": true
+        }
+      ]
+    }
+  ],
+  "ground_truth": {
+    "pairs_expected": 9,
+    "pairs_predicted": 10,
+    "true_positives": 9,
+    "false_positives": 1,
+    "false_negatives": 0,
+    "precision": 0.9,
+    "recall": 1.0,
+    "static_drift_checked": 13,
+    "static_drift_correct": 12,
+    "static_drift_accuracy": 0.9231,
+    "runtime_drift_checked": 13,
+    "runtime_drift_correct": 13,
+    "runtime_drift_accuracy": 1.0,
+    "static_confusion": {
+      "ALGORITHM_MISMATCH->ALGORITHM_MISMATCH": 1,
+      "MATCHED->MATCHED": 5,
+      "STATIC_ONLY->MATCHED": 1,
+      "STATIC_ONLY->STATIC_ONLY": 1,
+      "UNRESOLVED->UNRESOLVED": 4,
+      "VERSION_MISMATCH->VERSION_MISMATCH": 1
+    },
+    "runtime_confusion": {
+      "ALGORITHM_MISMATCH->ALGORITHM_MISMATCH": 1,
+      "MATCHED->MATCHED": 6,
+      "RUNTIME_ONLY->RUNTIME_ONLY": 1,
+      "UNRESOLVED->UNRESOLVED": 4,
+      "VERSION_MISMATCH->VERSION_MISMATCH": 1
+    },
+    "errors": []
+  }
+}

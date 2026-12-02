@@ -1,0 +1,199 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://qfense.local/schemas/event-v1.2.schema.json",
+  "title": "QFense crypto event v1.2",
+  "description": "Phase 4 strict wire contract. Extends v1.1 with the instrumentation adapter (implementation) and the resolved probe symbol. v1.0 and v1.1 events remain valid under their own schemas; v1.2 adds fields without changing earlier semantics.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "action",
+    "pid",
+    "tgid",
+    "tid",
+    "proc",
+    "algo",
+    "timestamp_monotonic_ns",
+    "clock_domain",
+    "source",
+    "node",
+    "agent_instance",
+    "process_start_time_ns",
+    "process_identity",
+    "library_id",
+    "library_path",
+    "library_dev",
+    "library_ino",
+    "implementation",
+    "probe",
+    "container",
+    "container_id",
+    "pod_uid",
+    "namespace",
+    "pod_name"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.2"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 192,
+      "description": "Unique per emitted event. Never used as an operation identifier."
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 192,
+      "description": "Optional correlation identifier for a cryptographic operation."
+    },
+    "event_type": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "Context Created",
+        "Keygen Started",
+        "Keygen Success",
+        "Keygen Failed"
+      ]
+    },
+    "pid": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Thread-group ID (TGID) observed at event time."
+    },
+    "tgid": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Thread-group ID (TGID) observed at event time."
+    },
+    "tid": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Thread ID observed at event time."
+    },
+    "proc": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "cgroup_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "algo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "timestamp_monotonic_ns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "bpf_ktime_get_ns(): nanoseconds since boot, not a UTC epoch value."
+    },
+    "clock_domain": {
+      "const": "monotonic"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "node": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "agent_instance": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "process_start_time_ns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Thread-group leader start_boottime at event time. Combined with TGID this distinguishes a process from a later process that reused the same PID. 0 means the kernel could not supply it."
+    },
+    "process_identity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Stable process identity 'TGID:process_start_time_ns', or 'UNRESOLVED' when the start identity could not be observed."
+    },
+    "library_id": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Agent-local attachment cookie for the library object that received the probe. 0 means unknown."
+    },
+    "library_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "description": "Path of the probed library object, or 'UNRESOLVED' when no attachment owns the cookie."
+    },
+    "library_dev": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "st_dev of the probed library object, 0 when unresolved."
+    },
+    "library_ino": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "st_ino of the probed library object, 0 when unresolved."
+    },
+    "implementation": {
+      "type": "string",
+      "enum": [
+        "openssl",
+        "boringssl",
+        "gnutls",
+        "go",
+        "UNRESOLVED"
+      ],
+      "description": "Instrumentation adapter that produced the observation. 'UNRESOLVED' is only used when the attachment that fired is no longer in the registry at drain time."
+    },
+    "probe": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "The exact resolved symbol the uprobe is attached to (for example 'EVP_PKEY_generate' or 'crypto/ecdsa.GenerateKey'), or 'UNRESOLVED'."
+    },
+    "container": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Short container identity, 'Host Process', or 'UNRESOLVED'."
+    },
+    "container_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Full container ID observed at event time, or 'UNRESOLVED'."
+    },
+    "pod_uid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Kubernetes pod UID derived from the event-time cgroup path, or 'UNRESOLVED'."
+    },
+    "namespace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "description": "Kubernetes namespace, or 'UNRESOLVED' when it cannot be observed from node-local evidence."
+    },
+    "pod_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "description": "Kubernetes pod name, or 'UNRESOLVED' when it cannot be observed from node-local evidence."
+    }
+  }
+}

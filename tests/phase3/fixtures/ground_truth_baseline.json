@@ -1,0 +1,12 @@
+{
+  "pairs": [],
+  "static_drift": {
+    "crypto-asset-0": "UNRESOLVED",
+    "crypto-asset-1": "UNRESOLVED",
+    "crypto-asset-2": "UNRESOLVED",
+    "crypto-asset-3": "UNRESOLVED",
+    "crypto-asset-4": "UNRESOLVED",
+    "crypto-asset-5": "UNRESOLVED"
+  },
+  "notes": "The scanner output has algorithm names and source locations but no versions or runtime identity. No honest static/runtime pair exists."
+}

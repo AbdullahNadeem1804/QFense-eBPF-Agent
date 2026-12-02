@@ -1,0 +1,20 @@
+QFense v1.0.0-rc1 — agent image identity
+
+Release commit: 517445a (see docs/evidence/PHASE8.md)
+Build: make -C core-agent && docker build -t qfense-core:v1.0.0-rc1 core-agent
+
+Docker image ID / OCI manifest digest:
+  sha256:98655a0b623e8a15adafd77aa5b7f02d7f41de693369b81dcdd4ffbea99356a5
+
+K3s containerd store (tag v1.0.0-rc1), manifest digest:
+  sha256:98655a0b623e8a15adafd77aa5b7f02d7f41de693369b81dcdd4ffbea99356a5
+
+Pod status.containerStatuses[0].imageID (containerd config digest):
+  sha256:2f6ddbb3e9574c7f25fb3d694f560031cc83db84f2dedc1b22f093f969600a99
+
+Notes:
+- The manifest digest and the containerd config digest are different hashes by
+  design. Identity is the tag plus manifest digest; the pod imageID is the
+  config digest of that same imported image.
+- The stable qfense-agent DaemonSet (qfense-core:v1) was not modified.
+- Full listing: docs/evidence/phase8/k3s-images.txt

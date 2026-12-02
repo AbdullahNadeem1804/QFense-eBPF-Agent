@@ -1,0 +1,6 @@
+[*] Provenance: source=kubernetes-core-agent node=qfense agent_instance=93f10a34-da48-4e2a-9976-23960c906bff
+[*] Event clock domain: monotonic (bpf_ktime_get_ns, nanoseconds since boot)
+[*] Found EVP_PKEY_CTX_new_from_name at offset: 0x1a8370
+[*] Found EVP_PKEY_generate at offset: 0x1a9740
+[*] eBPF uprobes manually attached successfully using offsets!
+QFense CO-RE Agent running. Press Ctrl+C to exit.

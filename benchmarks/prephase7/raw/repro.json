@@ -1,0 +1,191 @@
+{
+  "generated_at": "2026-11-30T19:53:41Z",
+  "openssl_threaded": {
+    "workload_returncode": 0,
+    "workload_stdout": "{\"iterations\":60,\"generated\":180,\"failed\":0,\"rsa\":60,\"ec\":60,\"ed25519\":60}",
+    "events": 363,
+    "success": {
+      "EC": 60,
+      "ED25519": 60,
+      "RSA": 60
+    },
+    "started": {
+      "RSA": 60,
+      "ED25519": 60,
+      "EC": 60
+    },
+    "context_created": {
+      "EC": 1,
+      "ED25519": 1,
+      "RSA": 1
+    },
+    "per_thread": {
+      "609080": {
+        "RSA": 121
+      },
+      "609081": {
+        "EC": 121
+      },
+      "609082": {
+        "ED25519": 121
+      }
+    },
+    "threads_with_mixed_algorithms": 0
+  },
+  "openssl_sequential_control": {
+    "workload_returncode": 0,
+    "workload_stdout": "{\"done\":0}",
+    "events": 9,
+    "success": {
+      "RSA": 1,
+      "EC": 1,
+      "ED25519": 1
+    },
+    "started": {
+      "RSA": 1,
+      "EC": 1,
+      "ED25519": 1
+    },
+    "context_created": {
+      "RSA": 1,
+      "EC": 1,
+      "ED25519": 1
+    },
+    "per_thread": {
+      "609241": {
+        "RSA": 3,
+        "EC": 3,
+        "ED25519": 3
+      }
+    },
+    "threads_with_mixed_algorithms": 1
+  },
+  "go_container": {
+    "trials": [
+      {
+        "trial": 1,
+        "observed": 101,
+        "expected": 101,
+        "by_probe": {
+          "crypto/ecdsa.GenerateKey": 21,
+          "crypto/rsa.GenerateKey": 20,
+          "crypto/ed25519.GenerateKey": 20,
+          "crypto/ecdh.(*nistCurve).GenerateKey": 20,
+          "crypto/ecdh.(*x25519Curve).GenerateKey": 20
+        }
+      },
+      {
+        "trial": 2,
+        "observed": 101,
+        "expected": 101,
+        "by_probe": {
+          "crypto/ecdsa.GenerateKey": 21,
+          "crypto/rsa.GenerateKey": 20,
+          "crypto/ed25519.GenerateKey": 20,
+          "crypto/ecdh.(*nistCurve).GenerateKey": 20,
+          "crypto/ecdh.(*x25519Curve).GenerateKey": 20
+        }
+      },
+      {
+        "trial": 3,
+        "observed": 101,
+        "expected": 101,
+        "by_probe": {
+          "crypto/ecdsa.GenerateKey": 21,
+          "crypto/rsa.GenerateKey": 20,
+          "crypto/ed25519.GenerateKey": 20,
+          "crypto/ecdh.(*nistCurve).GenerateKey": 20,
+          "crypto/ecdh.(*x25519Curve).GenerateKey": 20
+        }
+      },
+      {
+        "trial": 4,
+        "observed": 101,
+        "expected": 101,
+        "by_probe": {
+          "crypto/ecdsa.GenerateKey": 21,
+          "crypto/rsa.GenerateKey": 20,
+          "crypto/ed25519.GenerateKey": 20,
+          "crypto/ecdh.(*nistCurve).GenerateKey": 20,
+          "crypto/ecdh.(*x25519Curve).GenerateKey": 20
+        }
+      },
+      {
+        "trial": 5,
+        "observed": 101,
+        "expected": 101,
+        "by_probe": {
+          "crypto/ecdsa.GenerateKey": 21,
+          "crypto/rsa.GenerateKey": 20,
+          "crypto/ed25519.GenerateKey": 20,
+          "crypto/ecdh.(*nistCurve).GenerateKey": 20,
+          "crypto/ecdh.(*x25519Curve).GenerateKey": 20
+        }
+      },
+      {
+        "trial": 6,
+        "observed": 101,
+        "expected": 101,
+        "by_probe": {
+          "crypto/ecdsa.GenerateKey": 21,
+          "crypto/rsa.GenerateKey": 20,
+          "crypto/ed25519.GenerateKey": 20,
+          "crypto/ecdh.(*nistCurve).GenerateKey": 20,
+          "crypto/ecdh.(*x25519Curve).GenerateKey": 20
+        }
+      },
+      {
+        "trial": 7,
+        "observed": 101,
+        "expected": 101,
+        "by_probe": {
+          "crypto/ecdsa.GenerateKey": 21,
+          "crypto/rsa.GenerateKey": 20,
+          "crypto/ed25519.GenerateKey": 20,
+          "crypto/ecdh.(*nistCurve).GenerateKey": 20,
+          "crypto/ecdh.(*x25519Curve).GenerateKey": 20
+        }
+      },
+      {
+        "trial": 8,
+        "observed": 101,
+        "expected": 101,
+        "by_probe": {
+          "crypto/ecdsa.GenerateKey": 21,
+          "crypto/rsa.GenerateKey": 20,
+          "crypto/ed25519.GenerateKey": 20,
+          "crypto/ecdh.(*nistCurve).GenerateKey": 20,
+          "crypto/ecdh.(*x25519Curve).GenerateKey": 20
+        }
+      },
+      {
+        "trial": 9,
+        "observed": 101,
+        "expected": 101,
+        "by_probe": {
+          "crypto/ecdsa.GenerateKey": 21,
+          "crypto/rsa.GenerateKey": 20,
+          "crypto/ed25519.GenerateKey": 20,
+          "crypto/ecdh.(*nistCurve).GenerateKey": 20,
+          "crypto/ecdh.(*x25519Curve).GenerateKey": 20
+        }
+      },
+      {
+        "trial": 10,
+        "observed": 101,
+        "expected": 101,
+        "by_probe": {
+          "crypto/ecdsa.GenerateKey": 21,
+          "crypto/rsa.GenerateKey": 20,
+          "crypto/ed25519.GenerateKey": 20,
+          "crypto/ecdh.(*nistCurve).GenerateKey": 20,
+          "crypto/ecdh.(*x25519Curve).GenerateKey": 20
+        }
+      }
+    ],
+    "anomalies": 0,
+    "observed_counts": [
+      101
+    ]
+  }
+}

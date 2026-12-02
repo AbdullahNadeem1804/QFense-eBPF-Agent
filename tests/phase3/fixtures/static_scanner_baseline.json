@@ -1,0 +1,153 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "metadata": {
+    "timestamp": "2026-11-29T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "QFense",
+        "name": "Polyglot-CBOM-Scanner"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-asset-0",
+      "name": "LEGACY JAVA CRYPTO",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Java"
+        },
+        {
+          "name": "file_location",
+          "value": "tests/phase3/fixtures/scan_target/services/legacy/LegacyCrypto.java"
+        },
+        {
+          "name": "line_number",
+          "value": "3"
+        },
+        {
+          "name": "pqc_status",
+          "value": "Legacy Primitive. Fails NIST Post-Quantum Standards."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-asset-1",
+      "name": "LEGACY JAVA CRYPTO",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Java"
+        },
+        {
+          "name": "file_location",
+          "value": "tests/phase3/fixtures/scan_target/services/legacy/LegacyCrypto.java"
+        },
+        {
+          "name": "line_number",
+          "value": "4"
+        },
+        {
+          "name": "pqc_status",
+          "value": "Legacy Primitive. Fails NIST Post-Quantum Standards."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-asset-2",
+      "name": "LEGACY GO CRYPTO",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Go"
+        },
+        {
+          "name": "file_location",
+          "value": "tests/phase3/fixtures/scan_target/services/legacy/legacy.go"
+        },
+        {
+          "name": "line_number",
+          "value": "3"
+        },
+        {
+          "name": "pqc_status",
+          "value": "Legacy Primitive. Fails NIST Post-Quantum Standards."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-asset-3",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "tests/phase3/fixtures/scan_target/services/payments/rsa_backup.py"
+        },
+        {
+          "name": "line_number",
+          "value": "3"
+        },
+        {
+          "name": "pqc_status",
+          "value": "Integer Factorization Risk. Migrate to FIPS 203 (ML-KEM)."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-asset-4",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "tests/phase3/fixtures/scan_target/services/payments/rsa_keys.py"
+        },
+        {
+          "name": "line_number",
+          "value": "7"
+        },
+        {
+          "name": "pqc_status",
+          "value": "Integer Factorization Risk. Migrate to FIPS 203 (ML-KEM)."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-asset-5",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "Python"
+        },
+        {
+          "name": "file_location",
+          "value": "tests/phase3/fixtures/scan_target/services/tls/ec_keys.py"
+        },
+        {
+          "name": "line_number",
+          "value": "3"
+        },
+        {
+          "name": "pqc_status",
+          "value": "Discrete Log Risk. Migrate to FIPS 204 (ML-DSA)."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Built artifacts and per-trial databases are reproducible, not source.
+bench-workload
+raw/bridge/*.db
+raw/bridge/events.ndjson
+raw/tls/*.key
+raw/tls/*.crt
+__pycache__/

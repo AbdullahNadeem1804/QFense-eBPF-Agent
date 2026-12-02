@@ -1,0 +1,391 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://qfense.local/schemas/assessment-v1.schema.json",
+  "title": "QFense risk assessment v1",
+  "description": "Versioned, explainable output of the Phase 5 evidence-aware risk engine. Raw events remain unchanged; this document records the observation, classification, severity, confidence, explanation, recommendation and evidence references.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assessment_id",
+    "assessment_version",
+    "engine_version",
+    "ruleset",
+    "rule_version",
+    "severity",
+    "severity_reason",
+    "confidence",
+    "observed_event",
+    "operation",
+    "algorithm",
+    "key_parameters",
+    "library_identity",
+    "workload_identity",
+    "explanation",
+    "recommendation",
+    "evidence",
+    "evidence_refs",
+    "observation_ref",
+    "rules",
+    "unknowns",
+    "limitations",
+    "conflict"
+  ],
+  "properties": {
+    "assessment_id": {
+      "type": "string",
+      "pattern": "^asm-[a-f0-9]{16}$"
+    },
+    "assessment_version": {"type": "string", "minLength": 1},
+    "engine_version": {"type": "string", "minLength": 1},
+    "rule_version": {"type": "string", "minLength": 1},
+    "ruleset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "hash"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "severity": {
+      "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO", "UNKNOWN"]
+    },
+    "severity_reason": {"type": "string", "minLength": 1},
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "score",
+        "methodology_version",
+        "factors",
+        "cap",
+        "cap_applied",
+        "interpretation"
+      ],
+      "properties": {
+        "label": {"enum": ["high", "medium", "low", "unknown"]},
+        "score": {"type": "number", "minimum": 0, "maximum": 1},
+        "methodology_version": {"type": "string", "minLength": 1},
+        "factors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value", "rationale"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "value": {"type": "number", "minimum": 0, "maximum": 1},
+              "rationale": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "cap": {"type": ["string", "null"], "enum": ["high", "medium", "low", "unknown", null]},
+        "cap_applied": {"type": "boolean"},
+        "interpretation": {"type": "string", "minLength": 1}
+      }
+    },
+    "observed_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "action_raw",
+        "event_type",
+        "observed_at",
+        "timestamp_monotonic_ns",
+        "actions_observed",
+        "sequence_complete",
+        "missing_sequence_steps",
+        "operation_id"
+      ],
+      "properties": {
+        "action": {
+          "type": ["string", "null"],
+          "enum": [
+            "Context Created",
+            "Keygen Started",
+            "Keygen Success",
+            "Keygen Failed",
+            null
+          ]
+        },
+        "action_raw": {"type": ["string", "null"]},
+        "event_type": {"type": ["integer", "null"]},
+        "observed_at": {"type": ["string", "null"]},
+        "timestamp_monotonic_ns": {"type": ["integer", "null"]},
+        "actions_observed": {"type": "array", "items": {"type": "string"}},
+        "sequence_complete": {"type": "boolean"},
+        "missing_sequence_steps": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "operation_id": {"type": ["string", "null"]}
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "success", "sequence_complete"],
+      "properties": {
+        "type": {
+          "enum": ["key_generation", "algorithm_context", "unsupported"]
+        },
+        "success": {"type": ["boolean", "null"]},
+        "sequence_complete": {"type": "boolean"}
+      }
+    },
+    "algorithm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw",
+        "tokens",
+        "family",
+        "family_label",
+        "kind",
+        "quantum_exposure",
+        "hardness",
+        "standardization",
+        "declared_scheme",
+        "name_claims",
+        "name_claim_provenance",
+        "name_claims_verified",
+        "unobserved_parameters",
+        "confidence",
+        "rationale",
+        "classifier_version"
+      ],
+      "properties": {
+        "raw": {"type": ["string", "null"]},
+        "tokens": {"type": "array", "items": {"type": "string"}},
+        "family": {"type": "string", "minLength": 1},
+        "family_label": {"type": "string", "minLength": 1},
+        "kind": {
+          "enum": [
+            "public-key",
+            "kem",
+            "signature",
+            "symmetric",
+            "digest",
+            "unknown"
+          ]
+        },
+        "quantum_exposure": {
+          "enum": [
+            "shor-vulnerable",
+            "not-shor-vulnerable",
+            "not-applicable",
+            "unknown"
+          ]
+        },
+        "hardness": {"type": ["string", "null"]},
+        "standardization": {"type": "string", "minLength": 1},
+        "declared_scheme": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["name", "source", "verified"],
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "source": {"type": "string", "minLength": 1},
+            "verified": {"type": "boolean"}
+          }
+        },
+        "name_claims": {"type": "object"},
+        "name_claim_provenance": {"type": ["string", "null"]},
+        "name_claims_verified": {"type": "boolean"},
+        "unobserved_parameters": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "families": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "mixed_unclassified": {"type": "boolean"},
+        "confidence": {"enum": ["high", "medium", "low", "unknown"]},
+        "rationale": {"type": "string", "minLength": 1},
+        "classifier_version": {"type": "string", "minLength": 1}
+      }
+    },
+    "key_parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed",
+        "verified",
+        "source",
+        "values",
+        "name_claims",
+        "name_claims_verified",
+        "unobserved"
+      ],
+      "properties": {
+        "observed": {"type": "boolean"},
+        "verified": {"type": "boolean"},
+        "source": {"type": "string", "minLength": 1},
+        "values": {"type": "object"},
+        "name_claims": {"type": "object"},
+        "name_claims_verified": {"type": "boolean"},
+        "unobserved": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "library_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "id", "dev", "ino", "resolved"],
+      "properties": {
+        "path": {"type": ["string", "null"]},
+        "id": {"type": ["integer", "null"]},
+        "dev": {"type": ["integer", "null"]},
+        "ino": {"type": ["integer", "null"]},
+        "resolved": {"type": "boolean"}
+      }
+    },
+    "workload_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "process_name",
+        "process_identity",
+        "process_resolved",
+        "container",
+        "container_resolved",
+        "namespace",
+        "pod_name",
+        "workload_resolved"
+      ],
+      "properties": {
+        "process_name": {"type": ["string", "null"]},
+        "process_identity": {"type": ["string", "null"]},
+        "process_resolved": {"type": "boolean"},
+        "container": {"type": ["string", "null"]},
+        "container_resolved": {"type": "boolean"},
+        "namespace": {"type": ["string", "null"]},
+        "pod_name": {"type": ["string", "null"]},
+        "workload_resolved": {"type": "boolean"}
+      }
+    },
+    "explanation": {"type": "string", "minLength": 1},
+    "recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "priority",
+        "summary",
+        "actions",
+        "migration_targets",
+        "scope",
+        "compliance_claim"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "priority": {
+          "enum": ["critical", "high", "medium", "low", "none"]
+        },
+        "summary": {"type": "string", "minLength": 1},
+        "actions": {"type": "array", "items": {"type": "string"}},
+        "migration_targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["usage", "from", "to", "transition"],
+            "properties": {
+              "usage": {"enum": ["key_establishment", "signatures"]},
+              "from": {"type": "string", "minLength": 1},
+              "to": {"type": "array", "items": {"type": "string"}},
+              "transition": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "scope": {"type": "string", "minLength": 1},
+        "compliance_claim": {"type": "null"}
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref",
+          "event_id",
+          "kind",
+          "statement",
+          "observed_action",
+          "observed_algorithm",
+          "event_type",
+          "schema_version"
+        ],
+        "properties": {
+          "ref": {"type": "string", "minLength": 1},
+          "event_id": {"type": ["string", "null"]},
+          "kind": {"enum": ["raw_event", "rule"]},
+          "statement": {"type": "string", "minLength": 1},
+          "observed_action": {"type": ["string", "null"]},
+          "observed_algorithm": {"type": ["string", "null"]},
+          "event_type": {"type": ["integer", "null"]},
+          "schema_version": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "observation_ref": {"type": "string", "minLength": 1},
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "title", "severity", "claim_scope", "primary"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "version": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "severity": {
+            "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO", "UNKNOWN"]
+          },
+          "claim_scope": {"type": "string", "minLength": 1},
+          "primary": {"type": "boolean"}
+        }
+      }
+    },
+    "unknowns": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["detected", "details"],
+      "properties": {
+        "detected": {"type": "boolean"},
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "detail", "evidence_refs"],
+            "properties": {
+              "kind": {"type": "string", "minLength": 1},
+              "detail": {"type": "string", "minLength": 1},
+              "evidence_refs": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,346 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-00000000006b",
+  "metadata": {
+    "timestamp": "2026-11-30T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "QFense",
+        "name": "phase6b-bench"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench-static-00000",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "services/svc0/keys.c"
+        },
+        {
+          "name": "line_number",
+          "value": "10"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/qfense/bench/lib0/libcrypto.so.3"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "algorithmFamily": "EC",
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench-static-00001",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "services/svc1/keys.c"
+        },
+        {
+          "name": "line_number",
+          "value": "11"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/qfense/bench/lib1/libcrypto.so.3"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "algorithmFamily": "EC",
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench-static-00002",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "services/svc2/keys.c"
+        },
+        {
+          "name": "line_number",
+          "value": "12"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/qfense/bench/lib2/libcrypto.so.3"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "algorithmFamily": "EC",
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench-static-00003",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "services/svc3/keys.c"
+        },
+        {
+          "name": "line_number",
+          "value": "13"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/qfense/bench/lib3/libcrypto.so.3"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "algorithmFamily": "EC",
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench-static-00004",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "services/svc4/keys.c"
+        },
+        {
+          "name": "line_number",
+          "value": "14"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/qfense/bench/lib4/libcrypto.so.3"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "algorithmFamily": "EC",
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench-static-00005",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "services/svc5/keys.c"
+        },
+        {
+          "name": "line_number",
+          "value": "15"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/qfense/bench/lib5/libcrypto.so.3"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "algorithmFamily": "EC",
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench-static-00006",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "services/svc6/keys.c"
+        },
+        {
+          "name": "line_number",
+          "value": "16"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/qfense/bench/lib6/libcrypto.so.3"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "algorithmFamily": "EC",
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench-static-00007",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "services/svc7/keys.c"
+        },
+        {
+          "name": "line_number",
+          "value": "17"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/qfense/bench/lib7/libcrypto.so.3"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "algorithmFamily": "EC",
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench-static-00008",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "services/svc8/keys.c"
+        },
+        {
+          "name": "line_number",
+          "value": "18"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/qfense/bench/lib8/libcrypto.so.3"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "algorithmFamily": "EC",
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bench-static-00009",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "language",
+          "value": "C"
+        },
+        {
+          "name": "file_location",
+          "value": "services/svc9/keys.c"
+        },
+        {
+          "name": "line_number",
+          "value": "19"
+        },
+        {
+          "name": "library_path",
+          "value": "/opt/qfense/bench/lib9/libcrypto.so.3"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "algorithmFamily": "EC",
+          "primitive": "pke",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    }
+  ]
+}

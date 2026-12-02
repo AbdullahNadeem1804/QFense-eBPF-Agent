@@ -1,0 +1,16 @@
+[research ec1ced9] phase1: add strict schema, dedup, durable bridge and valid CBOM
+ 20 files changed, 2315 insertions(+), 162 deletions(-)
+ create mode 100644 cbom.py
+ create mode 100644 qfense_schema.py
+ create mode 100644 schemas/cyclonedx/README.md
+ create mode 100644 schemas/cyclonedx/bom-1.7.schema.json
+ create mode 100644 schemas/cyclonedx/cryptography-defs.schema.json
+ create mode 100644 schemas/cyclonedx/jsf-0.82.schema.json
+ create mode 100644 schemas/cyclonedx/spdx.schema.json
+ create mode 100644 schemas/event-v1.schema.json
+ create mode 100644 tests/phase1/test_bridge_delivery.py
+ create mode 100644 tests/phase1/test_cbom.py
+ create mode 100644 tests/phase1/test_dedup_migration.py
+ create mode 100644 tests/phase1/test_event_schema.py
+ create mode 100644 tests/phase1/test_pipeline.py
+ create mode 100644 tests/phase1/test_sse.py

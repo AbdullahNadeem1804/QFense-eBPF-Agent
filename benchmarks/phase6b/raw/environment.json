@@ -1,0 +1,218 @@
+{
+  "captured_at": "2026-11-30T14:36:24.482305Z",
+  "hostname": "qfense",
+  "platform": "Linux-5.15.0-204-generic-x86_64-with-glibc2.35",
+  "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+  "uname": {
+    "command": "uname -a",
+    "returncode": 0,
+    "stdout": "Linux qfense 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+    "stderr": ""
+  },
+  "os_release": "PRETTY_NAME=\"Ubuntu 22.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"22.04\"\nVERSION=\"22.04.5 LTS (Jammy Jellyfish)\"\nVERSION_CODENAME=jammy\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=jammy",
+  "kernel_cmdline": "BOOT_IMAGE=/vmlinuz-5.15.0-204-generic root=/dev/mapper/ubuntu--vg-ubuntu--lv ro",
+  "cpu": {
+    "model": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "logical_cpus": 6,
+    "cpu_mhz_samples": [
+      2495.998,
+      2495.998,
+      2495.998,
+      2804.317,
+      2495.998,
+      2495.998
+    ]
+  },
+  "memory": {
+    "MemTotal": "2971880 kB",
+    "MemFree": "510392 kB",
+    "MemAvailable": "1499272 kB",
+    "Buffers": "42856 kB",
+    "Cached": "1057032 kB",
+    "SwapCached": "10216 kB",
+    "Active": "1596372 kB",
+    "Inactive": "573820 kB",
+    "Active(anon)": "746080 kB",
+    "Inactive(anon)": "336924 kB",
+    "Active(file)": "850292 kB",
+    "Inactive(file)": "236896 kB",
+    "Unevictable": "30872 kB",
+    "Mlocked": "27800 kB",
+    "SwapTotal": "4194296 kB",
+    "SwapFree": "3983380 kB",
+    "Dirty": "628 kB",
+    "Writeback": "24 kB",
+    "AnonPages": "1096204 kB",
+    "Mapped": "263976 kB",
+    "Shmem": "3776 kB",
+    "KReclaimable": "73252 kB",
+    "Slab": "143324 kB",
+    "SReclaimable": "73252 kB",
+    "SUnreclaim": "70072 kB",
+    "KernelStack": "7160 kB",
+    "PageTables": "10924 kB",
+    "NFS_Unstable": "0 kB",
+    "Bounce": "0 kB",
+    "WritebackTmp": "0 kB",
+    "CommitLimit": "5680236 kB",
+    "Committed_AS": "3147860 kB",
+    "VmallocTotal": "34359738367 kB",
+    "VmallocUsed": "43432 kB",
+    "VmallocChunk": "0 kB",
+    "Percpu": "6720 kB",
+    "HardwareCorrupted": "0 kB",
+    "AnonHugePages": "0 kB",
+    "ShmemHugePages": "0 kB",
+    "ShmemPmdMapped": "0 kB",
+    "FileHugePages": "0 kB",
+    "FilePmdMapped": "0 kB",
+    "HugePages_Total": "0",
+    "HugePages_Free": "0",
+    "HugePages_Rsvd": "0",
+    "HugePages_Surp": "0",
+    "Hugepagesize": "2048 kB",
+    "Hugetlb": "0 kB",
+    "DirectMap4k": "261440 kB",
+    "DirectMap2M": "1835008 kB",
+    "DirectMap1G": "1048576 kB"
+  },
+  "cgroup": {
+    "version": "2",
+    "controllers": "cpuset cpu io memory hugetlb pids rdma misc"
+  },
+  "run_as_root_privileges": false,
+  "sysctl": {
+    "kernel.unprivileged_bpf_disabled": {
+      "command": "sysctl -n kernel.unprivileged_bpf_disabled",
+      "returncode": 0,
+      "stdout": "2",
+      "stderr": ""
+    },
+    "kernel.perf_event_paranoid": {
+      "command": "sysctl -n kernel.perf_event_paranoid",
+      "returncode": 0,
+      "stdout": "4",
+      "stderr": ""
+    },
+    "kernel.kptr_restrict": {
+      "command": "sysctl -n kernel.kptr_restrict",
+      "returncode": 0,
+      "stdout": "1",
+      "stderr": ""
+    }
+  },
+  "openssl": {
+    "version": {
+      "command": "openssl version -a",
+      "returncode": 0,
+      "stdout": "OpenSSL 3.0.2 15 Mar 2022 (Library: OpenSSL 3.0.2 15 Mar 2022)\nbuilt on: Thu Sep 17 14:36:24 2026 UTC\nplatform: debian-amd64\noptions:  bn(64,64)\ncompiler: gcc -fPIC -pthread -m64 -Wa,--noexecstack -Wall -Wa,--noexecstack -g -O2 -ffile-prefix-map=/build/openssl-cuB713/openssl-3.0.2=. -flto=auto -ffat-lto-objects -flto=auto -ffat-lto-objects -fstack-protector-strong -Wformat -Werror=format-security -DOPENSSL_TLS_SECURITY_LEVEL=2 -DOPENSSL_USE_NODELETE -DL_ENDIAN -DOPENSSL_PIC -DOPENSSL_BUILDING_OPENSSL -DNDEBUG -Wdate-time -D_FORTIFY_SOURCE=2\nOPENSSLDIR: \"/usr/lib/ssl\"\nENGINESDIR: \"/usr/lib/x86_64-linux-gnu/engines-3\"\nMODULESDIR: \"/usr/lib/x86_64-linux-gnu/ossl-modules\"\nSeeding source: os-specific\nCPUINFO: OPENSSL_ia32cap=0xfffa32035f8bffff:0x184007a4219c27ab",
+      "stderr": ""
+    },
+    "binary_path": "/usr/bin/openssl",
+    "binary_sha256": "237c1db70a7d0cf34130a467d82823ab0e6d9d77ad5cf24358af6b7d7adef2de",
+    "libcrypto_path": "/lib/x86_64-linux-gnu/libcrypto.so.3",
+    "libcrypto_sha256": "7cc817ff1841b59516d684f357bc0c3fc2cc52c3fa9b4ffb8ce8bdc215f02915",
+    "libssl_sha256": "51fc92556f11ddce62f3f988d3fe973fab8fb4742032e61a713688581c924262"
+  },
+  "gnutls": {
+    "package": {
+      "command": "dpkg-query -W -f=${Version} libgnutls30",
+      "returncode": 0,
+      "stdout": "3.7.3-4ubuntu1.9",
+      "stderr": ""
+    },
+    "library_path": "/usr/lib/x86_64-linux-gnu/libgnutls.so.30",
+    "library_sha256": "dcadda7f0f82c54ca157b6ca0a5fdc8e1128db4d778109c8e197e2f84c2ac9ba"
+  },
+  "boringssl": {
+    "library_path": "/tmp/opencode/contlibs/libcrypto.so",
+    "library_sha256": "6168ea965e56f5ffd0e7eba3fd6ce2c64b0743152bf91e754d7d4cea526d603d"
+  },
+  "go": {
+    "command": "/tmp/opencode/tools/go/bin/go version",
+    "returncode": 0,
+    "stdout": "go version go1.27.4 linux/amd64",
+    "stderr": ""
+  },
+  "gcc": {
+    "command": "gcc --version",
+    "returncode": 0,
+    "stdout": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "stderr": ""
+  },
+  "docker": {
+    "version": {
+      "command": "docker version --format {{json .}}",
+      "returncode": 0,
+      "stdout": "{\"Client\":{\"Version\":\"29.1.3\",\"ApiVersion\":\"1.52\",\"DefaultAPIVersion\":\"1.52\",\"GitCommit\":\"29.1.3-0ubuntu3~22.04.2\",\"GoVersion\":\"go1.24.4\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"BuildTime\":\"Wed Apr 29 22:18:59 2026\",\"Context\":\"default\"},\"Server\":{\"Platform\":{\"Name\":\"\"},\"Version\":\"29.1.3\",\"ApiVersion\":\"1.52\",\"MinAPIVersion\":\"1.44\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"Components\":[{\"Name\":\"Engine\",\"Version\":\"29.1.3\",\"Details\":{\"ApiVersion\":\"1.52\",\"Arch\":\"amd64\",\"BuildTime\":\"Wed Apr 29 22:18:59 2026\",\"Experimental\":\"false\",\"GitCommit\":\"29.1.3-0ubuntu3~22.04.2\",\"GoVersion\":\"go1.24.4\",\"KernelVersion\":\"5.15.0-204-generic\",\"MinAPIVersion\":\"1.44\",\"Os\":\"linux\"}},{\"Name\":\"containerd\",\"Version\":\"2.2.1\",\"Details\":{\"GitCommit\":\"\"}},{\"Name\":\"runc\",\"Version\":\"1.3.4-0ubuntu1~22.04.1\",\"Details\":{\"GitCommit\":\"\"}},{\"Name\":\"docker-init\",\"Version\":\"0.19.0\",\"Details\":{\"GitCommit\":\"\"}}],\"GitCommit\":\"29.1.3-0ubuntu3~22.04.2\",\"GoVersion\":\"go1.24.4\",\"KernelVersion\":\"5.15.0-204-generic\",\"BuildTime\":\"2026-04-29T22:18:59.000000000+00:00\"}}",
+      "stderr": ""
+    },
+    "info": {
+      "command": "docker info --format {{json .}}",
+      "returncode": 0,
+      "stdout": "{\"ID\":\"b596cd40-46a2-4a73-992c-51812c55ef42\",\"Containers\":0,\"ContainersRunning\":0,\"ContainersPaused\":0,\"ContainersStopped\":0,\"Images\":33,\"Driver\":\"overlayfs\",\"DriverStatus\":[[\"driver-type\",\"io.containerd.snapshotter.v1\"]],\"Plugins\":{\"Volume\":[\"local\"],\"Network\":[\"bridge\",\"host\",\"ipvlan\",\"macvlan\",\"null\",\"overlay\"],\"Authorization\":null,\"Log\":[\"awslogs\",\"fluentd\",\"gcplogs\",\"gelf\",\"journald\",\"json-file\",\"local\",\"splunk\",\"syslog\"]},\"MemoryLimit\":true,\"SwapLimit\":true,\"CpuCfsPeriod\":true,\"CpuCfsQuota\":true,\"CPUShares\":true,\"CPUSet\":true,\"PidsLimit\":true,\"IPv4Forwarding\":true,\"Debug\":false,\"NFd\":23,\"OomKillDisable\":false,\"NGoroutines\":45,\"SystemTime\":\"2026-11-30T14:36:24.737128667Z\",\"LoggingDriver\":\"json-file\",\"CgroupDriver\":\"systemd\",\"CgroupVersion\":\"2\",\"NEventsListener\":0,\"KernelVersion\":\"5.15.0-204-generic\",\"OperatingSystem\":\"Ubuntu 22.04.5 LTS\",\"OSVersion\":\"22.04\",\"OSType\":\"linux\",\"Architecture\":\"x86_64\",\"IndexServerAddress\":\"https://index.docker.io/v1/\",\"RegistryConfig\":{\"InsecureRegistryCIDRs\":[\"127.0.0.0/8\",\"::1/128\"],\"IndexConfigs\":{\"docker.io\":{\"Name\":\"docker.io\",\"Mirrors\":[],\"Secure\":true,\"Official\":true}},\"Mirrors\":[]},\"NCPU\":6,\"MemTotal\":3043205120,\"GenericResources\":null,\"DockerRootDir\":\"/var/lib/docker\",\"HttpProxy\":\"\",\"HttpsProxy\":\"\",\"NoProxy\":\"\",\"Name\":\"qfense\",\"Labels\":[],\"ExperimentalBuild\":false,\"ServerVersion\":\"29.1.3\",\"Runtimes\":{\"io.containerd.runc.v2\":{\"path\":\"runc\",\"status\":{\"org.opencontainers.runtime-spec.features\":\"{\\\"ociVersionMin\\\":\\\"1.0.0\\\",\\\"ociVersionMax\\\":\\\"1.2.1\\\",\\\"hooks\\\":[\\\"prestart\\\",\\\"createRuntime\\\",\\\"createContainer\\\",\\\"startContainer\\\",\\\"poststart\\\",\\\"poststop\\\"],\\\"mountOptions\\\":[\\\"async\\\",\\\"atime\\\",\\\"bind\\\",\\\"defaults\\\",\\\"dev\\\",\\\"diratime\\\",\\\"dirsync\\\",\\\"exec\\\",\\\"iversion\\\",\\\"lazytime\\\",\\\"loud\\\",\\\"mand\\\",\\\"noatime\\\",\\\"nodev\\\",\\\"nodiratime\\\",\\\"noexec\\\",\\\"noiversion\\\",\\\"nolazytime\\\",\\\"nomand\\\",\\\"norelatime\\\",\\\"nostrictatime\\\",\\\"nosuid\\\",\\\"nosymfollow\\\",\\\"private\\\",\\\"ratime\\\",\\\"rbind\\\",\\\"rdev\\\",\\\"rdiratime\\\",\\\"relatime\\\",\\\"remount\\\",\\\"rexec\\\",\\\"rnoatime\\\",\\\"rnodev\\\",\\\"rnodiratime\\\",\\\"rnoexec\\\",\\\"rnorelatime\\\",\\\"rnostrictatime\\\",\\\"rnosuid\\\",\\\"rnosymfollow\\\",\\\"ro\\\",\\\"rprivate\\\",\\\"rrelatime\\\",\\\"rro\\\",\\\"rrw\\\",\\\"rshared\\\",\\\"rslave\\\",\\\"rstrictatime\\\",\\\"rsuid\\\",\\\"rsymfollow\\\",\\\"runbindable\\\",\\\"rw\\\",\\\"shared\\\",\\\"silent\\\",\\\"slave\\\",\\\"strictatime\\\",\\\"suid\\\",\\\"symfollow\\\",\\\"sync\\\",\\\"tmpcopyup\\\",\\\"unbindable\\\"],\\\"linux\\\":{\\\"namespaces\\\":[\\\"cgroup\\\",\\\"ipc\\\",\\\"mount\\\",\\\"network\\\",\\\"pid\\\",\\\"time\\\",\\\"user\\\",\\\"uts\\\"],\\\"capabilities\\\":[\\\"CAP_CHOWN\\\",\\\"CAP_DAC_OVERRIDE\\\",\\\"CAP_DAC_READ_SEARCH\\\",\\\"CAP_FOWNER\\\",\\\"CAP_FSETID\\\",\\\"CAP_KILL\\\",\\\"CAP_SETGID\\\",\\\"CAP_SETUID\\\",\\\"CAP_SETPCAP\\\",\\\"CAP_LINUX_IMMUTABLE\\\",\\\"CAP_NET_BIND_SERVICE\\\",\\\"CAP_NET_BROADCAST\\\",\\\"CAP_NET_ADMIN\\\",\\\"CAP_NET_RAW\\\",\\\"CAP_IPC_LOCK\\\",\\\"CAP_IPC_OWNER\\\",\\\"CAP_SYS_MODULE\\\",\\\"CAP_SYS_RAWIO\\\",\\\"CAP_SYS_CHROOT\\\",\\\"CAP_SYS_PTRACE\\\",\\\"CAP_SYS_PACCT\\\",\\\"CAP_SYS_ADMIN\\\",\\\"CAP_SYS_BOOT\\\",\\\"CAP_SYS_NICE\\\",\\\"CAP_SYS_RESOURCE\\\",\\\"CAP_SYS_TIME\\\",\\\"CAP_SYS_TTY_CONFIG\\\",\\\"CAP_MKNOD\\\",\\\"CAP_LEASE\\\",\\\"CAP_AUDIT_WRITE\\\",\\\"CAP_AUDIT_CONTROL\\\",\\\"CAP_SETFCAP\\\",\\\"CAP_MAC_OVERRIDE\\\",\\\"CAP_MAC_ADMIN\\\",\\\"CAP_SYSLOG\\\",\\\"CAP_WAKE_ALARM\\\",\\\"CAP_BLOCK_SUSPEND\\\",\\\"CAP_AUDIT_READ\\\",\\\"CAP_PERFMON\\\",\\\"CAP_BPF\\\",\\\"CAP_CHECKPOINT_RESTORE\\\"],\\\"cgroup\\\":{\\\"v1\\\":true,\\\"v2\\\":true,\\\"systemd\\\":true,\\\"systemdUser\\\":true,\\\"rdma\\\":true},\\\"seccomp\\\":{\\\"enabled\\\":true,\\\"actions\\\":[\\\"SCMP_ACT_ALLOW\\\",\\\"SCMP_ACT_ERRNO\\\",\\\"SCMP_ACT_KILL\\\",\\\"SCMP_ACT_KILL_PROCESS\\\",\\\"SCMP_ACT_KILL_THREAD\\\",\\\"SCMP_ACT_LOG\\\",\\\"SCMP_ACT_NOTIFY\\\",\\\"SCMP_ACT_TRACE\\\",\\\"SCMP_ACT_TRAP\\\"],\\\"operators\\\":[\\\"SCMP_CMP_EQ\\\",\\\"SCMP_CMP_GE\\\",\\\"SCMP_CMP_GT\\\",\\\"SCMP_CMP_LE\\\",\\\"SCMP_CMP_LT\\\",\\\"SCMP_CMP_MASKED_EQ\\\",\\\"SCMP_CMP_NE\\\"],\\\"archs\\\":[\\\"SCMP_ARCH_AARCH64\\\",\\\"SCMP_ARCH_ARM\\\",\\\"SCMP_ARCH_MIPS\\\",\\\"SCMP_ARCH_MIPS64\\\",\\\"SCMP_ARCH_MIPS64N32\\\",\\\"SCMP_ARCH_MIPSEL\\\",\\\"SCMP_ARCH_MIPSEL64\\\",\\\"SCMP_ARCH_MIPSEL64N32\\\",\\\"SCMP_ARCH_PPC\\\",\\\"SCMP_ARCH_PPC64\\\",\\\"SCMP_ARCH_PPC64LE\\\",\\\"SCMP_ARCH_RISCV64\\\",\\\"SCMP_ARCH_S390\\\",\\\"SCMP_ARCH_S390X\\\",\\\"SCMP_ARCH_X32\\\",\\\"SCMP_ARCH_X86\\\",\\\"SCMP_ARCH_X86_64\\\"],\\\"knownFlags\\\":[\\\"SECCOMP_FILTER_FLAG_TSYNC\\\",\\\"SECCOMP_FILTER_FLAG_SPEC_ALLOW\\\",\\\"SECCOMP_FILTER_FLAG_LOG\\\"],\\\"supportedFlags\\\":[\\\"SECCOMP_FILTER_FLAG_TSYNC\\\",\\\"SECCOMP_FILTER_FLAG_SPEC_ALLOW\\\",\\\"SECCOMP_FILTER_FLAG_LOG\\\"]},\\\"apparmor\\\":{\\\"enabled\\\":true},\\\"selinux\\\":{\\\"enabled\\\":true},\\\"intelRdt\\\":{\\\"enabled\\\":true},\\\"mountExtensions\\\":{\\\"idmap\\\":{\\\"enabled\\\":true}}},\\\"annotations\\\":{\\\"io.github.seccomp.libseccomp.version\\\":\\\"2.5.3\\\",\\\"org.opencontainers.runc.checkpoint.enabled\\\":\\\"true\\\",\\\"org.opencontainers.runc.commit\\\":\\\"\\\",\\\"org.opencontainers.runc.version\\\":\\\"1.3.4-0ubuntu1~22.04.1\\\"},\\\"potentiallyUnsafeConfigAnnotations\\\":[\\\"bundle\\\",\\\"org.systemd.property.\\\",\\\"org.criu.config\\\"]}\"}},\"runc\":{\"path\":\"runc\",\"status\":{\"org.opencontainers.runtime-spec.features\":\"{\\\"ociVersionMin\\\":\\\"1.0.0\\\",\\\"ociVersionMax\\\":\\\"1.2.1\\\",\\\"hooks\\\":[\\\"prestart\\\",\\\"createRuntime\\\",\\\"createContainer\\\",\\\"startContainer\\\",\\\"poststart\\\",\\\"poststop\\\"],\\\"mountOptions\\\":[\\\"async\\\",\\\"atime\\\",\\\"bind\\\",\\\"defaults\\\",\\\"dev\\\",\\\"diratime\\\",\\\"dirsync\\\",\\\"exec\\\",\\\"iversion\\\",\\\"lazytime\\\",\\\"loud\\\",\\\"mand\\\",\\\"noatime\\\",\\\"nodev\\\",\\\"nodiratime\\\",\\\"noexec\\\",\\\"noiversion\\\",\\\"nolazytime\\\",\\\"nomand\\\",\\\"norelatime\\\",\\\"nostrictatime\\\",\\\"nosuid\\\",\\\"nosymfollow\\\",\\\"private\\\",\\\"ratime\\\",\\\"rbind\\\",\\\"rdev\\\",\\\"rdiratime\\\",\\\"relatime\\\",\\\"remount\\\",\\\"rexec\\\",\\\"rnoatime\\\",\\\"rnodev\\\",\\\"rnodiratime\\\",\\\"rnoexec\\\",\\\"rnorelatime\\\",\\\"rnostrictatime\\\",\\\"rnosuid\\\",\\\"rnosymfollow\\\",\\\"ro\\\",\\\"rprivate\\\",\\\"rrelatime\\\",\\\"rro\\\",\\\"rrw\\\",\\\"rshared\\\",\\\"rslave\\\",\\\"rstrictatime\\\",\\\"rsuid\\\",\\\"rsymfollow\\\",\\\"runbindable\\\",\\\"rw\\\",\\\"shared\\\",\\\"silent\\\",\\\"slave\\\",\\\"strictatime\\\",\\\"suid\\\",\\\"symfollow\\\",\\\"sync\\\",\\\"tmpcopyup\\\",\\\"unbindable\\\"],\\\"linux\\\":{\\\"namespaces\\\":[\\\"cgroup\\\",\\\"ipc\\\",\\\"mount\\\",\\\"network\\\",\\\"pid\\\",\\\"time\\\",\\\"user\\\",\\\"uts\\\"],\\\"capabilities\\\":[\\\"CAP_CHOWN\\\",\\\"CAP_DAC_OVERRIDE\\\",\\\"CAP_DAC_READ_SEARCH\\\",\\\"CAP_FOWNER\\\",\\\"CAP_FSETID\\\",\\\"CAP_KILL\\\",\\\"CAP_SETGID\\\",\\\"CAP_SETUID\\\",\\\"CAP_SETPCAP\\\",\\\"CAP_LINUX_IMMUTABLE\\\",\\\"CAP_NET_BIND_SERVICE\\\",\\\"CAP_NET_BROADCAST\\\",\\\"CAP_NET_ADMIN\\\",\\\"CAP_NET_RAW\\\",\\\"CAP_IPC_LOCK\\\",\\\"CAP_IPC_OWNER\\\",\\\"CAP_SYS_MODULE\\\",\\\"CAP_SYS_RAWIO\\\",\\\"CAP_SYS_CHROOT\\\",\\\"CAP_SYS_PTRACE\\\",\\\"CAP_SYS_PACCT\\\",\\\"CAP_SYS_ADMIN\\\",\\\"CAP_SYS_BOOT\\\",\\\"CAP_SYS_NICE\\\",\\\"CAP_SYS_RESOURCE\\\",\\\"CAP_SYS_TIME\\\",\\\"CAP_SYS_TTY_CONFIG\\\",\\\"CAP_MKNOD\\\",\\\"CAP_LEASE\\\",\\\"CAP_AUDIT_WRITE\\\",\\\"CAP_AUDIT_CONTROL\\\",\\\"CAP_SETFCAP\\\",\\\"CAP_MAC_OVERRIDE\\\",\\\"CAP_MAC_ADMIN\\\",\\\"CAP_SYSLOG\\\",\\\"CAP_WAKE_ALARM\\\",\\\"CAP_BLOCK_SUSPEND\\\",\\\"CAP_AUDIT_READ\\\",\\\"CAP_PERFMON\\\",\\\"CAP_BPF\\\",\\\"CAP_CHECKPOINT_RESTORE\\\"],\\\"cgroup\\\":{\\\"v1\\\":true,\\\"v2\\\":true,\\\"systemd\\\":true,\\\"systemdUser\\\":true,\\\"rdma\\\":true},\\\"seccomp\\\":{\\\"enabled\\\":true,\\\"actions\\\":[\\\"SCMP_ACT_ALLOW\\\",\\\"SCMP_ACT_ERRNO\\\",\\\"SCMP_ACT_KILL\\\",\\\"SCMP_ACT_KILL_PROCESS\\\",\\\"SCMP_ACT_KILL_THREAD\\\",\\\"SCMP_ACT_LOG\\\",\\\"SCMP_ACT_NOTIFY\\\",\\\"SCMP_ACT_TRACE\\\",\\\"SCMP_ACT_TRAP\\\"],\\\"operators\\\":[\\\"SCMP_CMP_EQ\\\",\\\"SCMP_CMP_GE\\\",\\\"SCMP_CMP_GT\\\",\\\"SCMP_CMP_LE\\\",\\\"SCMP_CMP_LT\\\",\\\"SCMP_CMP_MASKED_EQ\\\",\\\"SCMP_CMP_NE\\\"],\\\"archs\\\":[\\\"SCMP_ARCH_AARCH64\\\",\\\"SCMP_ARCH_ARM\\\",\\\"SCMP_ARCH_MIPS\\\",\\\"SCMP_ARCH_MIPS64\\\",\\\"SCMP_ARCH_MIPS64N32\\\",\\\"SCMP_ARCH_MIPSEL\\\",\\\"SCMP_ARCH_MIPSEL64\\\",\\\"SCMP_ARCH_MIPSEL64N32\\\",\\\"SCMP_ARCH_PPC\\\",\\\"SCMP_ARCH_PPC64\\\",\\\"SCMP_ARCH_PPC64LE\\\",\\\"SCMP_ARCH_RISCV64\\\",\\\"SCMP_ARCH_S390\\\",\\\"SCMP_ARCH_S390X\\\",\\\"SCMP_ARCH_X32\\\",\\\"SCMP_ARCH_X86\\\",\\\"SCMP_ARCH_X86_64\\\"],\\\"knownFlags\\\":[\\\"SECCOMP_FILTER_FLAG_TSYNC\\\",\\\"SECCOMP_FILTER_FLAG_SPEC_ALLOW\\\",\\\"SECCOMP_FILTER_FLAG_LOG\\\"],\\\"supportedFlags\\\":[\\\"SECCOMP_FILTER_FLAG_TSYNC\\\",\\\"SECCOMP_FILTER_FLAG_SPEC_ALLOW\\\",\\\"SECCOMP_FILTER_FLAG_LOG\\\"]},\\\"apparmor\\\":{\\\"enabled\\\":true},\\\"selinux\\\":{\\\"enabled\\\":true},\\\"intelRdt\\\":{\\\"enabled\\\":true},\\\"mountExtensions\\\":{\\\"idmap\\\":{\\\"enabled\\\":true}}},\\\"annotations\\\":{\\\"io.github.seccomp.libseccomp.version\\\":\\\"2.5.3\\\",\\\"org.opencontainers.runc.checkpoint.enabled\\\":\\\"true\\\",\\\"org.opencontainers.runc.commit\\\":\\\"\\\",\\\"org.opencontainers.runc.version\\\":\\\"1.3.4-0ubuntu1~22.04.1\\\"},\\\"potentiallyUnsafeConfigAnnotations\\\":[\\\"bundle\\\",\\\"org.systemd.property.\\\",\\\"org.criu.config\\\"]}\"}}},\"DefaultRuntime\":\"runc\",\"Swarm\":{\"NodeID\":\"\",\"NodeAddr\":\"\",\"LocalNodeState\":\"inactive\",\"ControlAvailable\":false,\"Error\":\"\",\"RemoteManagers\":null},\"LiveRestoreEnabled\":false,\"Isolation\":\"\",\"InitBinary\":\"docker-init\",\"ContainerdCommit\":{\"ID\":\"\"},\"RuncCommit\":{\"ID\":\"\"},\"InitCommit\":{\"ID\":\"\"},\"SecurityOptions\":[\"name=apparmor\",\"name=seccomp,profile=builtin\",\"name=cgroupns\"],\"FirewallBackend\":{\"Driver\":\"iptables\"},\"CDISpecDirs\":[\"/etc/cdi\",\"/var/run/cdi\"],\"Containerd\":{\"Address\":\"/run/containerd/containerd.sock\",\"Namespaces\":{\"Containers\":\"moby\",\"Plugins\":\"plugins.moby\"}},\"Warnings\":null,\"ClientInfo\":{\"Debug\":false,\"Version\":\"29.1.3\",\"DefaultAPIVersion\":\"1.52\",\"GitCommit\":\"29.1.3-0ubuntu3~22.04.2\",\"GoVersion\":\"go1.24.4\",\"Os\":\"linux\",\"Arch\":\"amd64\",\"BuildTime\":\"Wed Apr 29 22:18:59 2026\",\"Context\":\"default\",\"Plugins\":[{\"SchemaVersion\":\"0.1.0\",\"Vendor\":\"Docker Inc.\",\"Version\":\"29.1.3\",\"ShortDescription\":\"Manage trust on Docker images\",\"Name\":\"trust\",\"Path\":\"/usr/libexec/docker/cli-plugins/docker-trust\"}],\"Warnings\":null}}",
+      "stderr": ""
+    },
+    "image": {
+      "command": "docker image inspect qfense-core:v1",
+      "returncode": 0,
+      "stdout": "[\n    {\n        \"Architecture\": \"amd64\",\n        \"Config\": {\n            \"Cmd\": [\n                \"./loader\"\n            ],\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Labels\": {\n                \"org.opencontainers.image.version\": \"22.04\"\n            },\n            \"WorkingDir\": \"/app\"\n        },\n        \"Created\": \"2026-11-28T14:29:45.845446567Z\",\n        \"Descriptor\": {\n            \"digest\": \"sha256:d8141e6d3634152b5e8266727c95995889a9385c3bd7ee242a8dc3814f44dd3b\",\n            \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\",\n            \"size\": 1184\n        },\n        \"Id\": \"sha256:d8141e6d3634152b5e8266727c95995889a9385c3bd7ee242a8dc3814f44dd3b\",\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-11-28T14:29:45.958774932Z\"\n        },\n        \"Os\": \"linux\",\n        \"Parent\": \"sha256:e4f6255b98e433162a24f858c5fa60cf916a59540b7673c9e784a20a663f8061\",\n        \"RepoDigests\": [\n            \"qfense-core@sha256:d8141e6d3634152b5e8266727c95995889a9385c3bd7ee242a8dc3814f44dd3b\"\n        ],\n        \"RepoTags\": [\n            \"qfense-core:v1\"\n        ],\n        \"RootFS\": {\n            \"Layers\": [\n                \"sha256:be42df8b41c94cf850c7c5baa7e0bad34bd98e32e9c514b60c3b658d976ba428\",\n                \"sha256:f45e7026da912e1c6c64a0b1611f77403c8af2f56540888f18fa51804ee837f3\",\n                \"sha256:7c11dde8155f885612a3ec78dc10e7e9dd17284a4779c8fbc881f823ae8bdeed\",\n                \"sha256:5c37f0f62a081aa823e55c23d2378f839e97f8b065db3fe6e4b10a697baabf5d\"\n            ],\n            \"Type\": \"layers\"\n        },\n        \"Size\": 30387764\n    }\n]",
+      "stderr": ""
+    },
+    "images": {
+      "command": "docker images --format '{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}'",
+      "returncode": 0,
+      "stdout": "qfense-go-poc:v2 42cdf1345c5f 12.4MB\nqfense-go-poc:v1 74b33dc9210a 12.4MB\nqfense-core:v1 d8141e6d3634 120MB\nubuntu:22.04 74b12b11ffa5 120MB",
+      "stderr": ""
+    }
+  },
+  "loader": {
+    "path": "/home/abdullah/QFense-eBPF-Agent/core-agent/loader",
+    "sha256": "662c85b1e2495f4eb0c7a1a50060f7cb22edcbd09c5bb4ca155e1976b54ddd77",
+    "size": 964488
+  },
+  "benchmark_commit": {
+    "command": "git -C /home/abdullah/QFense-eBPF-Agent rev-parse HEAD",
+    "returncode": 0,
+    "stdout": "3d4a6dca6b256dc1a68727538847f9f8d19ef75b",
+    "stderr": ""
+  },
+  "benchmark_status": {
+    "command": "git -C /home/abdullah/QFense-eBPF-Agent status --short",
+    "returncode": 0,
+    "stdout": "?? benchmarks/phase6b/",
+    "stderr": ""
+  },
+  "filesystems": [
+    {
+      "path": "/",
+      "total_bytes": 14130044928,
+      "used_bytes": 13186953216,
+      "free_bytes": 203010048,
+      "used_percent": 93.33
+    },
+    {
+      "path": "/tmp",
+      "total_bytes": 14130044928,
+      "used_bytes": 13186953216,
+      "free_bytes": 203010048,
+      "used_percent": 93.33
+    },
+    {
+      "path": "/var/lib/docker",
+      "total_bytes": 14130044928,
+      "used_bytes": 13186953216,
+      "free_bytes": 203010048,
+      "used_percent": 93.33
+    },
+    {
+      "path": "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b",
+      "total_bytes": 14130044928,
+      "used_bytes": 13186953216,
+      "free_bytes": 203010048,
+      "used_percent": 93.33
+    }
+  ],
+  "loadavg": "0.51 0.89 1.02 2/449 433750",
+  "uptime": "21961.07 121261.31"
+}

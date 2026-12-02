@@ -1,0 +1,6 @@
+=== two SSE clients ===
+connected_clients ['client-a', 'client-b']
+post_status 200 {'duplicate': False, 'event_id': 'sse-live-event-1', 'status': 'success'}
+received [('client-a', {'pid': 4242, 'proc': 'openssl', 'algo': 'RSA', 'event_type': 2, 'action': 'Keygen Success', 'container': 'Host Process', 'risk': 'HIGH', 'reason': 'Quantum-vulnerable RSA key generated', 'event_id': 'sse-live-event-1', 'timestamp_monotonic_ns': 123456789, 'clock_domain': 'monotonic', 'source': 'host-core-agent', 'node': 'qfense', 'agent_instance': 'sse-live', 'schema_version': '1.0', 'operation_id': None}), ('client-b', {'pid': 4242, 'proc': 'openssl', 'algo': 'RSA', 'event_type': 2, 'action': 'Keygen Success', 'container': 'Host Process', 'risk': 'HIGH', 'reason': 'Quantum-vulnerable RSA key generated', 'event_id': 'sse-live-event-1', 'timestamp_monotonic_ns': 123456789, 'clock_domain': 'monotonic', 'source': 'host-core-agent', 'node': 'qfense', 'agent_instance': 'sse-live', 'schema_version': '1.0', 'operation_id': None})]
+errors []
+sse_two_clients=PASS

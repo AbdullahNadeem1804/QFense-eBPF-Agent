@@ -1,0 +1,140 @@
+{
+  "global_start": "2026-11-28T21:03:44.219921Z",
+  "global_end": "2026-11-28T21:04:39.355301Z",
+  "phases": [
+    {
+      "name": "normal",
+      "start": "2026-11-28T21:03:46.627409Z",
+      "end": "2026-11-28T21:03:47.124308Z",
+      "spool": 0,
+      "producer_events": 6,
+      "recovered": 6,
+      "missing": []
+    },
+    {
+      "name": "collector_downtime",
+      "start": "2026-11-28T21:03:49.130268Z",
+      "end": "2026-11-28T21:03:49.685602Z",
+      "spool_during": 9,
+      "recovery_wait": 5.0034820750006475,
+      "producer_events": 9,
+      "recovered": 9,
+      "missing": []
+    },
+    {
+      "name": "kubectl_kill",
+      "start": "2026-11-28T21:03:57.900829Z",
+      "end": "2026-11-28T21:03:58.066440Z",
+      "killed": [
+        370319
+      ],
+      "bridge_alive": true,
+      "producer_events": 6,
+      "recovered": 6,
+      "missing": []
+    },
+    {
+      "name": "api_connectivity",
+      "start": "2026-11-28T21:04:04.144006Z",
+      "end": "2026-11-28T21:04:04.432541Z",
+      "spool_during": 6,
+      "recovery_wait": 6.005284896993544,
+      "producer_events": 6,
+      "recovered": 6,
+      "missing": []
+    },
+    {
+      "name": "daemonset_restart_begin",
+      "start": "2026-11-28T21:04:13.837694Z",
+      "end": "2026-11-28T21:04:13.837710Z",
+      "returncode": 0,
+      "producer_events": 0,
+      "recovered": 0,
+      "missing": []
+    },
+    {
+      "name": "daemonset_restart_ready",
+      "start": "2026-11-28T21:04:17.223917Z",
+      "end": "2026-11-28T21:04:17.223937Z",
+      "pods": [
+        "qfense-agent-gcvqx"
+      ],
+      "producer_events": 0,
+      "recovered": 0,
+      "missing": []
+    },
+    {
+      "name": "after_restart",
+      "start": "2026-11-28T21:04:17.223945Z",
+      "end": "2026-11-28T21:04:17.736121Z",
+      "bridge_alive": false,
+      "producer_events": 6,
+      "recovered": 6,
+      "missing": []
+    },
+    {
+      "name": "duplicate_replay",
+      "start": "2026-11-28T21:04:26.102321Z",
+      "end": "2026-11-28T21:04:26.102334Z",
+      "before_rows": 33,
+      "after_rows": 39,
+      "stderr": "[*] Replay complete: {'received': 6, 'delivered': 6, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 0}\n",
+      "producer_events": 0,
+      "recovered": 0,
+      "missing": []
+    },
+    {
+      "name": "spool_limit",
+      "start": "2026-11-28T21:04:27.308175Z",
+      "end": "2026-11-28T21:04:27.948053Z",
+      "spool_during": 5,
+      "spool_after": 0,
+      "producer_events": 9,
+      "recovered": 0,
+      "missing": [
+        "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492339176556-371016-6",
+        "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492341044229-371016-7",
+        "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492587396746-371016-8",
+        "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492591958775-371020-9",
+        "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492592837070-371020-10",
+        "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492804715160-371020-11",
+        "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492809739679-371023-12",
+        "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492810677983-371023-13",
+        "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492975710855-371023-14"
+      ]
+    }
+  ],
+  "producer_events": 42,
+  "db_rows": 39,
+  "db_unique_event_ids": 39,
+  "recovered": 33,
+  "missing": [
+    "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492339176556-371016-6",
+    "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492341044229-371016-7",
+    "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492587396746-371016-8",
+    "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492591958775-371020-9",
+    "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492592837070-371020-10",
+    "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492804715160-371020-11",
+    "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492809739679-371023-12",
+    "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492810677983-371023-13",
+    "03da46bf-622a-4bc0-bdc0-b7164d3c1ec4-455492975710855-371023-14"
+  ],
+  "extra_db_ids": [
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455400783585352-370114-0",
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455400784485434-370114-1",
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455400853696331-370114-2",
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455400856529123-370115-3",
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455400857319139-370115-4",
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455401008156107-370115-5"
+  ],
+  "db_duplicate_rows": 0,
+  "spool_peak": 9,
+  "producer_sample": [
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455451659057113-370355-6",
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455451660063538-370355-7",
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455451986752724-370355-8",
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455451990403908-370362-9",
+    "66effd57-fbed-4f88-acaa-28fe3b7f2c4b-455451991665375-370362-10"
+  ]
+}
+SUMMARY_JSON /tmp/opencode/qfense-followup/faults/summary.json

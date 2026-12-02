@@ -1,0 +1,9 @@
+pid=96
+    PID STAT COMMAND         COMMAND
+     96 Rs   openssl         /usr/local/bin/openssl speed -seconds 120 rsa2048
+before_delete
+7f6da12f9000-7f6da13ab000 r--p 00000000 00:6b 690463                     /tmp/del/libcrypto.so.3
+7f6da13ab000-7f6da160a000 r-xp 000b2000 00:6b 690463                     /tmp/del/libcrypto.so.3
+after_delete
+7f6da12f9000-7f6da13ab000 r--p 00000000 00:6b 690463                     /tmp/del/libcrypto.so.3 (deleted)
+7f6da13ab000-7f6da160a000 r-xp 000b2000 00:6b 690463                     /tmp/del/libcrypto.so.3 (deleted)

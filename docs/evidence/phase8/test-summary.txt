@@ -1,0 +1,48 @@
+QFense v1.0.0-rc1 — clean-checkout regression summary
+
+Source: docs/evidence/phase8/clean-install.log
+Commit: b9a1f6509a85b3417b6251b8d0c5c6cb95da28dc
+Clone:  git clone --no-hardlinks file:///home/abdullah/QFense-eBPF-Agent (new directory)
+Tree at start of run: clean (git status --short empty)
+
+Environment
+  Ubuntu 22.04.5 LTS, kernel 5.15.0-204-generic, x86_64
+  Python 3.10.12
+  clang 14.0.0-1ubuntu1.1
+  bpftool v5.15.224
+  Docker 29.1.3
+  venv: Flask 3.1.3, Werkzeug 3.1.9, requests 2.34.2, jsonschema 4.26.0
+
+Build
+  make -C core-agent                     OK (clang -> probe.bpf.o, bpftool -> skeleton, gcc -> loader)
+  ./core-agent/loader --list-adapters    openssl, boringssl, gnutls, go
+  ./core-agent/loader --classify libcrypto.so.3   openssl
+  docker build -t qfense-core:v1.0.0-rc1  OK
+  image ID = sha256:98655a0b623e8a15adafd77aa5b7f02d7f41de693369b81dcdd4ffbea99356a5
+
+Suites (18 runs, 904 test executions, 0 failures, 0 errors)
+  tests/phase0                              26 tests  OK
+  tests/phase1                              95 tests  OK
+  tests/phase2  (deps)                      26 tests  OK
+  tests/phase2  (deps)                      95 tests  OK
+  tests/phase2  (identity harness)          17 tests  OK  "all identity checks passed"
+  tests/phase3                              49 tests  OK
+  tests/phase4  (deps)                      26 tests  OK
+  tests/phase4  (deps)                      95 tests  OK
+  tests/phase4  (deps)                      17 tests  OK
+  tests/phase4  (deps)                      49 tests  OK
+  tests/phase4  (deps)                      83 tests  OK
+  tests/phase4                              20 tests  OK
+  tests/phase5  (deps)                      26 tests  OK
+  tests/phase5  (deps)                      95 tests  OK
+  tests/phase5  (deps)                      17 tests  OK
+  tests/phase5  (deps)                      49 tests  OK
+  tests/phase5  (deps)                      83 tests  OK
+  tests/phase7                              36 tests  OK
+
+Every suite printed "OK"; grep for 'FAILED' or 'ERROR' found no suite failure.
+Phase 3 also rewrote docs/evidence/phase3-metrics.json with the expected
+controlled_precision 1.0 / controlled_recall 1.0 values.
+
+Note: the runners re-execute dependency suites, so test cases are intentionally
+counted more than once across the table.

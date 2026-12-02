@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qfense-container-attrib
+  namespace: default
+  labels:
+    app: qfense-container-attrib
+spec:
+  nodeName: qfense
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: probe
+    image: ubuntu:22.04
+    imagePullPolicy: IfNotPresent
+    command: ["/bin/sh", "-c", "sleep 900"]
+    volumeMounts:
+    # The loader attaches its uprobe to the host libcrypto.so.3 inode. Binding
+    # that same host inode into the container makes the live container workload
+    # observable without rebuilding or restarting the deployed DaemonSet.
+    - name: host-openssl
+      mountPath: /usr/bin/openssl
+      readOnly: true
+    - name: host-libcrypto
+      mountPath: /lib/x86_64-linux-gnu/libcrypto.so.3
+      readOnly: true
+    - name: host-libssl
+      mountPath: /lib/x86_64-linux-gnu/libssl.so.3
+      readOnly: true
+  volumes:
+  - name: host-openssl
+    hostPath:
+      path: /usr/bin/openssl
+      type: File
+  - name: host-libcrypto
+    hostPath:
+      path: /lib/x86_64-linux-gnu/libcrypto.so.3
+      type: File
+  - name: host-libssl
+    hostPath:
+      path: /lib/x86_64-linux-gnu/libssl.so.3
+      type: File

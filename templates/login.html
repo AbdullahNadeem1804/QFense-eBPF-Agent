@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in - QFense</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='qfense.css') }}">
+</head>
+<body class="login-body">
+    <main class="login-card">
+        <h1>QFense</h1>
+        <p class="muted">Sign in to the control plane.</p>
+        {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post" action="/login">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="next" value="{{ next or '/' }}">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="current-password" required autofocus>
+            <button class="button button-primary" type="submit">Sign in</button>
+        </form>
+    </main>
+</body>
+</html>

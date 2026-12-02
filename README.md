@@ -1,343 +1,267 @@
-
 # QFense eBPF Agent
 
-> Runtime Cryptographic Observability and Post-Quantum Readiness for Kubernetes
+**Runtime cryptographic observability and post-quantum readiness evidence for Linux and Kubernetes.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![eBPF: CO-RE](https://img.shields.io/badge/eBPF-CO--RE%20libbpf-orange.svg)](https://ebpf.io/)
-[![Standard: CycloneDX 1.7](https://img.shields.io/badge/CBOM-CycloneDX%201.7-green.svg)](https://cyclonedx.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![eBPF: CO-RE](https://img.shields.io/badge/eBPF-CO--RE%20libbpf-orange.svg)](https://docs.kernel.org/bpf/libbpf/)
+[![CBOM: CycloneDX 1.7](https://img.shields.io/badge/CBOM-CycloneDX%201.7-orange.svg)](https://cyclonedx.org/)
+[![Release: v1.0.0-rc1](https://img.shields.io/badge/release-v1.0.0--rc1-blue.svg)](docs/RELEASE-NOTES-v1.0.0-rc1.md)
 
-## Overview
+QFense observes supported cryptographic key-generation operations at runtime
+with eBPF uprobes, associates each event with event-time process, library and
+container identity, and turns the observations into an evidence-aware risk
+assessment and a CycloneDX 1.7 CBOM. It is a research prototype: the release
+documents exactly what was implemented, tested and validated, and what was not.
 
-QFense is an open-source, Kubernetes-native eBPF agent for runtime cryptographic observability. It is designed to help identify cryptographic operations running inside Linux workloads and provide visibility into cryptographic assets that may need to be migrated to Post-Quantum Cryptography (PQC).
+> **Status:** `v1.0.0-rc1`, a single-node research release candidate. It is not
+> a production-hardened multi-tenant product. See
+> [Security assumptions](docs/SECURITY.md),
+> [Limitations](docs/LIMITATIONS.md) and
+> [Phase 8 evidence](docs/evidence/PHASE8.md).
 
-The project focuses on the **Harvest Now, Decrypt Later (HNDL)** threat, where attackers collect encrypted traffic today with the expectation of decrypting it using future quantum computing capabilities.
+## What QFense does
 
-Traditional static analysis tools inspect source code, dependencies, and configuration files. However, they cannot reliably identify cryptographic operations occurring at runtime, especially when keys are generated dynamically or applications run inside containerized environments.
+Static SCA/CBOM scanners inventory cryptography at rest. They cannot see which
+algorithms are actually invoked by a running process, which dynamically loaded
+library is used, or which container performed the operation. QFense adds a
+runtime layer:
 
-QFense addresses this visibility gap by using eBPF Uprobes to observe supported OpenSSL cryptographic operations at runtime, associate events with process and container metadata, and generate CycloneDX 1.7 Cryptographic Bills of Materials (CBOMs).
+1. a CO-RE C agent attaches uprobes to the exact mapped OpenSSL 3, BoringSSL,
+   GnuTLS or Go object and emits structured JSON for context creation, keygen
+   start and keygen outcome where the ABI permits it;
+2. a Python bridge validates the event contract, resolves the event-time
+   `cgroup_id` to a container, and delivers events to the control plane with
+   retry, a durable spool and per-pod log checkpoints;
+3. a Flask/SQLite control plane applies a versioned, evidence-aware risk engine,
+   stores the observation, streams it over SSE, and exports a schema-valid
+   CycloneDX 1.7 CBOM;
+4. `correlation.py` compares a static CBOM with runtime observations and labels
+   matched, static-only, runtime-only and unresolved components without
+   inventing identity.
 
-The goal is to provide a runtime inventory of cryptographic activity across Kubernetes workloads and make PQC migration assessments more evidence-based.
-
----
+QFense is deliberately conservative. A generic OpenSSL name such as `RSA` is
+never expanded into an unobserved scheme or key size. A post-quantum family
+observation is not reported as "safe" or "compliant". An event whose cgroup has
+already disappeared is reported as `UNRESOLVED`, not guessed from a reused PID.
 
 ## Architecture
 
-QFense uses a decoupled architecture consisting of three main components:
+```mermaid
+flowchart LR
+  subgraph Workloads["Linux workloads / containers"]
+    O["OpenSSL 3 libcrypto"]
+    B["BoringSSL libcrypto"]
+    G["GnuTLS libgnutls"]
+    GO["Go static executable"]
+  end
 
-1. **Sensor (eBPF and CO-RE C Agent)**
+  subgraph Kernel["Linux kernel"]
+    P["uprobe programs"]
+    RB["BPF ring buffer"]
+    CM["algorithm / context maps"]
+  end
 
-   A lightweight, precompiled C agent runs as a Kubernetes DaemonSet. It uses eBPF Uprobes to instrument supported OpenSSL functions, captures events through a BPF Ring Buffer, and outputs structured JSON logs to `stdout`.
+  subgraph Agent["CO-RE agent (DaemonSet, hostPID)"]
+    D["library discovery<br/>/proc maps + map_files"]
+    E["event encoder<br/>schema v1.2 JSON"]
+  end
 
-2. **Bridge (Python)**
+  subgraph Control["Control plane"]
+    BR["bridge<br/>validate, attribute, spool"]
+    DB["Flask API<br/>SQLite + risk engine"]
+    CB["CBOM exporter<br/>CycloneDX 1.7"]
+    UI["dashboard<br/>SSE + login"]
+  end
 
-   The Python bridge consumes Kubernetes agent logs, parses the JSON events, and resolves host PIDs to container IDs using the `/proc` filesystem.
-
-3. **Control Plane (Flask and SQLite)**
-
-   The Flask control plane receives structured events, applies the evidence-aware risk engine, stores event data in SQLite, and exposes the information through a real-time web dashboard.
-
-### Architecture Diagram
-
-```text
-                          ┌────────────────────────────────────────────────────────────┐
-                          │                     User-Space Workloads                   │
-                          │        OpenSSL • Python • Nginx • Microservices            │
-                          └───────────────────────┬────────────────────────────────────┘
-                                                  │
-                                                  ▼
-                                        Uprobe: libcrypto.so.3
-                                                  │
-                                                  ▼
-                          ┌────────────────────────────────────────────────────────────┐
-                          │                       Linux Kernel                         │
-                          │   ┌─────────────────────────┐   ┌────────────────────────┐ │
-                          │   │ Semantic Context Map    │   │ BPF Ring Buffer        │ │
-                          │   └────────────┬────────────┘   └────────────┬───────────┘ │
-                          │                └──────────────┬──────────────┘             │
-                          │                               ▼                            │
-                          │                 CO-RE C Agent (DaemonSet)                  │
-                          └───────────────────────────────┬────────────────────────────┘
-                                                          │
-                                                          ▼ (Structured JSON Logs)
-                          ┌────────────────────────────────────────────────────────────┐
-                          │                  QFense Control & UI Layer                 │
-                          │  • Python Bridge (Parses JSON)                             │
-                          │  • Container Attribution (/proc cgroup)                    │
-                          │  • Evidence-Aware Risk Engine (INFO/MEDIUM/HIGH)           │
-                          │  • Dynamic CycloneDX 1.7 CBOM generation                   │
-                          │  • Live Server-Sent Events (SSE) dashboard                 │
-                          └────────────────────────────────────────────────────────────┘
+  O --> P
+  B --> P
+  G --> P
+  GO --> P
+  P --> RB
+  CM --> P
+  RB --> E
+  D --> P
+  E -->|"stdout JSON"| BR
+  BR -->|"POST /api/v1/ingest"| DB
+  DB --> UI
+  DB --> CB
 ```
 
-### Telemetry Pipeline
+A larger description, component responsibilities and trust boundaries are in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-The runtime telemetry pipeline works as follows:
+## Instrumentation support
 
-1. QFense attaches eBPF Uprobes to supported OpenSSL functions, including `EVP_PKEY_CTX_new_from_name` and `EVP_PKEY_generate`.
-2. The CO-RE C agent captures relevant events in kernel space and writes them to a BPF Ring Buffer.
-3. The agent reads events from the buffer and outputs structured JSON to `stdout`, which is available through Kubernetes container logs.
-4. The Python bridge consumes these logs, parses the JSON payloads, and resolves host PIDs to container IDs using `/proc/<pid>/cgroup`.
-5. The Flask control plane receives the events, applies the risk classification logic, stores the results, and streams updates to the dashboard using Server-Sent Events (SSE).
+| Source | Identity rule | Lifecycle emitted | Evidence status |
+|---|---|---|---|
+| OpenSSL 3 | `EVP_PKEY_CTX_new_from_name` + `EVP_PKEY_generate` | context, start, success/failure | validated 3.0.2–3.5.5 |
+| BoringSSL | `CBS_get_asn1` + `EVP_PKEY_CTX_new_id` + `EVP_PKEY_keygen` | context, start, success/failure | validated on one pinned shared-object snapshot |
+| GnuTLS | `gnutls_privkey_generate2` | context+start at entry, success/failure at return | validated 3.7.3 |
+| Go `crypto` | ELF + `crypto/{ecdsa,rsa,ed25519,ecdh}.GenerateKey` | start only | validated Go 1.27.4 static binary |
+| OpenSSL 1.1.1 | no provider API | none | explicitly unsupported |
+| NSS | no adapter | none | unsupported |
+| statically linked C crypto | no mapped shared object | none | unsupported |
 
----
+The full version, symbol and ABI matrix — including the fact that offsets are
+resolved per object and are never stored in source — is in
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
-## Runtime Event Classification
+## Quick start (single node)
 
-One of the main design considerations in QFense is distinguishing between cryptographic intent and actual cryptographic execution.
-
-A process requesting an algorithm context does not necessarily mean that a cryptographic key has been generated. Treating both events equally would introduce unnecessary alerts and inaccurate asset reporting.
-
-The current risk engine uses the following classifications:
-
-| Event | Severity | Description |
-|---|---|---|
-| Context Created | INFO | OpenSSL requested an algorithm context. No key generation has been confirmed. |
-| Keygen Started | MEDIUM | A key generation operation has started, but successful completion has not yet been confirmed. |
-| Keygen Success | HIGH | Key generation completed successfully. The generated key may represent a quantum-vulnerable cryptographic asset. |
-| PQC_OBSERVED | INFO | A supported post-quantum algorithm, such as ML-KEM, was observed. Its presence alone does not establish secure configuration. |
-
-This approach makes the inventory more meaningful by associating risk classifications with observed execution evidence rather than simply detecting algorithm references.
-
----
-
-## Process and Container Attribution
-
-The Python bridge uses kernel process identifiers to associate cryptographic events with their originating workloads.
-
-It reads `/proc/<pid>/cgroup` to identify the container associated with a process.
-
-The attribution logic currently handles three scenarios:
-
-- **Container Identified:** When a matching container ID is found, QFense records the container identifier. The dashboard displays its 12-character short form, such as `a1b2c3d4e5f6`.
-- **Host Process:** When the process runs directly on the host VM rather than inside a container, it is identified as `Host Process`.
-- **UNRESOLVED:** When a short-lived process exits before the bridge can inspect its `/proc` entry, the container attribution cannot be completed. QFense reports `UNRESOLVED` instead of assigning an incorrect container ID.
-
-The unresolved state is intentional. It preserves the distinction between confirmed attribution and events for which process metadata is no longer available.
-
----
-
-## Container Library Isolation
-
-The current implementation instruments the host's OpenSSL 3 library.
-
-Containerized applications may use their own isolated copies of `libcrypto.so.3`. As a result, OpenSSL operations executed inside a pod are not necessarily visible to the current host-level instrumentation.
-
-Addressing this requires dynamic library discovery and tracking of library-loading activity, including `openat` syscall events.
-
-This functionality is currently part of the project roadmap.
-
----
-
-## Runtime Monitoring
-
-QFense captures cryptographic activity during execution and forwards the resulting events through the telemetry pipeline.
-
-The following screenshot shows the Kubernetes agent logs, Python bridge processing, process attribution, and Flask dashboard.
-
-![QFense Runtime Monitoring Pipeline](assets/kubernetes-pipeline.png)
-
----
-
-## CycloneDX Cryptographic Bill of Materials
-
-QFense aggregates detected cryptographic activity and exports a machine-readable CycloneDX 1.7 Cryptographic Bill of Materials (CBOM).
-
-The generated CBOM contains cryptographic asset information, including algorithm-related metadata and associated workload information.
-
-![QFense CycloneDX CBOM Output](assets/cbom-output.png)
-
----
-
-## Working in Tandem with Static CBOM Scanners (e.g., PQCA `cbomkit`)
-
-Static source-code and filesystem scanners (such as `cbomkit` or `QFense-CBOM-Scanner`) identify cryptographic libraries and dependencies present at rest, but cannot determine which algorithms are actually invoked in production or catch dynamically loaded crypto paths.
-
-`QFense-eBPF-Agent` complements static CBOM tooling by generating **runtime CycloneDX 1.7 CBOMs** directly from kernel-level `uprobe` telemetry:
-* **Validate Static Findings:** Confirm whether RSA, ECDSA, or legacy TLS cipher suites flagged on disk are actively negotiated on the wire.
-* **Uncover Runtime Blind Spots:** Detect cryptographic operations executed by short-lived processes or unindexed binaries missed during static scans.
-* **Prioritize PQC Remediation:** Focus post-quantum migration efforts on active, high-exposure cryptographic paths rather than unused dependencies.
-
-## Performance Benchmarking
-
-A preliminary benchmark was performed to evaluate the overhead introduced by the eBPF Uprobe instrumentation.
-
-The benchmark measured the execution time required to generate 100 RSA-2048 keys using OpenSSL. Five runs were performed, and the median execution time was recorded.
-
-| Configuration | Execution Time |
-|---|---:|
-| Baseline (Agent Disabled) | 25.9s |
-| Agent Enabled | 25.8s |
-| Measured Overhead | < 1% |
-
-**Note:** This benchmark covers host-level RSA key generation only. High-throughput TLS benchmarking is still ongoing. The measured difference is within typical OS caching and execution-time variation.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-The current implementation requires:
-
-- Linux kernel 5.15 or later with BTF support.
-- A Kubernetes cluster (K3s is recommended for local testing).
-- `kubectl` configured with access to the target cluster.
-- Python 3 installed on the host running the control plane.
-- OpenSSL 3 for the demonstration workload.
-
-### 1. Deploy the eBPF Agent
-
-Apply the Kubernetes DaemonSet:
+Prerequisites: Linux 5.15+ with BTF, Docker, K3s or another Kubernetes
+distribution, `kubectl`, Python 3.10+, and the build toolchain listed in
+[docs/INSTALL.md](docs/INSTALL.md).
 
 ```bash
-sudo kubectl apply -f daemonset.yaml
-```
+git clone https://github.com/AbdullahNadeem1804/QFense-eBPF-Agent.git
+cd QFense-eBPF-Agent
+git checkout v1.0.0-rc1
 
-Verify that the agent pods are running:
+# 1. build the CO-RE agent (generates vmlinux.h from the running kernel)
+make -C core-agent
 
-```bash
-sudo kubectl get pods -n kube-system -l app=qfense-agent
-```
+# 2. build and import the runtime image
+docker build -t qfense-core:v1.0.0-rc1 core-agent
+docker save qfense-core:v1.0.0-rc1 | \
+  docker run --rm -i --privileged \
+    -v /run/k3s/containerd/containerd.sock:/run/k3s/containerd/containerd.sock \
+    -v /usr/local/bin/k3s:/k3s:ro ubuntu:22.04 \
+    /k3s ctr -a /run/k3s/containerd/containerd.sock -n k8s.io images import -
 
-### 2. Start the Flask Control Plane
+# 3. deploy
+export KUBECONFIG="$HOME/.kube/config"
+kubectl apply -f deploy/phase8/daemonset-v1.0.0-rc1.yaml
+kubectl get pods -n kube-system -l app=qfense-agent
 
-On the host VM, open two separate terminals.
-
-**Terminal 1: Start the dashboard**
-
-```bash
+# 4. create credentials and run the control plane
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python3 web_dashboard.py --init-token
+python3 web_dashboard.py --hash-password
+export QFENSE_INGEST_TOKEN_FILE="$HOME/.qfense/ingest.token"
+export QFENSE_DASHBOARD_PASSWORD_HASH='<hash from above>'
 python3 web_dashboard.py
-```
 
-**Terminal 2: Start the Python bridge**
+# 5. in another terminal, start the bridge
+python3 bridge.py --ingest-token-file "$HOME/.qfense/ingest.token"
 
-```bash
-python3 bridge.py
-```
-
-The bridge consumes the Kubernetes agent logs and forwards parsed events to the Flask control plane.
-
-### 3. Generate a Demonstration Event
-
-Open a third terminal and execute an RSA-2048 key generation operation on the host VM:
-
-```bash
+# 6. generate a workload
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048
 ```
 
-This generates a key and triggers the supported OpenSSL instrumentation.
+Open <http://127.0.0.1:5000>, sign in, and inspect the live event stream and
+`/export-cbom`. The complete 17-step clean-install reproduction, including
+container and multi-library workloads, is in
+[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
 
-Open the following URL to access the dashboard:
+## Documentation
 
-[http://localhost:5000](http://localhost:5000)
+| Document | Contents |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | components, data flow, trust boundaries |
+| [Installation](docs/INSTALL.md) | prerequisites, kernel/BTF checks, clean install |
+| [Build](docs/BUILD.md) | agent, image, reproducible build flags |
+| [Deployment](docs/DEPLOYMENT.md) | Docker, DaemonSet, stable/candidate rollout, rollback |
+| [Configuration](docs/CONFIGURATION.md) | environment variables and CLI flags |
+| [API](docs/API.md) | HTTP endpoints, authentication, payloads, errors |
+| [Event schema](docs/EVENT-SCHEMA.md) | v1.0/v1.1/v1.2 contracts and persistence |
+| [CBOM](docs/CBOM.md) | CycloneDX 1.7 export and honesty rules |
+| [Risk engine](docs/RISK-ENGINE.md) | rules, severity, confidence, recommendations |
+| [Correlation](docs/CORRELATION.md) | static/runtime drift semantics |
+| [Performance](docs/PERFORMANCE.md) | Phase 6A/6B methodology and results |
+| [Compatibility](docs/COMPATIBILITY.md) | library, kernel, architecture matrix |
+| [Security](docs/SECURITY.md) | assumptions, capabilities, threat model |
+| [Limitations](docs/LIMITATIONS.md) | known unsupported and partial cases |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | common failures and diagnostics |
+| [Reproducibility](docs/REPRODUCIBILITY.md) | 17-step clean-checkout demonstration |
+| [Demo and screenshots](docs/DEMO.md) | recording script and evidence checklist |
+| [Paper](docs/paper/QFENSE-TECHNICAL-PAPER.md) | technical paper with references |
+| [Parent integration](docs/PARENT-INTEGRATION.md) | submodule proposal for the QFense suite |
+| [Phase 8 evidence](docs/evidence/PHASE8.md) | final audit, test totals, release status |
 
----
+Phase evidence for the underlying work is indexed in
+[docs/evidence/README.md](docs/evidence/README.md).
 
-## Current Limitations
+## Performance summary
 
-The current implementation has several limitations that are important to consider when evaluating its capabilities.
+Phase 6A (baseline) and Phase 6B (expanded) used paired trials, raw CSVs and a
+pre-registered analysis. Selected validated results:
 
-### 1. Container Library Isolation
+| Workload | Paired cost | Event loss | Notes |
+|---|---:|---:|---|
+| 2,000 × EC P-256 (OpenSSL 3) | +23.5 ms, +54.7% | 0 | densest OpenSSL case |
+| 6,000-event OpenSSL burst | +23.5 ms | 0 | 90k events/s, 1 MiB ring buffer |
+| 1,800 × BoringSSL | +4.8 ms, +27.2% | 0 | dense run |
+| 1,800 × GnuTLS | +8.7 ms, +27.6% | 0 | dense run |
+| 20 × RSA-2048 | −0.14 s (noise) | 0 | key search dominates |
+| three containers, 4,800 events | +9.9 ms, +12.8% | 0 | all events attributed |
+| 204,030 expected events | — | 0 lost; 4 extra Go entry events | open anomaly |
 
-The CO-RE agent currently attaches to the host's OpenSSL library:
+These are short-burst, single-VM results. Relative cost is workload-dependent
+and the RSA negative median is noise, not a speed-up. Full tables, raw data and
+threats to validity are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md) and
+[docs/evidence/PHASE6A.md](docs/evidence/PHASE6A.md) /
+[docs/evidence/PHASE6B.md](docs/evidence/PHASE6B.md).
 
-```text
-/host/lib/x86_64-linux-gnu/libcrypto.so.3
+## Security posture
+
+The Phase 7 candidate removes `privileged: true`, `hostNetwork`, the writable
+root filesystem, the default service-account token and all capabilities except
+`BPF, PERFMON, SYS_ADMIN, SYS_PTRACE, DAC_OVERRIDE, DAC_READ_SEARCH`. The
+container still runs as root internally because this kernel rejects
+`bpf_object__probe_loading()` and host `perf_event_open()` for a non-root UID
+even with the same capabilities. The dashboard and ingest path are
+authenticated, CSRF-protected and bounded; secrets are 0600; the spool is 0700.
+
+Read [docs/SECURITY.md](docs/SECURITY.md) before deploying. The release does
+**not** claim production hardening, mTLS, image signing or multi-tenant
+isolation.
+
+## Known limitations
+
+- x86_64 Linux only; other architectures are not validated.
+- OpenSSL algorithm state is process-keyed, so concurrent generation of
+  different algorithms in one process can cross-contaminate the name.
+- Go uses entry probes only; no success/failure outcome is available.
+- Static-linked C crypto, NSS and stripped Go binaries are not supported.
+- `namespace` and `pod_name` remain `UNRESOLVED` for host events; container
+  identity is resolved from the event-time cgroup.
+- Ring-buffer drops remain silent if they occur; loss is measured against
+  expected workloads in the benchmarks.
+- A rare extra Go ECDSA entry event is not root-caused.
+- The dashboard uses Flask's development server; place it behind TLS and a
+  production WSGI server for any shared deployment.
+- No OS-layer container image CVE scan was performed in the validated
+  environment; Python dependencies were audited with `pip-audit`.
+
+The complete list, including accepted risks and future work, is in
+[docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+## Release
+
+- Version: `v1.0.0-rc1`
+- Branch: `phase8-release`
+- Release notes: [docs/RELEASE-NOTES-v1.0.0-rc1.md](docs/RELEASE-NOTES-v1.0.0-rc1.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Evidence index: [docs/evidence/README.md](docs/evidence/README.md)
+
+No artifact is pushed to GitHub or published automatically. The tag is created
+only after the Phase 8 acceptance tests pass.
+
+## Citation
+
+```bibtex
+@misc{qfense2026,
+  author       = {Nadeem, Abdullah},
+  title        = {QFense: Runtime Cryptographic Observability and Post-Quantum
+                  Readiness Evidence for Linux and Kubernetes},
+  year         = {2026},
+  version      = {v1.0.0-rc1},
+  howpublished = {Open-source research release},
+  url          = {https://github.com/AbdullahNadeem1804/QFense-eBPF-Agent}
+}
 ```
-
-OpenSSL operations executed inside a pod using its own isolated library are not currently guaranteed to be intercepted.
-
-Dynamic library discovery and `openat` syscall tracking are planned to address this limitation.
-
-### 2. Cryptographic Library Support
-
-Currently, instrumentation is implemented for OpenSSL 3.
-
-The following libraries are not yet supported:
-
-- BoringSSL
-- GnuTLS
-- NSS
-
-### 3. Privileged Execution
-
-The Kubernetes agent currently requires:
-
-- `hostPID: true`
-- Privileged container access
-
-These permissions are used for the current eBPF instrumentation approach and should be reviewed before deploying the agent in production environments.
-
-### 4. Production Hardening
-
-The current implementation is primarily intended for development, experimentation, and evaluation.
-
-The following production-hardening components are not yet complete:
-
-- Mutual TLS (mTLS) between the bridge and dashboard.
-- Fine-grained Kubernetes RBAC.
-- Container image signing and verification.
-- Additional security controls for multi-node deployments.
-
----
-
-## Roadmap
-
-### Completed
-
-- [x] eBPF Uprobes on OpenSSL 3 (`libcrypto.so`)
-- [x] Context vs. Keygen semantic distinction
-- [x] CycloneDX 1.7 CBOM generation
-- [x] Kubernetes DaemonSet deployment
-- [x] CO-RE migration using libbpf
-- [x] Evidence-aware risk engine
-- [x] Python-based Kubernetes log bridge
-- [x] Flask dashboard with SSE event streaming
-- [x] Process and container attribution
-
-### Planned
-
-- [ ] In-container dynamic library discovery (`openat` tracking)
-- [ ] Envoy / GnuTLS memory-hook support
-- [ ] Centralized multi-node control plane (PostgreSQL/gRPC)
-
----
-
-## Project Structure
-
-```text
-QFense-eBPF-Agent/
-├── assets/
-│   ├── kubernetes-pipeline.png
-│   └── cbom-output.png
-├── core-agent/
-│   ├── Makefile
-│   └── Dockerfile
-├── templates/
-│   └── Flask HTML/JS templates
-├── bridge.py
-├── daemonset.yaml
-├── web_dashboard.py
-└── README.md
-```
-
----
-
-## Contributing
-
-Contributions, experiments, and bug reports are welcome.
-
-Before submitting a pull request:
-
-1. Test changes on a supported Linux environment.
-2. Document any kernel or OpenSSL compatibility requirements.
-3. Update the documentation when behavior changes.
-4. Include relevant test results for changes affecting event collection or risk classification.
-5. Keep changes consistent with the existing architecture.
-
----
 
 ## License
 
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
+MIT. See [LICENSE](LICENSE).

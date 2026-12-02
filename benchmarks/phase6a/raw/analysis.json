@@ -1,0 +1,2174 @@
+{
+  "environment": {
+    "uname": "Linux qfense 5.15.0-203-generic #213-Ubuntu SMP Fri Oct 23 13:21:06 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "logical_cpus": 6,
+    "openssl": "OpenSSL 3.0.2 15 Mar 2022 (Library: OpenSSL 3.0.2 15 Mar 2022)\nbuilt on: Thu Sep 17 14:36:24 2026 UTC\nplatform: debian-amd64\noptions:  bn(64,64)\ncompiler: gcc -fPIC -pthread -m64 -Wa,--noexecstack -Wall -Wa,--noexecstack -g -O2 -ffile-prefix-map=/build/openssl-cuB713/openssl-3.0.2=. -flto=auto -ffat-lto-objects -flto=auto -ffat-lto-objects -fstack-protector-strong -Wformat -Werror=format-security -DOPENSSL_TLS_SECURITY_LEVEL=2 -DOPENSSL_USE_NODELETE -DL_ENDIAN -DOPENSSL_PIC -DOPENSSL_BUILDING_OPENSSL -DNDEBUG -Wdate-time -D_FORTIFY_SOURCE=2\nOPENSSLDIR: \"/usr/lib/ssl\"\nENGINESDIR: \"/usr/lib/x86_64-linux-gnu/engines-3\"\nMODULESDIR: \"/usr/lib/x86_64-linux-gnu/ossl-modules\"\nSeeding source: os-specific\nCPUINFO: OPENSSL_ia32cap=0xfffa32035f8bffff:0x184007a4219c27ab",
+    "k3s": "k3s version v1.37.2+k3s1 (f6973cb8)\ngo version go1.26.10"
+  },
+  "trial_rows": 140,
+  "event_rows": 70000,
+  "workloads": {
+    "concurrent_rsa": {
+      "modes": {
+        "baseline": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 2.211269,
+            "median": 2.176573,
+            "stdev": 0.189644,
+            "min": 1.874336,
+            "max": 2.486956,
+            "p95": 2.467666
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 7.723212,
+            "median": 7.627723,
+            "stdev": 0.72436,
+            "min": 6.703766,
+            "max": 9.016231,
+            "p95": 8.843395
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.007746,
+            "median": 0.006868,
+            "stdev": 0.005084,
+            "min": 0.002405,
+            "max": 0.016069,
+            "p95": 0.016044
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 7.730958,
+            "median": 7.636933,
+            "stdev": 0.723708,
+            "min": 6.710919,
+            "max": 9.027482,
+            "p95": 8.850859
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 23928.0,
+            "median": 23816.0,
+            "stdev": 169.265078,
+            "min": 23816.0,
+            "max": 24228.0,
+            "p95": 24228.0
+          },
+          "agent_cpu_s": {
+            "count": 0
+          },
+          "agent_rss_kb": {
+            "count": 0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 120.0,
+            "median": 120.0,
+            "stdev": 0.0,
+            "min": 120.0,
+            "max": 120.0,
+            "p95": 120.0
+          }
+        },
+        "agent": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 2.275334,
+            "median": 2.173254,
+            "stdev": 0.412235,
+            "min": 1.86016,
+            "max": 3.292024,
+            "p95": 2.979928
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 8.026099,
+            "median": 8.076528,
+            "stdev": 0.867525,
+            "min": 6.674194,
+            "max": 9.819238,
+            "p95": 9.260766
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.010205,
+            "median": 0.011268,
+            "stdev": 0.006212,
+            "min": 0.0,
+            "max": 0.019271,
+            "p95": 0.017815
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 8.036303,
+            "median": 8.088113,
+            "stdev": 0.866402,
+            "min": 6.693465,
+            "max": 9.835274,
+            "p95": 9.269586
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 23886.8,
+            "median": 23816.0,
+            "stdev": 134.753108,
+            "min": 23816.0,
+            "max": 24228.0,
+            "p95": 24109.2
+          },
+          "agent_cpu_s": {
+            "count": 10,
+            "mean": 0.028,
+            "median": 0.03,
+            "stdev": 0.006325,
+            "min": 0.02,
+            "max": 0.04,
+            "p95": 0.0355
+          },
+          "agent_rss_kb": {
+            "count": 10,
+            "mean": 4026.8,
+            "median": 4018.0,
+            "stdev": 59.21111,
+            "min": 3952.0,
+            "max": 4116.0,
+            "p95": 4105.2
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 120.0,
+            "median": 120.0,
+            "stdev": 0.0,
+            "min": 120.0,
+            "max": 120.0,
+            "p95": 120.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 120.0,
+            "median": 120.0,
+            "stdev": 0.0,
+            "min": 120.0,
+            "max": 120.0,
+            "p95": 120.0
+          },
+          "expected_events_total": 1200,
+          "observed_events_total": 1200,
+          "event_loss_total": 0,
+          "event_loss_rate": 0.0,
+          "event_throughput_per_s": {
+            "count": 10,
+            "mean": 54.0291,
+            "median": 55.218,
+            "stdev": 8.049156,
+            "min": 36.452,
+            "max": 64.511,
+            "p95": 63.60785
+          },
+          "event_latency_ms": {
+            "count": 1200,
+            "mean": 0.830124,
+            "median": 0.589933,
+            "stdev": 1.521094,
+            "min": 0.186716,
+            "max": 12.664412,
+            "p95": 0.84722
+          },
+          "event_latency_p50_ms": 0.589933,
+          "event_latency_p95_ms": 0.84722,
+          "event_latency_p99_ms": 10.629232,
+          "negative_latencies": 0
+        }
+      },
+      "paired": {
+        "pairs": 10,
+        "delta_s": {
+          "count": 10,
+          "mean": 0.064065,
+          "median": 0.038302,
+          "stdev": 0.470358,
+          "min": -0.524215,
+          "max": 1.177742,
+          "p95": 0.790107
+        },
+        "overhead_ratio": {
+          "count": 10,
+          "mean": 0.036948,
+          "median": 0.018126,
+          "stdev": 0.215069,
+          "min": -0.214483,
+          "max": 0.557041,
+          "p95": 0.368748
+        },
+        "overhead_percent": {
+          "count": 10,
+          "mean": 3.694753,
+          "median": 1.812577,
+          "stdev": 21.50689,
+          "min": -21.448274,
+          "max": 55.704107,
+          "p95": 36.87477
+        },
+        "pairs_detail": [
+          {
+            "pair": 1,
+            "baseline_s": 2.219088,
+            "agent_s": 1.86016,
+            "delta_s": -0.358928,
+            "overhead_percent": -16.174571
+          },
+          {
+            "pair": 2,
+            "baseline_s": 2.486956,
+            "agent_s": 2.190017,
+            "delta_s": -0.296939,
+            "overhead_percent": -11.939861
+          },
+          {
+            "pair": 3,
+            "baseline_s": 2.105529,
+            "agent_s": 2.161531,
+            "delta_s": 0.056002,
+            "overhead_percent": 2.659761
+          },
+          {
+            "pair": 4,
+            "baseline_s": 2.114282,
+            "agent_s": 3.292024,
+            "delta_s": 1.177742,
+            "overhead_percent": 55.704107
+          },
+          {
+            "pair": 5,
+            "baseline_s": 2.380826,
+            "agent_s": 2.331886,
+            "delta_s": -0.04894,
+            "overhead_percent": -2.055597
+          },
+          {
+            "pair": 6,
+            "baseline_s": 2.071378,
+            "agent_s": 2.184977,
+            "delta_s": 0.113599,
+            "overhead_percent": 5.484218
+          },
+          {
+            "pair": 7,
+            "baseline_s": 2.282146,
+            "agent_s": 2.598478,
+            "delta_s": 0.316331,
+            "overhead_percent": 13.861137
+          },
+          {
+            "pair": 8,
+            "baseline_s": 2.134057,
+            "agent_s": 2.154659,
+            "delta_s": 0.020602,
+            "overhead_percent": 0.965393
+          },
+          {
+            "pair": 9,
+            "baseline_s": 1.874336,
+            "agent_s": 2.059731,
+            "delta_s": 0.185395,
+            "overhead_percent": 9.891218
+          },
+          {
+            "pair": 10,
+            "baseline_s": 2.444089,
+            "agent_s": 1.919874,
+            "delta_s": -0.524215,
+            "overhead_percent": -21.448274
+          }
+        ]
+      }
+    },
+    "container_rsa": {
+      "modes": {
+        "baseline": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 2.612522,
+            "median": 2.56253,
+            "stdev": 0.206473,
+            "min": 2.369202,
+            "max": 2.966567,
+            "p95": 2.925873
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 2.610558,
+            "median": 2.562076,
+            "stdev": 0.205782,
+            "min": 2.369053,
+            "max": 2.965388,
+            "p95": 2.923311
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.00174,
+            "median": 0.0,
+            "stdev": 0.002687,
+            "min": 0.0,
+            "max": 0.006998,
+            "p95": 0.006285
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 2.612299,
+            "median": 2.562076,
+            "stdev": 0.206449,
+            "min": 2.369053,
+            "max": 2.966379,
+            "p95": 2.925657
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 9623.2,
+            "median": 9684.0,
+            "stdev": 199.918205,
+            "min": 9288.0,
+            "max": 9824.0,
+            "p95": 9815.0
+          },
+          "agent_cpu_s": {
+            "count": 0
+          },
+          "agent_rss_kb": {
+            "count": 0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 60.0,
+            "median": 60.0,
+            "stdev": 0.0,
+            "min": 60.0,
+            "max": 60.0,
+            "p95": 60.0
+          }
+        },
+        "agent": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 2.795212,
+            "median": 2.736899,
+            "stdev": 0.373989,
+            "min": 2.280905,
+            "max": 3.281657,
+            "p95": 3.240136
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 2.793163,
+            "median": 2.733347,
+            "stdev": 0.374007,
+            "min": 2.279169,
+            "max": 3.28159,
+            "p95": 3.239547
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.001889,
+            "median": 0.000511,
+            "stdev": 0.002565,
+            "min": 0.0,
+            "max": 0.006657,
+            "p95": 0.006157
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 2.795053,
+            "median": 2.736675,
+            "stdev": 0.373952,
+            "min": 2.280838,
+            "max": 3.28159,
+            "p95": 3.240007
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 9534.4,
+            "median": 9422.0,
+            "stdev": 221.896472,
+            "min": 9284.0,
+            "max": 9836.0,
+            "p95": 9832.4
+          },
+          "agent_cpu_s": {
+            "count": 10,
+            "mean": 0.016,
+            "median": 0.015,
+            "stdev": 0.006992,
+            "min": 0.01,
+            "max": 0.03,
+            "p95": 0.0255
+          },
+          "agent_rss_kb": {
+            "count": 10,
+            "mean": 4114.8,
+            "median": 4104.0,
+            "stdev": 75.449468,
+            "min": 3992.0,
+            "max": 4252.0,
+            "p95": 4216.0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 60.0,
+            "median": 60.0,
+            "stdev": 0.0,
+            "min": 60.0,
+            "max": 60.0,
+            "p95": 60.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 60.0,
+            "median": 60.0,
+            "stdev": 0.0,
+            "min": 60.0,
+            "max": 60.0,
+            "p95": 60.0
+          },
+          "expected_events_total": 600,
+          "observed_events_total": 600,
+          "event_loss_total": 0,
+          "event_loss_rate": 0.0,
+          "event_throughput_per_s": {
+            "count": 10,
+            "mean": 21.821,
+            "median": 21.9505,
+            "stdev": 2.968278,
+            "min": 18.283,
+            "max": 26.305,
+            "p95": 26.10025
+          },
+          "event_latency_ms": {
+            "count": 600,
+            "mean": 0.586345,
+            "median": 0.543578,
+            "stdev": 0.452132,
+            "min": 0.200491,
+            "max": 6.630019,
+            "p95": 0.79786
+          },
+          "event_latency_p50_ms": 0.543578,
+          "event_latency_p95_ms": 0.79786,
+          "event_latency_p99_ms": 1.392287,
+          "negative_latencies": 0
+        }
+      },
+      "paired": {
+        "pairs": 10,
+        "delta_s": {
+          "count": 10,
+          "mean": 0.18269,
+          "median": 0.149801,
+          "stdev": 0.407619,
+          "min": -0.350249,
+          "max": 0.808511,
+          "p95": 0.773976
+        },
+        "overhead_ratio": {
+          "count": 10,
+          "mean": 0.075111,
+          "median": 0.056184,
+          "stdev": 0.164098,
+          "min": -0.121778,
+          "max": 0.341259,
+          "p95": 0.326605
+        },
+        "overhead_percent": {
+          "count": 10,
+          "mean": 7.511103,
+          "median": 5.618355,
+          "stdev": 16.409779,
+          "min": -12.177761,
+          "max": 34.125862,
+          "p95": 32.660541
+        },
+        "pairs_detail": [
+          {
+            "pair": 1,
+            "baseline_s": 2.574895,
+            "agent_s": 2.599408,
+            "delta_s": 0.024512,
+            "overhead_percent": 0.951966
+          },
+          {
+            "pair": 2,
+            "baseline_s": 2.876135,
+            "agent_s": 2.525887,
+            "delta_s": -0.350249,
+            "overhead_percent": -12.177761
+          },
+          {
+            "pair": 3,
+            "baseline_s": 2.550164,
+            "agent_s": 2.32109,
+            "delta_s": -0.229075,
+            "overhead_percent": -8.982746
+          },
+          {
+            "pair": 4,
+            "baseline_s": 2.441056,
+            "agent_s": 2.638831,
+            "delta_s": 0.197775,
+            "overhead_percent": 8.102026
+          },
+          {
+            "pair": 5,
+            "baseline_s": 2.966567,
+            "agent_s": 3.189387,
+            "delta_s": 0.222821,
+            "overhead_percent": 7.511068
+          },
+          {
+            "pair": 6,
+            "baseline_s": 2.73314,
+            "agent_s": 2.834967,
+            "delta_s": 0.101827,
+            "overhead_percent": 3.725643
+          },
+          {
+            "pair": 7,
+            "baseline_s": 2.725796,
+            "agent_s": 3.281657,
+            "delta_s": 0.555861,
+            "overhead_percent": 20.392617
+          },
+          {
+            "pair": 8,
+            "baseline_s": 2.517756,
+            "agent_s": 2.280905,
+            "delta_s": -0.236851,
+            "overhead_percent": -9.40724
+          },
+          {
+            "pair": 9,
+            "baseline_s": 2.370509,
+            "agent_s": 3.102275,
+            "delta_s": 0.731766,
+            "overhead_percent": 30.869592
+          },
+          {
+            "pair": 10,
+            "baseline_s": 2.369202,
+            "agent_s": 3.177713,
+            "delta_s": 0.808511,
+            "overhead_percent": 34.125862
+          }
+        ]
+      }
+    },
+    "ec_p256": {
+      "modes": {
+        "baseline": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 0.005536,
+            "median": 0.005427,
+            "stdev": 0.000282,
+            "min": 0.005162,
+            "max": 0.005964,
+            "p95": 0.005957
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 0.004986,
+            "median": 0.005363,
+            "stdev": 0.001082,
+            "min": 0.00246,
+            "max": 0.005972,
+            "p95": 0.005867
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.000556,
+            "median": 0.0,
+            "stdev": 0.00122,
+            "min": 0.0,
+            "max": 0.003496,
+            "p95": 0.002852
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 0.005542,
+            "median": 0.005435,
+            "stdev": 0.000283,
+            "min": 0.005168,
+            "max": 0.005972,
+            "p95": 0.005965
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 20244.4,
+            "median": 20382.0,
+            "stdev": 2053.9094,
+            "min": 17172.0,
+            "max": 23116.0,
+            "p95": 22810.0
+          },
+          "agent_cpu_s": {
+            "count": 0
+          },
+          "agent_rss_kb": {
+            "count": 0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 600.0,
+            "median": 600.0,
+            "stdev": 0.0,
+            "min": 600.0,
+            "max": 600.0,
+            "p95": 600.0
+          }
+        },
+        "agent": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 0.006934,
+            "median": 0.006825,
+            "stdev": 0.000396,
+            "min": 0.00656,
+            "max": 0.00778,
+            "p95": 0.007588
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 0.005506,
+            "median": 0.006621,
+            "stdev": 0.002519,
+            "min": 0.0,
+            "max": 0.007785,
+            "p95": 0.007592
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.001433,
+            "median": 0.0,
+            "stdev": 0.002429,
+            "min": 0.0,
+            "max": 0.006635,
+            "p95": 0.005431
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 0.006939,
+            "median": 0.00683,
+            "stdev": 0.000396,
+            "min": 0.006564,
+            "max": 0.007785,
+            "p95": 0.007592
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 19871.6,
+            "median": 20042.0,
+            "stdev": 2343.014924,
+            "min": 15852.0,
+            "max": 23116.0,
+            "p95": 22810.0
+          },
+          "agent_cpu_s": {
+            "count": 10,
+            "mean": 0.009,
+            "median": 0.01,
+            "stdev": 0.005676,
+            "min": 0.0,
+            "max": 0.02,
+            "p95": 0.0155
+          },
+          "agent_rss_kb": {
+            "count": 10,
+            "mean": 4003.2,
+            "median": 4000.0,
+            "stdev": 66.900922,
+            "min": 3912.0,
+            "max": 4104.0,
+            "p95": 4093.2
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 600.0,
+            "median": 600.0,
+            "stdev": 0.0,
+            "min": 600.0,
+            "max": 600.0,
+            "p95": 600.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 600.0,
+            "median": 600.0,
+            "stdev": 0.0,
+            "min": 600.0,
+            "max": 600.0,
+            "p95": 600.0
+          },
+          "expected_events_total": 6000,
+          "observed_events_total": 6000,
+          "event_loss_total": 0,
+          "event_loss_rate": 0.0,
+          "event_throughput_per_s": {
+            "count": 10,
+            "mean": 86769.7102,
+            "median": 87916.394,
+            "stdev": 4710.023873,
+            "min": 77117.631,
+            "max": 91458.535,
+            "p95": 91158.1726
+          },
+          "event_latency_ms": {
+            "count": 6000,
+            "mean": 22.714662,
+            "median": 22.36094,
+            "stdev": 13.248559,
+            "min": 0.150074,
+            "max": 48.381917,
+            "p95": 43.588756
+          },
+          "event_latency_p50_ms": 22.36094,
+          "event_latency_p95_ms": 43.588756,
+          "event_latency_p99_ms": 46.043825,
+          "negative_latencies": 0
+        }
+      },
+      "paired": {
+        "pairs": 10,
+        "delta_s": {
+          "count": 10,
+          "mean": 0.001398,
+          "median": 0.001301,
+          "stdev": 0.000454,
+          "min": 0.000597,
+          "max": 0.001998,
+          "p95": 0.00199
+        },
+        "overhead_ratio": {
+          "count": 10,
+          "mean": 0.255077,
+          "median": 0.243723,
+          "stdev": 0.088109,
+          "min": 0.10004,
+          "max": 0.386942,
+          "p95": 0.378779
+        },
+        "overhead_percent": {
+          "count": 10,
+          "mean": 25.507671,
+          "median": 24.372295,
+          "stdev": 8.810924,
+          "min": 10.004013,
+          "max": 38.694203,
+          "p95": 37.87789
+        },
+        "pairs_detail": [
+          {
+            "pair": 1,
+            "baseline_s": 0.005363,
+            "agent_s": 0.006631,
+            "delta_s": 0.001269,
+            "overhead_percent": 23.656218
+          },
+          {
+            "pair": 2,
+            "baseline_s": 0.005964,
+            "agent_s": 0.00656,
+            "delta_s": 0.000597,
+            "overhead_percent": 10.004013
+          },
+          {
+            "pair": 3,
+            "baseline_s": 0.005162,
+            "agent_s": 0.00716,
+            "delta_s": 0.001998,
+            "overhead_percent": 38.694203
+          },
+          {
+            "pair": 4,
+            "baseline_s": 0.005371,
+            "agent_s": 0.007352,
+            "delta_s": 0.001981,
+            "overhead_percent": 36.880175
+          },
+          {
+            "pair": 5,
+            "baseline_s": 0.005949,
+            "agent_s": 0.00778,
+            "delta_s": 0.001831,
+            "overhead_percent": 30.774638
+          },
+          {
+            "pair": 6,
+            "baseline_s": 0.005482,
+            "agent_s": 0.00676,
+            "delta_s": 0.001277,
+            "overhead_percent": 23.302972
+          },
+          {
+            "pair": 7,
+            "baseline_s": 0.005354,
+            "agent_s": 0.006891,
+            "delta_s": 0.001537,
+            "overhead_percent": 28.705518
+          },
+          {
+            "pair": 8,
+            "baseline_s": 0.005697,
+            "agent_s": 0.006974,
+            "delta_s": 0.001277,
+            "overhead_percent": 22.420082
+          },
+          {
+            "pair": 9,
+            "baseline_s": 0.005283,
+            "agent_s": 0.006609,
+            "delta_s": 0.001325,
+            "overhead_percent": 25.088371
+          },
+          {
+            "pair": 10,
+            "baseline_s": 0.005733,
+            "agent_s": 0.006624,
+            "delta_s": 0.000891,
+            "overhead_percent": 15.550523
+          }
+        ]
+      }
+    },
+    "high_volume_ec": {
+      "modes": {
+        "baseline": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 0.042095,
+            "median": 0.041966,
+            "stdev": 0.000594,
+            "min": 0.041139,
+            "max": 0.043059,
+            "p95": 0.042881
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 0.040733,
+            "median": 0.040697,
+            "stdev": 0.001385,
+            "min": 0.03802,
+            "max": 0.042563,
+            "p95": 0.042307
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.001367,
+            "median": 0.000958,
+            "stdev": 0.001528,
+            "min": 0.0,
+            "max": 0.003932,
+            "p95": 0.003451
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 0.0421,
+            "median": 0.041973,
+            "stdev": 0.000593,
+            "min": 0.04114,
+            "max": 0.043066,
+            "p95": 0.042885
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 67489.2,
+            "median": 67100.0,
+            "stdev": 23656.010224,
+            "min": 24228.0,
+            "max": 97660.0,
+            "p95": 97660.0
+          },
+          "agent_cpu_s": {
+            "count": 0
+          },
+          "agent_rss_kb": {
+            "count": 0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 6000.0,
+            "median": 6000.0,
+            "stdev": 0.0,
+            "min": 6000.0,
+            "max": 6000.0,
+            "p95": 6000.0
+          }
+        },
+        "agent": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 0.062771,
+            "median": 0.062931,
+            "stdev": 0.00121,
+            "min": 0.060861,
+            "max": 0.064559,
+            "p95": 0.06422
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 0.051198,
+            "median": 0.050632,
+            "stdev": 0.004904,
+            "min": 0.046606,
+            "max": 0.063674,
+            "p95": 0.059155
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.011475,
+            "median": 0.012032,
+            "stdev": 0.004812,
+            "min": 0.0,
+            "max": 0.016155,
+            "p95": 0.016114
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 0.062673,
+            "median": 0.062937,
+            "stdev": 0.001109,
+            "min": 0.060813,
+            "max": 0.063885,
+            "p95": 0.06379
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 65453.2,
+            "median": 67100.0,
+            "stdev": 23377.173296,
+            "min": 24228.0,
+            "max": 97660.0,
+            "p95": 94600.0
+          },
+          "agent_cpu_s": {
+            "count": 10,
+            "mean": 0.064,
+            "median": 0.06,
+            "stdev": 0.005164,
+            "min": 0.06,
+            "max": 0.07,
+            "p95": 0.07
+          },
+          "agent_rss_kb": {
+            "count": 10,
+            "mean": 4082.4,
+            "median": 4070.0,
+            "stdev": 96.299533,
+            "min": 3920.0,
+            "max": 4208.0,
+            "p95": 4206.2
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 6000.0,
+            "median": 6000.0,
+            "stdev": 0.0,
+            "min": 6000.0,
+            "max": 6000.0,
+            "p95": 6000.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 6000.0,
+            "median": 6000.0,
+            "stdev": 0.0,
+            "min": 6000.0,
+            "max": 6000.0,
+            "p95": 6000.0
+          },
+          "expected_events_total": 60000,
+          "observed_events_total": 60000,
+          "event_loss_total": 0,
+          "event_loss_rate": 0.0,
+          "event_throughput_per_s": {
+            "count": 10,
+            "mean": 95616.9222,
+            "median": 95349.6965,
+            "stdev": 1848.782345,
+            "min": 92938.184,
+            "max": 98585.388,
+            "p95": 98190.35595
+          },
+          "event_latency_ms": {
+            "count": 60000,
+            "mean": 233.945108,
+            "median": 234.966743,
+            "stdev": 133.478799,
+            "min": 0.171051,
+            "max": 477.074225,
+            "p95": 440.724878
+          },
+          "event_latency_p50_ms": 234.966743,
+          "event_latency_p95_ms": 440.724878,
+          "event_latency_p99_ms": 460.38891,
+          "negative_latencies": 0
+        }
+      },
+      "paired": {
+        "pairs": 10,
+        "delta_s": {
+          "count": 10,
+          "mean": 0.020676,
+          "median": 0.020931,
+          "stdev": 0.001613,
+          "min": 0.018297,
+          "max": 0.022751,
+          "p95": 0.022713
+        },
+        "overhead_ratio": {
+          "count": 10,
+          "mean": 0.491648,
+          "median": 0.498474,
+          "stdev": 0.043793,
+          "min": 0.429884,
+          "max": 0.550987,
+          "p95": 0.547924
+        },
+        "overhead_percent": {
+          "count": 10,
+          "mean": 49.164782,
+          "median": 49.847433,
+          "stdev": 4.379342,
+          "min": 42.988436,
+          "max": 55.098732,
+          "p95": 54.792412
+        },
+        "pairs_detail": [
+          {
+            "pair": 1,
+            "baseline_s": 0.041799,
+            "agent_s": 0.062365,
+            "delta_s": 0.020565,
+            "overhead_percent": 49.200199
+          },
+          {
+            "pair": 2,
+            "baseline_s": 0.041989,
+            "agent_s": 0.063498,
+            "delta_s": 0.021509,
+            "overhead_percent": 51.225349
+          },
+          {
+            "pair": 3,
+            "baseline_s": 0.04146,
+            "agent_s": 0.062239,
+            "delta_s": 0.020779,
+            "overhead_percent": 50.117048
+          },
+          {
+            "pair": 4,
+            "baseline_s": 0.042526,
+            "agent_s": 0.06361,
+            "delta_s": 0.021084,
+            "overhead_percent": 49.577817
+          },
+          {
+            "pair": 5,
+            "baseline_s": 0.041808,
+            "agent_s": 0.064559,
+            "delta_s": 0.022751,
+            "overhead_percent": 54.41802
+          },
+          {
+            "pair": 6,
+            "baseline_s": 0.042663,
+            "agent_s": 0.061408,
+            "delta_s": 0.018744,
+            "overhead_percent": 43.935142
+          },
+          {
+            "pair": 7,
+            "baseline_s": 0.042564,
+            "agent_s": 0.060861,
+            "delta_s": 0.018297,
+            "overhead_percent": 42.988436
+          },
+          {
+            "pair": 8,
+            "baseline_s": 0.043059,
+            "agent_s": 0.061762,
+            "delta_s": 0.018704,
+            "overhead_percent": 43.437346
+          },
+          {
+            "pair": 9,
+            "baseline_s": 0.041139,
+            "agent_s": 0.063806,
+            "delta_s": 0.022667,
+            "overhead_percent": 55.098732
+          },
+          {
+            "pair": 10,
+            "baseline_s": 0.041943,
+            "agent_s": 0.063607,
+            "delta_s": 0.021664,
+            "overhead_percent": 51.649731
+          }
+        ]
+      }
+    },
+    "openssl_sha256": {
+      "modes": {
+        "baseline": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 0.108921,
+            "median": 0.106495,
+            "stdev": 0.005972,
+            "min": 0.105478,
+            "max": 0.123847,
+            "p95": 0.119939
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 0.1082,
+            "median": 0.106492,
+            "stdev": 0.005761,
+            "min": 0.102977,
+            "max": 0.123538,
+            "p95": 0.117966
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.000692,
+            "median": 0.0,
+            "stdev": 0.001481,
+            "min": 0.0,
+            "max": 0.004011,
+            "p95": 0.003514
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 0.108892,
+            "median": 0.106492,
+            "stdev": 0.005886,
+            "min": 0.105485,
+            "max": 0.123538,
+            "p95": 0.119771
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 23816.0,
+            "median": 23816.0,
+            "stdev": 0.0,
+            "min": 23816.0,
+            "max": 23816.0,
+            "p95": 23816.0
+          },
+          "agent_cpu_s": {
+            "count": 0
+          },
+          "agent_rss_kb": {
+            "count": 0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          }
+        },
+        "agent": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 0.111312,
+            "median": 0.108961,
+            "stdev": 0.009248,
+            "min": 0.104886,
+            "max": 0.137023,
+            "p95": 0.125665
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 0.11058,
+            "median": 0.108177,
+            "stdev": 0.009658,
+            "min": 0.102409,
+            "max": 0.137032,
+            "p95": 0.12566
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.000721,
+            "median": 0.0,
+            "stdev": 0.00153,
+            "min": 0.0,
+            "max": 0.003963,
+            "p95": 0.003643
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 0.111301,
+            "median": 0.108922,
+            "stdev": 0.009253,
+            "min": 0.104876,
+            "max": 0.137032,
+            "p95": 0.12566
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 23816.0,
+            "median": 23816.0,
+            "stdev": 0.0,
+            "min": 23816.0,
+            "max": 23816.0,
+            "p95": 23816.0
+          },
+          "agent_cpu_s": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "agent_rss_kb": {
+            "count": 10,
+            "mean": 3995.6,
+            "median": 3994.0,
+            "stdev": 62.4948,
+            "min": 3912.0,
+            "max": 4080.0,
+            "p95": 4080.0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "expected_events_total": 0,
+          "observed_events_total": 0,
+          "event_loss_total": 0,
+          "event_loss_rate": 0.0,
+          "event_throughput_per_s": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "event_latency_ms": {
+            "count": 0
+          },
+          "event_latency_p50_ms": null,
+          "event_latency_p95_ms": null,
+          "event_latency_p99_ms": null,
+          "negative_latencies": 0
+        }
+      },
+      "paired": {
+        "pairs": 10,
+        "delta_s": {
+          "count": 10,
+          "mean": 0.002391,
+          "median": 0.002091,
+          "stdev": 0.004487,
+          "min": -0.003378,
+          "max": 0.013176,
+          "p95": 0.009105
+        },
+        "overhead_ratio": {
+          "count": 10,
+          "mean": 0.021022,
+          "median": 0.01958,
+          "stdev": 0.037267,
+          "min": -0.029333,
+          "max": 0.10639,
+          "p95": 0.076065
+        },
+        "overhead_percent": {
+          "count": 10,
+          "mean": 2.102223,
+          "median": 1.958022,
+          "stdev": 3.726683,
+          "min": -2.933325,
+          "max": 10.63897,
+          "p95": 7.60645
+        },
+        "pairs_detail": [
+          {
+            "pair": 1,
+            "baseline_s": 0.105478,
+            "agent_s": 0.108705,
+            "delta_s": 0.003227,
+            "overhead_percent": 3.05925
+          },
+          {
+            "pair": 2,
+            "baseline_s": 0.106932,
+            "agent_s": 0.104886,
+            "delta_s": -0.002047,
+            "overhead_percent": -1.913869
+          },
+          {
+            "pair": 3,
+            "baseline_s": 0.106058,
+            "agent_s": 0.107411,
+            "delta_s": 0.001353,
+            "overhead_percent": 1.275699
+          },
+          {
+            "pair": 4,
+            "baseline_s": 0.10713,
+            "agent_s": 0.109958,
+            "delta_s": 0.002829,
+            "overhead_percent": 2.640345
+          },
+          {
+            "pair": 5,
+            "baseline_s": 0.10713,
+            "agent_s": 0.107741,
+            "delta_s": 0.000611,
+            "overhead_percent": 0.570495
+          },
+          {
+            "pair": 6,
+            "baseline_s": 0.105899,
+            "agent_s": 0.109217,
+            "delta_s": 0.003317,
+            "overhead_percent": 3.132605
+          },
+          {
+            "pair": 7,
+            "baseline_s": 0.105893,
+            "agent_s": 0.110023,
+            "delta_s": 0.00413,
+            "overhead_percent": 3.900037
+          },
+          {
+            "pair": 8,
+            "baseline_s": 0.10568,
+            "agent_s": 0.106369,
+            "delta_s": 0.000689,
+            "overhead_percent": 0.65202
+          },
+          {
+            "pair": 9,
+            "baseline_s": 0.115161,
+            "agent_s": 0.111783,
+            "delta_s": -0.003378,
+            "overhead_percent": -2.933325
+          },
+          {
+            "pair": 10,
+            "baseline_s": 0.123847,
+            "agent_s": 0.137023,
+            "delta_s": 0.013176,
+            "overhead_percent": 10.63897
+          }
+        ]
+      }
+    },
+    "rsa2048": {
+      "modes": {
+        "baseline": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 2.816693,
+            "median": 2.707595,
+            "stdev": 0.411338,
+            "min": 2.405392,
+            "max": 3.853092,
+            "p95": 3.458621
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 2.815393,
+            "median": 2.703549,
+            "stdev": 0.411525,
+            "min": 2.40526,
+            "max": 3.852935,
+            "p95": 3.458456
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.0012,
+            "median": 0.0,
+            "stdev": 0.002699,
+            "min": 0.0,
+            "max": 0.007998,
+            "p95": 0.006199
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 2.816593,
+            "median": 2.707548,
+            "stdev": 0.411318,
+            "min": 2.40526,
+            "max": 3.852935,
+            "p95": 3.458456
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 15460.8,
+            "median": 15588.0,
+            "stdev": 389.633674,
+            "min": 14820.0,
+            "max": 15852.0,
+            "p95": 15852.0
+          },
+          "agent_cpu_s": {
+            "count": 0
+          },
+          "agent_rss_kb": {
+            "count": 0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 60.0,
+            "median": 60.0,
+            "stdev": 0.0,
+            "min": 60.0,
+            "max": 60.0,
+            "p95": 60.0
+          }
+        },
+        "agent": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 2.676107,
+            "median": 2.674995,
+            "stdev": 0.375755,
+            "min": 2.070717,
+            "max": 3.510007,
+            "p95": 3.20699
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 2.672412,
+            "median": 2.671202,
+            "stdev": 0.376435,
+            "min": 2.066635,
+            "max": 3.509729,
+            "p95": 3.204973
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.003474,
+            "median": 0.003999,
+            "stdev": 0.003333,
+            "min": 0.0,
+            "max": 0.008008,
+            "p95": 0.007729
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 2.675886,
+            "median": 2.674896,
+            "stdev": 0.375728,
+            "min": 2.070633,
+            "max": 3.509729,
+            "p95": 3.206774
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 15355.6,
+            "median": 15456.0,
+            "stdev": 479.29003,
+            "min": 14296.0,
+            "max": 15852.0,
+            "p95": 15852.0
+          },
+          "agent_cpu_s": {
+            "count": 10,
+            "mean": 0.015,
+            "median": 0.015,
+            "stdev": 0.00527,
+            "min": 0.01,
+            "max": 0.02,
+            "p95": 0.02
+          },
+          "agent_rss_kb": {
+            "count": 10,
+            "mean": 4019.2,
+            "median": 4006.0,
+            "stdev": 56.467887,
+            "min": 3952.0,
+            "max": 4104.0,
+            "p95": 4104.0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 60.0,
+            "median": 60.0,
+            "stdev": 0.0,
+            "min": 60.0,
+            "max": 60.0,
+            "p95": 60.0
+          },
+          "expected_events": {
+            "count": 10,
+            "mean": 60.0,
+            "median": 60.0,
+            "stdev": 0.0,
+            "min": 60.0,
+            "max": 60.0,
+            "p95": 60.0
+          },
+          "expected_events_total": 600,
+          "observed_events_total": 600,
+          "event_loss_total": 0,
+          "event_loss_rate": 0.0,
+          "event_throughput_per_s": {
+            "count": 10,
+            "mean": 22.8053,
+            "median": 22.4305,
+            "stdev": 3.106852,
+            "min": 17.094,
+            "max": 28.975,
+            "p95": 27.30145
+          },
+          "event_latency_ms": {
+            "count": 600,
+            "mean": 0.46719,
+            "median": 0.444075,
+            "stdev": 0.135656,
+            "min": 0.184445,
+            "max": 2.150241,
+            "p95": 0.649545
+          },
+          "event_latency_p50_ms": 0.444075,
+          "event_latency_p95_ms": 0.649545,
+          "event_latency_p99_ms": 0.877733,
+          "negative_latencies": 0
+        }
+      },
+      "paired": {
+        "pairs": 10,
+        "delta_s": {
+          "count": 10,
+          "mean": -0.140586,
+          "median": -0.088081,
+          "stdev": 0.460576,
+          "min": -1.234893,
+          "max": 0.533517,
+          "p95": 0.355941
+        },
+        "overhead_ratio": {
+          "count": 10,
+          "mean": -0.040864,
+          "median": -0.030186,
+          "stdev": 0.134354,
+          "min": -0.320494,
+          "max": 0.179244,
+          "p95": 0.122201
+        },
+        "overhead_percent": {
+          "count": 10,
+          "mean": -4.08638,
+          "median": -3.0186,
+          "stdev": 13.435354,
+          "min": -32.049407,
+          "max": 17.924389,
+          "p95": 12.220117
+        },
+        "pairs_detail": [
+          {
+            "pair": 1,
+            "baseline_s": 3.853092,
+            "agent_s": 2.618199,
+            "delta_s": -1.234893,
+            "overhead_percent": -32.049407
+          },
+          {
+            "pair": 2,
+            "baseline_s": 2.656557,
+            "agent_s": 2.375718,
+            "delta_s": -0.280839,
+            "overhead_percent": -10.571541
+          },
+          {
+            "pair": 3,
+            "baseline_s": 2.976489,
+            "agent_s": 3.510007,
+            "delta_s": 0.533517,
+            "overhead_percent": 17.924389
+          },
+          {
+            "pair": 4,
+            "baseline_s": 2.705149,
+            "agent_s": 2.836637,
+            "delta_s": 0.131489,
+            "overhead_percent": 4.860678
+          },
+          {
+            "pair": 5,
+            "baseline_s": 2.94699,
+            "agent_s": 2.790891,
+            "delta_s": -0.156099,
+            "overhead_percent": -5.296894
+          },
+          {
+            "pair": 6,
+            "baseline_s": 2.710042,
+            "agent_s": 2.689979,
+            "delta_s": -0.020063,
+            "overhead_percent": -0.740306
+          },
+          {
+            "pair": 7,
+            "baseline_s": 2.405392,
+            "agent_s": 2.423363,
+            "delta_s": 0.017971,
+            "overhead_percent": 0.747105
+          },
+          {
+            "pair": 8,
+            "baseline_s": 2.846992,
+            "agent_s": 2.660012,
+            "delta_s": -0.18698,
+            "overhead_percent": -6.567639
+          },
+          {
+            "pair": 9,
+            "baseline_s": 2.419582,
+            "agent_s": 2.070717,
+            "delta_s": -0.348865,
+            "overhead_percent": -14.418411
+          },
+          {
+            "pair": 10,
+            "baseline_s": 2.646646,
+            "agent_s": 2.785548,
+            "delta_s": 0.138902,
+            "overhead_percent": 5.24823
+          }
+        ]
+      }
+    },
+    "tls_handshake": {
+      "modes": {
+        "baseline": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 0.159566,
+            "median": 0.160119,
+            "stdev": 0.001509,
+            "min": 0.156451,
+            "max": 0.161338,
+            "p95": 0.161212
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 0.085325,
+            "median": 0.086888,
+            "stdev": 0.010673,
+            "min": 0.062923,
+            "max": 0.100592,
+            "p95": 0.099657
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.027047,
+            "median": 0.025258,
+            "stdev": 0.010855,
+            "min": 0.010943,
+            "max": 0.049942,
+            "p95": 0.044068
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 0.112372,
+            "median": 0.112418,
+            "stdev": 0.001307,
+            "min": 0.110377,
+            "max": 0.114471,
+            "p95": 0.11423
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 12598.4,
+            "median": 12630.0,
+            "stdev": 102.574851,
+            "min": 12436.0,
+            "max": 12756.0,
+            "p95": 12721.8
+          },
+          "agent_cpu_s": {
+            "count": 0
+          },
+          "agent_rss_kb": {
+            "count": 0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 0.0,
+            "median": 0.0,
+            "stdev": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "p95": 0.0
+          },
+          "expected_events": {
+            "count": 0
+          }
+        },
+        "agent": {
+          "trials": 10,
+          "elapsed_s": {
+            "count": 10,
+            "mean": 0.158111,
+            "median": 0.157852,
+            "stdev": 0.00192,
+            "min": 0.155951,
+            "max": 0.161448,
+            "p95": 0.160843
+          },
+          "cpu_user_s": {
+            "count": 10,
+            "mean": 0.093282,
+            "median": 0.093283,
+            "stdev": 0.010116,
+            "min": 0.077901,
+            "max": 0.106642,
+            "p95": 0.106423
+          },
+          "cpu_sys_s": {
+            "count": 10,
+            "mean": 0.028379,
+            "median": 0.028721,
+            "stdev": 0.010756,
+            "min": 0.013744,
+            "max": 0.047218,
+            "p95": 0.045144
+          },
+          "cpu_total_s": {
+            "count": 10,
+            "mean": 0.12166,
+            "median": 0.120784,
+            "stdev": 0.002907,
+            "min": 0.117082,
+            "max": 0.127839,
+            "p95": 0.126615
+          },
+          "maxrss_kb": {
+            "count": 10,
+            "mean": 12650.8,
+            "median": 12660.0,
+            "stdev": 79.845406,
+            "min": 12516.0,
+            "max": 12764.0,
+            "p95": 12747.8
+          },
+          "agent_cpu_s": {
+            "count": 10,
+            "mean": 0.013,
+            "median": 0.01,
+            "stdev": 0.006749,
+            "min": 0.0,
+            "max": 0.02,
+            "p95": 0.02
+          },
+          "agent_rss_kb": {
+            "count": 10,
+            "mean": 4098.4,
+            "median": 4108.0,
+            "stdev": 90.297287,
+            "min": 3968.0,
+            "max": 4208.0,
+            "p95": 4208.0
+          },
+          "observed_events": {
+            "count": 10,
+            "mean": 160.0,
+            "median": 160.0,
+            "stdev": 0.0,
+            "min": 160.0,
+            "max": 160.0,
+            "p95": 160.0
+          },
+          "expected_events": {
+            "count": 0
+          },
+          "expected_events_total": null,
+          "observed_events_total": 1600,
+          "event_loss_total": null,
+          "event_loss_rate": null,
+          "event_throughput_per_s": {
+            "count": 10,
+            "mean": 1012.0831,
+            "median": 1013.631,
+            "stdev": 12.23679,
+            "min": 991.029,
+            "max": 1025.96,
+            "p95": 1025.1491
+          },
+          "event_latency_ms": {
+            "count": 1600,
+            "mean": 0.464254,
+            "median": 0.42228,
+            "stdev": 0.193625,
+            "min": 0.122541,
+            "max": 1.563777,
+            "p95": 0.836635
+          },
+          "event_latency_p50_ms": 0.42228,
+          "event_latency_p95_ms": 0.836635,
+          "event_latency_p99_ms": 1.178075,
+          "negative_latencies": 0
+        }
+      },
+      "paired": {
+        "pairs": 10,
+        "delta_s": {
+          "count": 10,
+          "mean": -0.001456,
+          "median": -0.002024,
+          "stdev": 0.002919,
+          "min": -0.004403,
+          "max": 0.004997,
+          "p95": 0.003279
+        },
+        "overhead_ratio": {
+          "count": 10,
+          "mean": -0.008996,
+          "median": -0.012632,
+          "stdev": 0.018397,
+          "min": -0.027411,
+          "max": 0.03194,
+          "p95": 0.020907
+        },
+        "overhead_percent": {
+          "count": 10,
+          "mean": -0.899554,
+          "median": -1.263157,
+          "stdev": 1.839681,
+          "min": -2.741095,
+          "max": 3.19398,
+          "p95": 2.090678
+        },
+        "pairs_detail": [
+          {
+            "pair": 1,
+            "baseline_s": 0.161338,
+            "agent_s": 0.15861,
+            "delta_s": -0.002728,
+            "overhead_percent": -1.690667
+          },
+          {
+            "pair": 2,
+            "baseline_s": 0.160091,
+            "agent_s": 0.155951,
+            "delta_s": -0.004139,
+            "overhead_percent": -2.585653
+          },
+          {
+            "pair": 3,
+            "baseline_s": 0.161058,
+            "agent_s": 0.159819,
+            "delta_s": -0.001239,
+            "overhead_percent": -0.769572
+          },
+          {
+            "pair": 4,
+            "baseline_s": 0.158805,
+            "agent_s": 0.15882,
+            "delta_s": 1.5e-05,
+            "overhead_percent": 0.009184
+          },
+          {
+            "pair": 5,
+            "baseline_s": 0.160147,
+            "agent_s": 0.157094,
+            "delta_s": -0.003053,
+            "overhead_percent": -1.906622
+          },
+          {
+            "pair": 6,
+            "baseline_s": 0.158045,
+            "agent_s": 0.156725,
+            "delta_s": -0.001321,
+            "overhead_percent": -0.835647
+          },
+          {
+            "pair": 7,
+            "baseline_s": 0.158923,
+            "agent_s": 0.160103,
+            "delta_s": 0.00118,
+            "overhead_percent": 0.742197
+          },
+          {
+            "pair": 8,
+            "baseline_s": 0.160629,
+            "agent_s": 0.156226,
+            "delta_s": -0.004403,
+            "overhead_percent": -2.741095
+          },
+          {
+            "pair": 9,
+            "baseline_s": 0.156451,
+            "agent_s": 0.161448,
+            "delta_s": 0.004997,
+            "overhead_percent": 3.19398
+          },
+          {
+            "pair": 10,
+            "baseline_s": 0.160174,
+            "agent_s": 0.156311,
+            "delta_s": -0.003863,
+            "overhead_percent": -2.41165
+          }
+        ]
+      }
+    }
+  },
+  "bridge": {
+    "modes": {
+      "baseline": {
+        "trials": 10,
+        "events": {
+          "count": 10,
+          "mean": 2000.0,
+          "median": 2000.0,
+          "stdev": 0.0,
+          "min": 2000.0,
+          "max": 2000.0,
+          "p95": 2000.0
+        },
+        "db_rows": {
+          "count": 10,
+          "mean": 2000.0,
+          "median": 2000.0,
+          "stdev": 0.0,
+          "min": 2000.0,
+          "max": 2000.0,
+          "p95": 2000.0
+        },
+        "event_loss": {
+          "count": 10,
+          "mean": 0.0,
+          "median": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "p95": 0.0
+        },
+        "elapsed_s": {
+          "count": 10,
+          "mean": 19.877265,
+          "median": 20.222819,
+          "stdev": 0.921889,
+          "min": 18.204108,
+          "max": 20.991082,
+          "p95": 20.75386
+        },
+        "throughput_events_s": {
+          "count": 10,
+          "mean": 100.8212,
+          "median": 98.8985,
+          "stdev": 4.882768,
+          "min": 95.279,
+          "max": 109.865,
+          "p95": 109.3772
+        },
+        "dashboard_cpu_s": {
+          "count": 10,
+          "mean": 3.953,
+          "median": 4.075,
+          "stdev": 0.243221,
+          "min": 3.57,
+          "max": 4.17,
+          "p95": 4.1655
+        }
+      },
+      "agent": {
+        "trials": 10,
+        "events": {
+          "count": 10,
+          "mean": 2000.0,
+          "median": 2000.0,
+          "stdev": 0.0,
+          "min": 2000.0,
+          "max": 2000.0,
+          "p95": 2000.0
+        },
+        "db_rows": {
+          "count": 10,
+          "mean": 2000.0,
+          "median": 2000.0,
+          "stdev": 0.0,
+          "min": 2000.0,
+          "max": 2000.0,
+          "p95": 2000.0
+        },
+        "event_loss": {
+          "count": 10,
+          "mean": 0.0,
+          "median": 0.0,
+          "stdev": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "p95": 0.0
+        },
+        "elapsed_s": {
+          "count": 10,
+          "mean": 19.742008,
+          "median": 19.731758,
+          "stdev": 1.33289,
+          "min": 18.257056,
+          "max": 22.667911,
+          "p95": 21.661841
+        },
+        "throughput_events_s": {
+          "count": 10,
+          "mean": 101.7032,
+          "median": 101.432,
+          "stdev": 6.541284,
+          "min": 88.23,
+          "max": 109.547,
+          "p95": 108.95975
+        },
+        "dashboard_cpu_s": {
+          "count": 10,
+          "mean": 3.905,
+          "median": 3.96,
+          "stdev": 0.232725,
+          "min": 3.54,
+          "max": 4.15,
+          "p95": 4.141
+        }
+      }
+    },
+    "paired": {
+      "pairs": 10,
+      "throughput_ratio": {
+        "count": 10,
+        "mean": 0.009348,
+        "median": 0.000909,
+        "stdev": 0.058399,
+        "min": -0.099115,
+        "max": 0.136053,
+        "p95": 0.095876
+      },
+      "throughput_percent": {
+        "count": 10,
+        "mean": 0.934826,
+        "median": 0.090869,
+        "stdev": 5.839889,
+        "min": -9.911474,
+        "max": 13.605307,
+        "p95": 9.587608
+      }
+    },
+    "direct_ingest": {
+      "posts": 300,
+      "db_rows": 300,
+      "event_loss": 0,
+      "non_200": 0,
+      "elapsed_s": 2.676996,
+      "throughput_posts_s": 112.066,
+      "latency_mean_ms": 8.921634,
+      "latency_median_ms": 8.866276,
+      "latency_stdev_ms": 1.153934,
+      "latency_p95_ms": 10.893835,
+      "latency_p99_ms": 12.390751,
+      "latency_max_ms": 15.259912,
+      "latency_ms_recomputed": {
+        "count": 300,
+        "mean": 8.921634,
+        "median": 8.866276,
+        "stdev": 1.153934,
+        "min": 6.798851,
+        "max": 15.259912,
+        "p95": 10.893835
+      },
+      "posts_observed": 300
+    }
+  }
+}

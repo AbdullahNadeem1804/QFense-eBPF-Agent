@@ -1,0 +1,74 @@
+{
+  "started_at": "2026-11-30T15:17:33.329285Z",
+  "seed": 20261130,
+  "trials": 10,
+  "warmups": 1,
+  "workloads": [
+    "go_mixed",
+    "go_high",
+    "container_go"
+  ],
+  "image": "qfense-core:v1",
+  "git_commit": "3d4a6dca6b256dc1a68727538847f9f8d19ef75b",
+  "mode": "docker-direct",
+  "config": {
+    "go_mixed": {
+      "kind": "single",
+      "library": "go",
+      "enable": [
+        "go"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench",
+        "10"
+      ],
+      "expected_events": 51,
+      "expected_actions": {
+        "Keygen Started": 51
+      },
+      "proc": "go-bench",
+      "env": {
+        "QFENSE_SKIP_TLS": "1"
+      },
+      "attach_needles": [
+        "mapped=/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench"
+      ]
+    },
+    "go_high": {
+      "kind": "single",
+      "library": "go",
+      "enable": [
+        "go"
+      ],
+      "command": [
+        "/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench",
+        "30"
+      ],
+      "expected_events": 151,
+      "expected_actions": {
+        "Keygen Started": 151
+      },
+      "proc": "go-bench",
+      "env": {
+        "QFENSE_SKIP_TLS": "1"
+      },
+      "attach_needles": [
+        "mapped=/home/abdullah/QFense-eBPF-Agent/benchmarks/phase6b/bin/go-bench"
+      ]
+    },
+    "container_go": {
+      "kind": "go_container",
+      "library": "go",
+      "enable": [
+        "go"
+      ],
+      "expected_events": 101,
+      "expected_actions": {
+        "Keygen Started": 101
+      },
+      "proc": "go-bench"
+    }
+  },
+  "finished_at": "2026-11-30T15:20:55.649030Z",
+  "trials_recorded": 60
+}

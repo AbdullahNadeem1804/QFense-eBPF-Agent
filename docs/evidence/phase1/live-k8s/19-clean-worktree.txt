@@ -1,0 +1,13 @@
+code_commit=6cd51be8d75695da1bc6b70f19e90bae84941642
+worktree=/tmp/opencode/qfense-accept-check
+COMPILE_OK
+--- phase0 ---
+----------------------------------------------------------------------
+Ran 26 tests in 0.448s
+
+OK
+--- phase1 ---
+----------------------------------------------------------------------
+Ran 68 tests in 1.482s
+
+OK

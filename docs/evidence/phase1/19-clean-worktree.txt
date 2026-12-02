@@ -1,0 +1,99 @@
+Preparing worktree (detached HEAD ec1ced9)
+HEAD is now at ec1ced9 phase1: add strict schema, dedup, durable bridge and valid CBOM
+--- build ---
+rm -f loader probe.bpf.o probe.skel.h vmlinux.h
+bpftool btf dump file /sys/kernel/btf/vmlinux format c > vmlinux.h
+clang -g -O2 -ffile-prefix-map=/tmp/opencode/qfense-phase1-clean/core-agent=. -target bpf -D__TARGET_ARCH_x86 -I/usr/include -c probe.bpf.c -o probe.bpf.o
+bpftool gen skeleton probe.bpf.o > probe.skel.h
+gcc -g -Wall -O2 -ffile-prefix-map=/tmp/opencode/qfense-phase1-clean/core-agent=. loader.c -o loader -lbpf -lelf -lz
+build_exit=0
+fcac14531d505d41e64f84e1816984ce5108a4d393da9f50180199d1a2ad5de4  loader
+3571a6aa132626ad6206cb574e0b2ba90508e81e8ba0eb551451057fabec3d47  probe.bpf.o
+--- phase0 tests ---
+test_array_body_is_rejected_with_400 (test_api_migration.ApiProvenanceTests) ... ok
+test_legacy_database_is_migrated_in_place (test_api_migration.ApiProvenanceTests) ... ok
+test_missing_fields_are_accepted_for_backward_compatibility (test_api_migration.ApiProvenanceTests) ... ok
+test_null_body_is_rejected_with_400 (test_api_migration.ApiProvenanceTests) ... ok
+test_observed_at_is_server_receive_time_not_kernel_time (test_api_migration.ApiProvenanceTests) ... ok
+test_provenance_is_persisted_and_returned (test_api_migration.ApiProvenanceTests) ... ok
+test_defaults_match_existing_behavior (test_bridge.ArgumentTests) ... ok
+test_kubeconfig_and_replay_arguments (test_bridge.ArgumentTests) ... ok
+test_event_id_is_preserved_and_container_is_added (test_bridge.EventParsingTests) ... ok
+test_json_array_is_rejected (test_bridge.EventParsingTests) ... ok
+test_json_object_is_accepted (test_bridge.EventParsingTests) ... ok
+test_malformed_json_is_rejected (test_bridge.EventParsingTests) ... ok
+test_missing_source_uses_bridge_fallback (test_bridge.EventParsingTests) ... ok
+test_startup_banner_is_ignored (test_bridge.EventParsingTests) ... ok
+test_container_cgroup_without_parsable_id_is_unresolved (test_bridge.ResolveContainerIdTests) ... ok
+test_docker_cgroup_id_is_shortened (test_bridge.ResolveContainerIdTests) ... ok
+test_host_systemd_slice_is_host_process (test_bridge.ResolveContainerIdTests) ... ok
+test_invalid_pid_is_unresolved (test_bridge.ResolveContainerIdTests) ... ok
+test_kubernetes_cgroup_v2_id_is_shortened (test_bridge.ResolveContainerIdTests) ... ok
+test_missing_process_is_unresolved (test_bridge.ResolveContainerIdTests) ... ok
+test_unknown_cgroup_is_not_guessed_as_host (test_bridge.ResolveContainerIdTests) ... ok
+test_delivery_failure_is_counted_and_reported (test_bridge.StreamTests) ... ok
+test_events_are_posted_and_garbage_is_ignored (test_bridge.StreamTests) ... ok
+test_malformed_json_is_counted (test_bridge.StreamTests) ... ok
+test_event_id_survives_the_whole_pipeline (test_pipeline.LoaderToApiPipelineTests) ... ok
+test_three_events_keep_three_distinct_ids (test_pipeline.LoaderToApiPipelineTests) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.679s
+
+OK
+phase0_exit=0
+--- phase1 tests ---
+test_duplicate_response_is_counted_not_delivered_twice (test_bridge_delivery.ForwardDuplicateTests) ... ok
+test_kubectl_stream_is_reconnected_after_exit (test_bridge_delivery.ReconnectTests) ... [>] Accepted: Keygen Success - RSA (source=host-core-agent, container=UNRESOLVED, event_id=first)
+[>] Accepted: Keygen Success - RSA (source=host-core-agent, container=UNRESOLVED, event_id=second)
+ok
+test_forward_event_classifies_http_errors (test_bridge_delivery.RetryTests) ... ok
+test_forward_event_timeout_is_retryable (test_bridge_delivery.RetryTests) ... ok
+test_permanent_failure_is_not_retried (test_bridge_delivery.RetryTests) ... ok
+test_transient_failures_are_retried_then_delivered (test_bridge_delivery.RetryTests) ... ok
+test_permanent_rejection_quarantines_without_blocking (test_bridge_delivery.SpoolTests) ... ok
+test_spool_is_bounded (test_bridge_delivery.SpoolTests) ... ok
+test_spool_survives_restart_and_flushes (test_bridge_delivery.SpoolTests) ... ok
+test_api_downtime_spools_and_later_restart_delivers (test_bridge_delivery.StreamTests) ... ok
+test_invalid_v1_event_is_not_posted (test_bridge_delivery.StreamTests) ... ok
+test_legacy_event_is_still_forwarded (test_bridge_delivery.StreamTests) ... ok
+test_exact_observed_family_is_preserved (test_cbom.CbomTests) ... ok
+test_export_route_returns_schema_valid_bom (test_cbom.CbomTests) ... ok
+test_generated_bom_validates_against_official_1_7_schema (test_cbom.CbomTests) ... ok
+test_generic_rsa_is_not_mapped_to_an_invented_scheme (test_cbom.CbomTests) ... ok
+test_validator_rejects_the_phase0_rsa_family_defect (test_cbom.CbomTests) ... ok
+test_concurrent_inserts_of_same_event_id_create_one_row (test_dedup_migration.DedupApiTests) ... ok
+test_distinct_event_ids_are_all_kept (test_dedup_migration.DedupApiTests) ... ok
+test_duplicate_event_id_inserts_once_and_is_idempotent (test_dedup_migration.DedupApiTests) ... ok
+test_duplicate_is_not_published_to_sse (test_dedup_migration.DedupApiTests) ... ok
+test_legacy_rows_without_event_id_are_preserved (test_dedup_migration.MigrationTests) ... ok
+test_phase0_duplicates_are_archived_and_uniqueness_is_enforced (test_dedup_migration.MigrationTests) ... ok
+test_invalid_v1_event_is_rejected_with_400 (test_event_schema.ApiValidationTests) ... ok
+test_legacy_event_is_stored_as_version_zero (test_event_schema.ApiValidationTests) ... ok
+test_malformed_json_is_rejected_with_400 (test_event_schema.ApiValidationTests) ... ok
+test_operation_id_is_preserved_separately_from_event_id (test_event_schema.ApiValidationTests) ... ok
+test_unknown_version_is_rejected_with_400 (test_event_schema.ApiValidationTests) ... ok
+test_v1_event_is_persisted_with_version (test_event_schema.ApiValidationTests) ... ok
+test_legacy_bad_event_id_type_is_rejected (test_event_schema.SchemaUnitTests) ... ok
+test_missing_required_field_is_rejected (test_event_schema.SchemaUnitTests) ... ok
+test_non_object_is_rejected (test_event_schema.SchemaUnitTests) ... ok
+test_rsa_event_remains_valid_v1 (test_event_schema.SchemaUnitTests) ... ok
+test_unknown_field_is_rejected_by_strict_v1 (test_event_schema.SchemaUnitTests) ... ok
+test_unsupported_schema_version_is_rejected (test_event_schema.SchemaUnitTests) ... ok
+test_unversioned_legacy_event_is_accepted (test_event_schema.SchemaUnitTests) ... ok
+test_valid_v1_event_is_accepted (test_event_schema.SchemaUnitTests) ... ok
+test_wrong_type_and_range_are_rejected (test_event_schema.SchemaUnitTests) ... ok
+test_bridge_rejects_invalid_v1_before_api (test_pipeline.V1PipelineTests) ... ok
+test_legacy_live_agent_event_still_reaches_database (test_pipeline.V1PipelineTests) ... ok
+test_three_v1_events_survive_and_replay_is_deduplicated (test_pipeline.V1PipelineTests) ... ok
+test_ingest_publishes_only_new_events (test_sse.EventBusTests) ... ok
+test_multiple_clients_each_receive_the_event (test_sse.EventBusTests) ... ok
+test_one_client_does_not_consume_another_clients_event (test_sse.EventBusTests) ... ok
+test_slow_client_is_bounded_and_drops_oldest (test_sse.EventBusTests) ... ok
+test_stream_route_declares_sse_response (test_sse.EventBusTests) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 1.715s
+
+OK
+phase1_exit=0

@@ -1,0 +1,125 @@
+# Phase 7 candidate agent.  Deliberately a separate DaemonSet so the stable
+# `qfense-agent` workload is never replaced by an unverified image.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: qfense-agent-phase7-candidate
+  namespace: kube-system
+  labels:
+    app: qfense-agent-phase7-candidate
+    qfense.io/phase: "7"
+spec:
+  selector:
+    matchLabels:
+      app: qfense-agent-phase7-candidate
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: qfense-agent-phase7-candidate
+      annotations:
+        # BPF and uprobe perf events are blocked by the default AppArmor and
+        # seccomp profiles even when the capabilities are present.
+        container.apparmor.security.beta.kubernetes.io/qfense-agent: unconfined
+    spec:
+      automountServiceAccountToken: false
+      hostPID: true
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: qfense-agent
+          image: qfense-core:phase7-candidate
+          imagePullPolicy: Never
+          args:
+            - --scan-interval-ms
+            - "1000"
+            - --grace-seconds
+            - "5"
+          env:
+            - name: QFENSE_SOURCE
+              value: kubernetes-core-agent
+            - name: QFENSE_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: QFENSE_AGENT_INSTANCE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            # Root inside the container is required: the kernel rejects
+            # bpf()/perf_event_open() for a non-root UID even when CAP_BPF and
+            # CAP_PERFMON are added.  Every other capability is dropped and the
+            # root filesystem is immutable.
+            runAsUser: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - BPF
+                - PERFMON
+                - SYS_ADMIN
+                - SYS_PTRACE
+                - DAC_OVERRIDE
+                - DAC_READ_SEARCH
+            seccompProfile:
+              type: Unconfined
+          livenessProbe:
+            exec:
+              command:
+                - /app/loader
+                - --list-adapters
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - /app/loader
+                - --list-adapters
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: tracing
+              mountPath: /sys/kernel/tracing
+            - name: modules
+              mountPath: /lib/modules
+              readOnly: true
+            - name: src
+              mountPath: /usr/src
+              readOnly: true
+            - name: host-lib
+              mountPath: /host/lib
+              readOnly: true
+      volumes:
+        - name: tracing
+          hostPath:
+            path: /sys/kernel/tracing
+            type: Directory
+        - name: modules
+          hostPath:
+            path: /lib/modules
+            type: Directory
+        - name: src
+          hostPath:
+            path: /usr/src
+            type: DirectoryOrCreate
+        - name: host-lib
+          hostPath:
+            path: /lib
+            type: Directory

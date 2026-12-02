@@ -1,0 +1,408 @@
+{
+  "generated_at": "2026-11-30T19:51:04.011659Z",
+  "git": {
+    "branch": "prephase7-audit",
+    "bundle": "/home/abdullah/QFense-eBPF-Agent-pre-phase7-audit-20261130.bundle",
+    "bundle_bytes": 5276661,
+    "phase6a_ancestor": "ee18024",
+    "phase6a_is_ancestor_of_head": true,
+    "main": "36b693d",
+    "head_at_measurement": "d0a19f1d6922e7ec378444c81ebb6d50749b55c3",
+    "audit_commit": "fb79663"
+  },
+  "environment": {
+    "uname": "5.15.0-204-generic",
+    "os": "Ubuntu 22.04.5 LTS",
+    "cpu": "12th Gen Intel Core i5-1235U",
+    "logical_cpus": 6,
+    "cgroup": "cgroup2fs",
+    "ram_total_kb": 2971880,
+    "ram_available_kb": 1499272,
+    "df_root": {
+      "size": "14G",
+      "used": "13G",
+      "avail": "384M",
+      "use_pct": "97%"
+    },
+    "lsblk_root": {
+      "avail": "383.7M",
+      "fsuse_pct": "92%"
+    },
+    "inodes": {
+      "total": 883008,
+      "used": 171450,
+      "free": 711558,
+      "use_pct": "20%"
+    },
+    "swap": "4.0Gi total (two 2G files), 206Mi used",
+    "zram": "none",
+    "docker": "29.1.3",
+    "k3s": "v1.37.2+k3s1",
+    "oom": "2026-11-29T22:26:02Z kernel 5.15.0-203 global OOM killed traefik (pid 4252)",
+    "ram_free_kb": 342016,
+    "swap_used": "215Mi"
+  },
+  "openssl": {
+    "workload": "3 threads x 60 iterations: RSA-1024, EC P-256, ED25519",
+    "events": 363,
+    "success": {
+      "EC": 60,
+      "ED25519": 60,
+      "RSA": 60
+    },
+    "started": {
+      "EC": 60,
+      "RSA": 60,
+      "ED25519": 60
+    },
+    "context_created": {
+      "RSA": 1,
+      "ED25519": 1,
+      "EC": 1
+    },
+    "per_thread": {
+      "571829": {
+        "RSA": 121
+      },
+      "571830": {
+        "EC": 121
+      },
+      "571831": {
+        "ED25519": 121
+      }
+    },
+    "threads_with_mixed_algorithms": 0,
+    "expected_keygens": 180,
+    "observed_keygens": 180,
+    "harness": {
+      "threaded": {
+        "events": 363,
+        "success": {
+          "EC": 60,
+          "ED25519": 60,
+          "RSA": 60
+        },
+        "started": {
+          "RSA": 60,
+          "ED25519": 60,
+          "EC": 60
+        },
+        "context_created": {
+          "EC": 1,
+          "ED25519": 1,
+          "RSA": 1
+        },
+        "threads_with_mixed_algorithms": 0,
+        "per_thread": {
+          "609080": {
+            "RSA": 121
+          },
+          "609081": {
+            "EC": 121
+          },
+          "609082": {
+            "ED25519": 121
+          }
+        }
+      },
+      "sequential_control": {
+        "events": 9,
+        "success": {
+          "RSA": 1,
+          "EC": 1,
+          "ED25519": 1
+        },
+        "started": {
+          "RSA": 1,
+          "EC": 1,
+          "ED25519": 1
+        },
+        "context_created": {
+          "RSA": 1,
+          "EC": 1,
+          "ED25519": 1
+        }
+      },
+      "threaded_iterations": 60
+    }
+  },
+  "go": {
+    "workload": "container_go: 1 initial ECDSA + 20 rounds x (ECDSA,RSA,Ed25519,ECDH-P256,ECDH-X25519)",
+    "expected_events": 101,
+    "focused_trials_after_fix": 30,
+    "observed_counts_after_fix": [
+      101
+    ],
+    "ecdsa_counts_after_fix": [
+      21
+    ],
+    "anomalies_after_fix": 0,
+    "dataset_trials_after_fix": 3,
+    "historical_6b_trials": 10,
+    "historical_6b_expected": 1010,
+    "historical_6b_observed": 1013,
+    "historical_6b_trials_at_102": [
+      201,
+      208,
+      209
+    ],
+    "historical_focused_trials_at_102": [
+      44
+    ],
+    "harness_trials_after_fix": 10,
+    "harness_anomalies": 0,
+    "harness_observed_counts": [
+      101
+    ]
+  },
+  "correlation": {
+    "phase3_controlled_explicit_window": {
+      "window": {
+        "start_ns": 1000,
+        "end_ns": 2000,
+        "source": "explicit",
+        "records_total": 14,
+        "records_selected": 13,
+        "records_excluded": {
+          "before_window": 1
+        },
+        "observed_start_ns": 500,
+        "observed_end_ns": 2000
+      },
+      "metrics": {
+        "matching_precision": 1.0,
+        "matching_recall": 1.0,
+        "false_matches": 0,
+        "unresolved_rate": 0.4118
+      },
+      "summary": {
+        "static_components": 13,
+        "runtime_observations": 13,
+        "findings": 17,
+        "drift": {
+          "STATIC_ONLY": 2,
+          "RUNTIME_ONLY": 1,
+          "MATCHED": 5,
+          "VERSION_MISMATCH": 1,
+          "ALGORITHM_MISMATCH": 1,
+          "UNRESOLVED": 7
+        },
+        "static_components_by_drift": {
+          "STATIC_ONLY": 2,
+          "RUNTIME_ONLY": 0,
+          "MATCHED": 5,
+          "VERSION_MISMATCH": 1,
+          "ALGORITHM_MISMATCH": 1,
+          "UNRESOLVED": 4
+        },
+        "runtime_observations_by_drift": {
+          "STATIC_ONLY": 0,
+          "RUNTIME_ONLY": 1,
+          "MATCHED": 6,
+          "VERSION_MISMATCH": 1,
+          "ALGORITHM_MISMATCH": 1,
+          "UNRESOLVED": 4
+        }
+      }
+    },
+    "phase6b_controlled_observed_window": {
+      "window": {
+        "start_ns": 500,
+        "end_ns": 2000,
+        "source": "observed_events",
+        "records_total": 14,
+        "records_selected": 14,
+        "records_excluded": {},
+        "observed_start_ns": 500,
+        "observed_end_ns": 2000
+      },
+      "metrics": {
+        "matching_precision": 0.9,
+        "matching_recall": 1.0,
+        "false_matches": 1,
+        "unresolved_rate": 0.4118
+      },
+      "summary": {
+        "static_components": 13,
+        "runtime_observations": 14,
+        "findings": 17,
+        "drift": {
+          "STATIC_ONLY": 1,
+          "RUNTIME_ONLY": 1,
+          "MATCHED": 6,
+          "VERSION_MISMATCH": 1,
+          "ALGORITHM_MISMATCH": 1,
+          "UNRESOLVED": 7
+        },
+        "static_components_by_drift": {
+          "STATIC_ONLY": 1,
+          "RUNTIME_ONLY": 0,
+          "MATCHED": 6,
+          "VERSION_MISMATCH": 1,
+          "ALGORITHM_MISMATCH": 1,
+          "UNRESOLVED": 4
+        },
+        "runtime_observations_by_drift": {
+          "STATIC_ONLY": 0,
+          "RUNTIME_ONLY": 1,
+          "MATCHED": 7,
+          "VERSION_MISMATCH": 1,
+          "ALGORITHM_MISMATCH": 1,
+          "UNRESOLVED": 4
+        }
+      },
+      "false_pair": [
+        "static-rsa-pod-k",
+        "obs-pod-k-outside"
+      ]
+    },
+    "explicit_window_recheck": {
+      "window": {
+        "start_ns": 1000,
+        "end_ns": 2000,
+        "source": "explicit",
+        "records_total": 14,
+        "records_selected": 13,
+        "records_excluded": {
+          "before_window": 1
+        },
+        "observed_start_ns": 500,
+        "observed_end_ns": 2000
+      },
+      "metrics": {
+        "matching_precision": 1.0,
+        "matching_recall": 1.0,
+        "false_matches": 0,
+        "unresolved_rate": 0.4118
+      }
+    },
+    "real_scanner_baseline": {
+      "metrics": {
+        "matching_precision": null,
+        "matching_recall": null,
+        "false_matches": 0,
+        "unresolved_rate": 1.0
+      },
+      "coverage": {
+        "static_components": 6,
+        "static_with_runtime_link": 0,
+        "static_matched_fraction": 0.0,
+        "runtime_observations": 3,
+        "runtime_with_static_link": 0,
+        "runtime_matched_fraction": 0.0,
+        "static_identity_resolved_fraction": 0.0,
+        "runtime_identity_resolved_fraction": 1.0
+      },
+      "window": {
+        "start_ns": 1000,
+        "end_ns": 3000,
+        "source": "observed_events",
+        "records_total": 3,
+        "records_selected": 3,
+        "records_excluded": {},
+        "observed_start_ns": 1000,
+        "observed_end_ns": 3000
+      },
+      "summary": {
+        "static_components": 6,
+        "runtime_observations": 3,
+        "findings": 9,
+        "drift": {
+          "STATIC_ONLY": 0,
+          "RUNTIME_ONLY": 0,
+          "MATCHED": 0,
+          "VERSION_MISMATCH": 0,
+          "ALGORITHM_MISMATCH": 0,
+          "UNRESOLVED": 9
+        },
+        "static_components_by_drift": {
+          "STATIC_ONLY": 0,
+          "RUNTIME_ONLY": 0,
+          "MATCHED": 0,
+          "VERSION_MISMATCH": 0,
+          "ALGORITHM_MISMATCH": 0,
+          "UNRESOLVED": 6
+        },
+        "runtime_observations_by_drift": {
+          "STATIC_ONLY": 0,
+          "RUNTIME_ONLY": 0,
+          "MATCHED": 0,
+          "VERSION_MISMATCH": 0,
+          "ALGORITHM_MISMATCH": 0,
+          "UNRESOLVED": 3
+        }
+      }
+    },
+    "scanner_commit": "5eaf2f440c07e104c264cf6cc718c28843c0468a",
+    "scanner_sha256": "660d5d3526848f2df1e4686df9aa8df116231815b7701cb999c9bc1fe17135bb",
+    "regenerated_fixture_sha256": "b6409e91651b81ee4a80ebda95e46893612d15f9ab02e44515713cc0c4a2f959",
+    "fixture_unchanged": true
+  },
+  "latency_dataset": {
+    "historical_original": "benchmarks/phase6b/raw/event_latencies.csv",
+    "historical_original_bytes": 34356941,
+    "traceable_dataset": "benchmarks/phase6b/raw/event_id_dataset/event_latencies.csv",
+    "traceable_rows": 61209,
+    "traceable_unique_event_ids": 61209,
+    "workloads": 12,
+    "pairs_per_workload": 3,
+    "traceable_bytes": 13246916,
+    "note": "full 12-workload matrix at 3 paired trials; 72 trials, 61209 events"
+  },
+  "sse": {
+    "queue_size": 32,
+    "producer_threads": 8,
+    "consumer_delay_per_chunk_s": 0.01,
+    "rss_start_kb": 35380,
+    "saturation": {
+      "produced": 4000,
+      "post_errors": 0,
+      "post_elapsed_s": 20.91366527,
+      "post_rate_s": 191.26250460448344,
+      "delivered": 189,
+      "dropped": 3457,
+      "queued_at_end": 11,
+      "conservation_delta": 343,
+      "in_flight_or_buffered": 343,
+      "peak_queue_depth": 32,
+      "first_event_ms": 142.586796,
+      "rss_peak_kb": 47052,
+      "rss_end_kb": 47052
+    },
+    "recovery": {
+      "produced": 200,
+      "post_errors": 0,
+      "delivered": 200,
+      "loss": 0,
+      "first_event_ms": 16.290169
+    }
+  },
+  "k8s": {
+    "image": "qfense-core:v1",
+    "image_id": "sha256:d8141e6d3634152b5e8266727c95995889a9385c3bd7ee242a8dc3814f44dd3b",
+    "image_created": "2026-11-28T14:29:45.845446567Z",
+    "image_size_bytes": 30387764,
+    "image_loader_sha256": "fcac14531d505d41e64f84e1816984ce5108a4d393da9f50180199d1a2ad5de4",
+    "image_loader_bytes": 67536,
+    "host_loader_sha256": "bfc8e5cc96d64188d149301a10cde429ebc1d6ac95f8b5f2e5924773d3f68bc6",
+    "host_loader_bytes": 976096,
+    "image_adapters": [],
+    "host_adapters": [
+      "openssl",
+      "boringssl",
+      "gnutls",
+      "go"
+    ],
+    "daemonset": "daemonset.yaml",
+    "namespace": "kube-system",
+    "privileged": true,
+    "hostPID": true,
+    "hostNetwork": true,
+    "imagePullPolicy": "Never",
+    "k3s_image_presence": "unverified (permission denied)"
+  },
+  "reproductions": [
+    "benchmarks/prephase7/run_repros.py",
+    "benchmarks/prephase7/raw/repro.json"
+  ]
+}

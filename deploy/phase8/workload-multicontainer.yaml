@@ -1,0 +1,69 @@
+# Phase 8 multi-container attribution workload.
+#
+# Three containers in one pod, each mapping a different cryptographic
+# implementation: distribution OpenSSL 3, distribution GnuTLS, and a static Go
+# binary.  Each container sleeps after generating keys so the event-time cgroup
+# still resolves when the bridge reads the log.
+#
+# The image is built from deploy/phase8/workload.Dockerfile and imported into
+# the K3s containerd store before this manifest is applied.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qfense-phase8-multi
+  namespace: default
+  labels:
+    app: qfense-phase8-workload
+    qfense.io/phase: "8"
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 5
+  containers:
+    - name: openssl-workload
+      image: qfense-phase8-workload:1
+      imagePullPolicy: Never
+      command:
+        - /bin/sh
+        - -c
+        # Keep the container-local libcrypto mapped so the agent can attach
+        # before the short key-generation process starts.
+        - /usr/local/bin/hold /usr/lib/x86_64-linux-gnu/libcrypto.so.3 20 &
+          sleep 3; /usr/local/bin/openssl-bench --algo ec --iterations 100 --curve prime256v1; sleep 45
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 200m
+          memory: 128Mi
+
+    - name: gnutls-workload
+      image: qfense-phase8-workload:1
+      imagePullPolicy: Never
+      command:
+        - /bin/sh
+        - -c
+        - /usr/local/bin/hold /usr/lib/x86_64-linux-gnu/libgnutls.so.30 20 &
+          sleep 3; /usr/local/bin/gnutls-bench 100; sleep 45
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 200m
+          memory: 128Mi
+
+    - name: go-workload
+      image: qfense-phase8-workload:1
+      imagePullPolicy: Never
+      command:
+        - /bin/sh
+        - -c
+        - QFENSE_START_DELAY_MS=5000 QFENSE_SKIP_TLS=1 /usr/local/bin/go-bench 5; sleep 45
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 200m
+          memory: 128Mi

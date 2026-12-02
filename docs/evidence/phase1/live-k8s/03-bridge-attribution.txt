@@ -1,0 +1,5 @@
+[*] Starting QFense Kubernetes log bridge (JSON mode)...
+[>] Accepted: Context Created - RSA (source=kubernetes-core-agent, container=bc3589e20556, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536135091686-358526-9)
+[>] Accepted: Keygen Started - RSA (source=kubernetes-core-agent, container=bc3589e20556, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536137043134-358526-10)
+[>] Accepted: Keygen Success - RSA (source=kubernetes-core-agent, container=bc3589e20556, event_id=6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536234073524-358526-11)
+[*] Replay complete: {'received': 3, 'delivered': 3, 'parse_errors': 0, 'schema_errors': 0, 'delivery_errors': 0, 'retries': 0, 'spooled': 0, 'spool_errors': 0, 'quarantined': 0, 'duplicates': 0}

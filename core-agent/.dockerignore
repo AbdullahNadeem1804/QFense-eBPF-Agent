@@ -1,0 +1,11 @@
+*.o
+*.skel.h
+*.bpf.c
+*.bpf.o
+vmlinux.h
+probe.h
+*.c
+!loader
+Dockerfile
+.dockerignore
+__pycache__/

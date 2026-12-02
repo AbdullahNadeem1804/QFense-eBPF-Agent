@@ -1,0 +1,8 @@
+date_utc=2026-11-28T19:35:11Z
+--- probe pod deleted ---
+Error from server (NotFound): pods "qfense-container-attrib" not found
+--- qfense daemonset remains healthy ---
+NAME                 READY   STATUS    RESTARTS   AGE    IP              NODE     NOMINATED NODE   READINESS GATES
+qfense-agent-gtxdt   1/1     Running   0          114m   172.27.24.103   qfense   <none>           <none>
+--- temporary dashboards stopped ---
+none

@@ -2,9 +2,9 @@ name: QFense CI
 
 on:
   push:
-    branches: [ "main", "feat/**" ]
+    branches: [ "main", "research", "feat/**" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "research" ]
 
 jobs:
   build-and-test:
@@ -16,15 +16,35 @@ jobs:
     - name: Install Dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y clang llvm libbpf-dev libelf-dev zlib1g-dev python3-bpfcc bpfcc-tools python3-flask python3-jsonschema
+        sudo apt-get install -y clang llvm libbpf-dev libelf-dev zlib1g-dev bpftool python3-bpfcc bpfcc-tools python3-flask python3-jsonschema python3-requests
 
     - name: Build CO-RE eBPF Agent
       run: |
         cd core-agent
-        sudo bpftool btf dump file /sys/kernel/btf/vmlinux format c > vmlinux.h
+        make clean
         make
+
+    - name: Run Phase 0 Tests
+      run: |
+        python3 -m unittest discover -s tests/phase0 -v
+
+    - name: Run Phase 1 Tests
+      run: |
+        python3 -m unittest discover -s tests/phase1 -v
+
+    - name: Run Phase 2 Tests
+      run: |
+        python3 -m unittest discover -s tests/phase2 -v
+
+    - name: Run Phase 3 Tests
+      run: |
+        python3 -m unittest discover -s tests/phase3 -v
+        python3 tests/phase3/evaluate.py --repetitions 5
 
     - name: Check Python Syntax
       run: |
         python3 -m py_compile web_dashboard.py
         python3 -m py_compile bridge.py
+        python3 -m py_compile cbom.py
+        python3 -m py_compile qfense_schema.py
+        python3 -m py_compile correlation.py

@@ -1,0 +1,9 @@
+pod=qfense-container-attrib
+namespace=default
+pod_uid=5cccf832-22fb-4b97-9cb2-37d1ff1793e7
+node=qfense
+container_image=ubuntu:22.04 (host /usr/bin/openssl and host libcrypto.so.3 bind-mounted for uprobe inode identity)
+probe_cgroup=/sys/fs/cgroup/kubepods.slice/kubepods-besteffort.slice/kubepods-besteffort-pod5cccf832_22fb_4b97_9cb2_37d1ff1793e7.slice/cri-containerd-bc3589e20556d26b9c73726a4ae88fbb3d55da9c464e253043cd6369c9b0b6d8.scope
+probe_cgroup_inode=31021
+expected_container_id_prefix=bc3589e20556
+observed_event_cgroup_id=31021

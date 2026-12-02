@@ -1,0 +1,9 @@
+=== cbom export and official validation ===
+bomFormat CycloneDX
+specVersion 1.7
+components 3
+component qfense-algorithm-10 {'primitive': 'unknown', 'cryptoFunctions': ['keygen']}
+component qfense-algorithm-7 {'primitive': 'unknown', 'cryptoFunctions': ['keygen']}
+component qfense-algorithm-3 {'primitive': 'unknown', 'cryptoFunctions': ['keygen']}
+official_cyclonedx_1_7_validation True
+generic_rsa_family_not_inferred=PASS

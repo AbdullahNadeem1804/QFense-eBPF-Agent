@@ -1,0 +1,1 @@
+pod "qfense-phase1-test" deleted from default namespace

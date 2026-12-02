@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://qfense.local/schemas/event-v1.schema.json",
+  "title": "QFense crypto event v1",
+  "description": "Strict wire contract for events emitted by the QFense eBPF loader and forwarded by the bridge. Unknown fields are rejected so a producer cannot silently change the contract; additive changes require a new schema_version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "action",
+    "pid",
+    "proc",
+    "algo",
+    "timestamp_monotonic_ns",
+    "clock_domain",
+    "source",
+    "node",
+    "agent_instance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 192,
+      "description": "Unique per emitted event. Never used as an operation identifier."
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 192,
+      "description": "Optional correlation identifier for a cryptographic operation. The Phase 1 loader does not observe one and therefore does not emit this field."
+    },
+    "event_type": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "Context Created",
+        "Keygen Started",
+        "Keygen Success",
+        "Keygen Failed"
+      ]
+    },
+    "pid": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "proc": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "cgroup_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "algo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "timestamp_monotonic_ns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "bpf_ktime_get_ns(): nanoseconds since boot, not a UTC epoch value."
+    },
+    "clock_domain": {
+      "const": "monotonic"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "node": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "agent_instance": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "container": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Bridge-added attribution: a container ID, 'Host Process', or 'UNRESOLVED'."
+    }
+  }
+}

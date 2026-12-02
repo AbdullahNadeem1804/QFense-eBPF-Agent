@@ -1,0 +1,370 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://qfense.local/schemas/correlation-v1.schema.json",
+  "title": "QFense static/runtime correlation result v1",
+  "description": "Machine-readable output of the Phase 3 correlation engine. Unknown identity and version values are null or UNRESOLVED; they are never guessed.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "monitoring_window",
+    "inputs",
+    "summary",
+    "metrics",
+    "static_components",
+    "runtime_observations",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "qfense-correlation/1.0"
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "monitoring_window": {
+      "$ref": "#/definitions/monitoringWindow"
+    },
+    "inputs": {
+      "type": "object",
+      "required": [
+        "static",
+        "runtime",
+        "static_spec_version",
+        "runtime_records_total",
+        "runtime_records_selected",
+        "actions"
+      ],
+      "properties": {
+        "static": { "type": "string" },
+        "runtime": { "type": "string" },
+        "static_spec_version": { "type": ["string", "null"] },
+        "static_components_total": { "type": ["integer", "null"] },
+        "static_components_used": { "type": ["integer", "null"] },
+        "static_components_skipped": { "type": ["integer", "null"] },
+        "runtime_records_total": { "type": ["integer", "null"] },
+        "runtime_records_selected": { "type": ["integer", "null"] },
+        "actions": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "static_components",
+        "runtime_observations",
+        "findings",
+        "drift",
+        "static_components_by_drift",
+        "runtime_observations_by_drift"
+      ],
+      "properties": {
+        "static_components": { "type": "integer", "minimum": 0 },
+        "runtime_observations": { "type": "integer", "minimum": 0 },
+        "findings": { "type": "integer", "minimum": 0 },
+        "drift": { "$ref": "#/definitions/driftCounts" },
+        "static_components_by_drift": { "$ref": "#/definitions/driftCounts" },
+        "runtime_observations_by_drift": { "$ref": "#/definitions/driftCounts" }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "processing_time_ms",
+        "matching_precision",
+        "matching_recall",
+        "false_matches",
+        "unresolved_rate",
+        "inventory_coverage"
+      ],
+      "properties": {
+        "processing_time_ms": { "type": "number", "minimum": 0 },
+        "matching_precision": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "matching_recall": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "false_matches": { "type": ["integer", "null"], "minimum": 0 },
+        "unresolved_rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "inventory_coverage": {
+          "type": "object",
+          "required": [
+            "static_components",
+            "static_with_runtime_link",
+            "static_matched_fraction",
+            "runtime_observations",
+            "runtime_with_static_link",
+            "runtime_matched_fraction",
+            "static_identity_resolved_fraction",
+            "runtime_identity_resolved_fraction"
+          ],
+          "properties": {
+            "static_components": { "type": "integer", "minimum": 0 },
+            "static_with_runtime_link": { "type": "integer", "minimum": 0 },
+            "static_matched_fraction": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+            "runtime_observations": { "type": "integer", "minimum": 0 },
+            "runtime_with_static_link": { "type": "integer", "minimum": 0 },
+            "runtime_matched_fraction": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+            "static_identity_resolved_fraction": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+            "runtime_identity_resolved_fraction": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "static_components": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/staticComponent" }
+    },
+    "runtime_observations": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/runtimeObservation" }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/finding" }
+    },
+    "ground_truth": {
+      "type": "object",
+      "properties": {
+        "pairs_expected": { "type": "integer", "minimum": 0 },
+        "pairs_predicted": { "type": "integer", "minimum": 0 },
+        "true_positives": { "type": "integer", "minimum": 0 },
+        "false_positives": { "type": "integer", "minimum": 0 },
+        "false_negatives": { "type": "integer", "minimum": 0 },
+        "precision": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "recall": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "static_drift_checked": { "type": "integer", "minimum": 0 },
+        "static_drift_correct": { "type": "integer", "minimum": 0 },
+        "static_drift_accuracy": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "runtime_drift_checked": { "type": "integer", "minimum": 0 },
+        "runtime_drift_correct": { "type": "integer", "minimum": 0 },
+        "runtime_drift_accuracy": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "static_confusion": { "type": "object" },
+        "runtime_confusion": { "type": "object" },
+        "errors": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "additionalProperties": true,
+  "definitions": {
+    "drift": {
+      "type": "string",
+      "enum": [
+        "STATIC_ONLY",
+        "RUNTIME_ONLY",
+        "MATCHED",
+        "VERSION_MISMATCH",
+        "ALGORITHM_MISMATCH",
+        "UNRESOLVED"
+      ]
+    },
+    "driftCounts": {
+      "type": "object",
+      "required": [
+        "STATIC_ONLY",
+        "RUNTIME_ONLY",
+        "MATCHED",
+        "VERSION_MISMATCH",
+        "ALGORITHM_MISMATCH",
+        "UNRESOLVED"
+      ],
+      "properties": {
+        "STATIC_ONLY": { "type": "integer", "minimum": 0 },
+        "RUNTIME_ONLY": { "type": "integer", "minimum": 0 },
+        "MATCHED": { "type": "integer", "minimum": 0 },
+        "VERSION_MISMATCH": { "type": "integer", "minimum": 0 },
+        "ALGORITHM_MISMATCH": { "type": "integer", "minimum": 0 },
+        "UNRESOLVED": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "required": ["score", "label"],
+      "properties": {
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "label": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "unresolved"]
+        }
+      }
+    },
+    "monitoringWindow": {
+      "type": "object",
+      "required": [
+        "start_ns",
+        "end_ns",
+        "source",
+        "records_total",
+        "records_selected",
+        "records_excluded"
+      ],
+      "properties": {
+        "start_ns": { "type": ["integer", "null"] },
+        "end_ns": { "type": ["integer", "null"] },
+        "source": {
+          "type": "string",
+          "enum": ["explicit", "observed_events", "undefined"]
+        },
+        "records_total": { "type": "integer", "minimum": 0 },
+        "records_selected": { "type": "integer", "minimum": 0 },
+        "records_excluded": { "type": "object" },
+        "observed_start_ns": { "type": ["integer", "null"] },
+        "observed_end_ns": { "type": ["integer", "null"] }
+      }
+    },
+    "occurrence": {
+      "type": "object",
+      "properties": {
+        "language": { "type": ["string", "null"] },
+        "file": { "type": ["string", "null"] },
+        "line": { "type": ["integer", "null"] },
+        "context": { "type": ["string", "null"] },
+        "source": { "type": "string" }
+      }
+    },
+    "staticComponent": {
+      "type": "object",
+      "required": [
+        "component_id",
+        "source_ref",
+        "bom_refs",
+        "name",
+        "algorithm",
+        "version",
+        "identity",
+        "identity_status",
+        "occurrences",
+        "drift",
+        "finding_id",
+        "correlation_refs"
+      ],
+      "properties": {
+        "component_id": { "type": "string", "minLength": 1 },
+        "source_ref": { "type": "string", "minLength": 1 },
+        "bom_refs": { "type": "array", "items": { "type": "string" } },
+        "name": { "type": "string" },
+        "algorithm": { "type": ["string", "null"] },
+        "algorithm_raw": { "type": ["string", "null"] },
+        "version": { "type": ["string", "null"] },
+        "identity": { "type": "object" },
+        "identity_status": {
+          "type": "string",
+          "enum": ["RESOLVED", "UNRESOLVED"]
+        },
+        "occurrences": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/occurrence" }
+        },
+        "properties": { "type": "object" },
+        "purl": { "type": ["string", "null"] },
+        "cyclonedx_type": { "type": ["string", "null"] },
+        "crypto_asset_type": { "type": ["string", "null"] },
+        "drift": { "$ref": "#/definitions/drift" },
+        "finding_id": { "type": "string" },
+        "correlation_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "runtimeObservation": {
+      "type": "object",
+      "required": [
+        "observation_id",
+        "observation_ref",
+        "algorithm",
+        "library_path",
+        "library_version",
+        "identity_status",
+        "event_ids",
+        "drift",
+        "finding_ids",
+        "correlation_refs"
+      ],
+      "properties": {
+        "observation_id": { "type": "string", "minLength": 1 },
+        "observation_ref": { "type": "string", "minLength": 1 },
+        "algorithm": { "type": ["string", "null"] },
+        "algorithm_raw": { "type": "string" },
+        "library_path": { "type": ["string", "null"] },
+        "library_version": { "type": ["string", "null"] },
+        "library_dev": { "type": ["integer", "null"] },
+        "library_ino": { "type": ["integer", "null"] },
+        "container_id": { "type": ["string", "null"] },
+        "container": { "type": "string" },
+        "pod_uid": { "type": ["string", "null"] },
+        "namespace": { "type": ["string", "null"] },
+        "pod_name": { "type": ["string", "null"] },
+        "node": { "type": "string" },
+        "process_identity": { "type": ["string", "null"] },
+        "pid": { "type": ["integer", "null"] },
+        "tgid": { "type": ["integer", "null"] },
+        "process_start_time_ns": { "type": ["integer", "null"] },
+        "actions": { "type": "array", "items": { "type": "string" } },
+        "event_ids": { "type": "array", "items": { "type": "string" } },
+        "operation_count": { "type": "integer", "minimum": 0 },
+        "first_timestamp_ns": { "type": ["integer", "null"] },
+        "last_timestamp_ns": { "type": ["integer", "null"] },
+        "source": { "type": "string" },
+        "agent_instance": { "type": "string" },
+        "identity_status": {
+          "type": "string",
+          "enum": ["RESOLVED", "UNRESOLVED"]
+        },
+        "identity_conflict": { "type": "boolean" },
+        "library_version_conflict": { "type": "boolean" },
+        "algorithm_conflict": { "type": "boolean" },
+        "record_count": { "type": "integer", "minimum": 0 },
+        "drift": { "$ref": "#/definitions/drift" },
+        "finding_ids": { "type": "array", "items": { "type": "string" } },
+        "correlation_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "runtime_ref",
+        "runtime_id",
+        "drift",
+        "reason",
+        "confidence",
+        "evidence"
+      ],
+      "properties": {
+        "runtime_ref": { "type": "string" },
+        "runtime_id": { "type": "string" },
+        "drift": { "$ref": "#/definitions/drift" },
+        "reason": { "type": "string" },
+        "confidence": { "$ref": "#/definitions/confidence" },
+        "evidence": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "finding_id",
+        "drift",
+        "static_component_id",
+        "static_ref",
+        "static_refs",
+        "runtime_refs",
+        "reason",
+        "confidence",
+        "links",
+        "evidence"
+      ],
+      "properties": {
+        "finding_id": { "type": "string", "minLength": 1 },
+        "drift": { "$ref": "#/definitions/drift" },
+        "static_component_id": { "type": ["string", "null"] },
+        "static_ref": { "type": ["string", "null"] },
+        "static_refs": { "type": "array", "items": { "type": "string" } },
+        "runtime_refs": { "type": "array", "items": { "type": "string" } },
+        "reason": { "type": "string" },
+        "confidence": { "$ref": "#/definitions/confidence" },
+        "links": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/link" }
+        },
+        "evidence": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}

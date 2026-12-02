@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qfense-local-lib-2
+  namespace: default
+  labels:
+    app: qfense-local-lib-2
+spec:
+  nodeName: qfense
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: probe
+    image: ubuntu:22.04
+    imagePullPolicy: IfNotPresent
+    command: ["/bin/sh", "-c", "mkdir -p /opt/lib && cp /usr/lib/x86_64-linux-gnu/libcrypto.so.3 /opt/lib/libcrypto.so.3 && exec sleep infinity"]
+    volumeMounts:
+    - name: host-openssl
+      mountPath: /usr/local/bin/openssl
+      readOnly: true
+  volumes:
+  - name: host-openssl
+    hostPath:
+      path: /usr/bin/openssl
+      type: File

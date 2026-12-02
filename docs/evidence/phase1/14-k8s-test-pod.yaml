@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qfense-phase1-test
+  namespace: default
+spec:
+  hostPID: true
+  hostNetwork: true
+  restartPolicy: Never
+  containers:
+  - name: agent
+    image: qfense-core:v1
+    imagePullPolicy: Never
+    command: ["/app/loader"]
+    securityContext:
+      privileged: true
+    env:
+    - name: QFENSE_SOURCE
+      value: kubernetes-core-agent
+    - name: QFENSE_NODE_NAME
+      valueFrom:
+        fieldRef:
+          fieldPath: spec.nodeName
+    - name: QFENSE_AGENT_INSTANCE
+      valueFrom:
+        fieldRef:
+          fieldPath: metadata.uid
+    volumeMounts:
+    - name: host-lib
+      mountPath: /host/lib
+      readOnly: true
+    - name: tracing
+      mountPath: /sys/kernel/tracing
+    - name: loader
+      mountPath: /app/loader
+      readOnly: true
+  volumes:
+  - name: host-lib
+    hostPath:
+      path: /lib
+  - name: tracing
+    hostPath:
+      path: /sys/kernel/tracing
+  - name: loader
+    hostPath:
+      path: /home/abdullah/QFense-eBPF-Agent/core-agent/loader
+      type: File

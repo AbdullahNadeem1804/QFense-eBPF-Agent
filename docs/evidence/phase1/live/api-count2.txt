@@ -1,0 +1,3 @@
+=== api count after replay 2 ===
+rows 3
+duplicate_ids 0

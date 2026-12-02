@@ -1,0 +1,7 @@
+bomFormat CycloneDX
+specVersion 1.7
+components 3
+official_cyclonedx_1_7_validation True
+component process-358847-cgroup-bc3589e20556 [{'name': 'qfense:observed-algorithm', 'value': 'RSA'}, {'name': 'qfense:event-id', 'value': '6259bdf5-ce0c-45af-8804-2af9ea1adb32-449646623625160-358847-17'}, {'name': 'qfense:source', 'value': 'kubernetes-core-agent'}]
+component process-358731-cgroup-bc3589e20556 [{'name': 'qfense:observed-algorithm', 'value': 'X25519'}, {'name': 'qfense:event-id', 'value': '6259bdf5-ce0c-45af-8804-2af9ea1adb32-449614607452705-358731-14'}, {'name': 'qfense:source', 'value': 'kubernetes-core-agent'}]
+component process-358526-cgroup-bc3589e20556 [{'name': 'qfense:observed-algorithm', 'value': 'RSA'}, {'name': 'qfense:event-id', 'value': '6259bdf5-ce0c-45af-8804-2af9ea1adb32-449536234073524-358526-11'}, {'name': 'qfense:source', 'value': 'kubernetes-core-agent'}]

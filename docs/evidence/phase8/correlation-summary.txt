@@ -1,0 +1,57 @@
+{
+  "started_at": "2026-11-30T22:52:53.686773Z",
+  "sizes": [
+    1,
+    10,
+    50,
+    200
+  ],
+  "trials": 2,
+  "real_trials": 2,
+  "controlled": {
+    "wall_ms": 104.11029,
+    "cpu_s": 0.10255,
+    "maxrss_kb": 29664,
+    "returncode": 0,
+    "findings": 17,
+    "matched": 6,
+    "static_components": 13,
+    "runtime_observations": 14,
+    "processing_time_ms": 1.493,
+    "precision": 0.9,
+    "recall": 1.0,
+    "false_matches": 1,
+    "ground_truth": {
+      "pairs_expected": 9,
+      "pairs_predicted": 10,
+      "true_positives": 9,
+      "false_positives": 1,
+      "false_negatives": 0,
+      "precision": 0.9,
+      "recall": 1.0,
+      "static_drift_checked": 13,
+      "static_drift_correct": 12,
+      "static_drift_accuracy": 0.9231,
+      "runtime_drift_checked": 13,
+      "runtime_drift_correct": 13,
+      "runtime_drift_accuracy": 1.0,
+      "static_confusion": {
+        "ALGORITHM_MISMATCH->ALGORITHM_MISMATCH": 1,
+        "MATCHED->MATCHED": 5,
+        "STATIC_ONLY->MATCHED": 1,
+        "STATIC_ONLY->STATIC_ONLY": 1,
+        "UNRESOLVED->UNRESOLVED": 4,
+        "VERSION_MISMATCH->VERSION_MISMATCH": 1
+      },
+      "runtime_confusion": {
+        "ALGORITHM_MISMATCH->ALGORITHM_MISMATCH": 1,
+        "MATCHED->MATCHED": 6,
+        "RUNTIME_ONLY->RUNTIME_ONLY": 1,
+        "UNRESOLVED->UNRESOLVED": 4,
+        "VERSION_MISMATCH->VERSION_MISMATCH": 1
+      },
+      "errors": []
+    }
+  },
+  "finished_at": "2026-11-30T22:52:55.485093Z"
+}

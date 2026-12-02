@@ -1,0 +1,4 @@
+trial,spooled_events,spool_bytes,offline_elapsed_s,offline_delivery_errors,offline_returncode,recovery_elapsed_s,recovery_throughput_events_s,recovered_rows,remaining_spool_events,remaining_spool_bytes,event_loss,event_loss_rate,recovery_delivery_errors,recovery_spool_pending
+1,2000,1644667,9.797088,2000,1,24.475356,81.715,2000,0,0,0,0.0,0,0
+2,2000,1644667,10.102723,2000,1,25.809119,77.492,2000,0,0,0,0.0,0,0
+3,2000,1644667,10.094286,2000,1,24.668929,81.074,2000,0,0,0,0.0,0,0

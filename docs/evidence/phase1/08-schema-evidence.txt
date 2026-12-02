@@ -1,0 +1,24 @@
+python_jsonschema_validation=Draft7Validator
+official_schema_source=https://cyclonedx.org/schema/bom-1.7.schema.json
+official_schema_retrieved=2026-11-28
+vendored_bom-1.7.schema.json_sha256=71152f97948eeeca2fd4a1434a9d29aab35d377be11828b504d029dfeeb1925a
+vendored_cryptography-defs.schema.json_sha256=95897594e42f7229523fd7a03272da284e0591b1c49550a8b62a355df6357249
+vendored_jsf-0.82.schema.json_sha256=2faf5eb3651f2ae5f46091a131770d8d847bbd121139d19c85fc7051bfa58c46
+vendored_spdx.schema.json_sha256=33863a360fc4d348e183d89c1ca7aa0877f481e7eb55be2d4102a30386188a10
+host_events=3
+host_schema_version=1.0 event_id=phase1-1795876270-431898780576082-334650-0
+host_schema_version=1.0 event_id=phase1-1795876270-431898782554744-334650-1
+host_schema_version=1.0 event_id=phase1-1795876270-431898909808997-334650-2
+host_all_v1_valid=True
+kubernetes_events=3
+kubernetes_schema_version=1.0 event_id=93f10a34-da48-4e2a-9976-23960c906bff-432667626459660-336540-0
+kubernetes_schema_version=1.0 event_id=93f10a34-da48-4e2a-9976-23960c906bff-432667627289987-336540-1
+kubernetes_schema_version=1.0 event_id=93f10a34-da48-4e2a-9976-23960c906bff-432667728607117-336540-2
+kubernetes_all_v1_valid=True
+negative_missing_pid=REJECTED errors=["'pid' is a required property"]
+negative_unknown_field=REJECTED errors=["Additional properties are not allowed ('unexpected' was unexpected)"]
+negative_wrong_version=REJECTED errors=["/schema_version: expected one of ['1.0']"]
+cbom_rsa_algorithmProperties= {'primitive': 'unknown', 'cryptoFunctions': ['keygen']}
+cbom_official_validation= True
+cbom_negative_algorithmFamily_RSA=REJECTED
+cbom_negative_message= 'RSA' is not one of ['3DES', '3GPP-XOR', 'A5/1', 'A5/2', 'AES', 'ARIA', 'Argon2', 'Ascon', 'BLAKE2', 'BLAKE3', 'BLS', 'Blowfish', 'CAMELLIA', 'CAST5', 'CAST6', 'CMAC', 'CMEA', 'CTR_DRBG', 'ChaCha', 'ChaCha20', 'DES', 'DSA', 'ECDH', 'ECDSA', 'ECIES', 'EdDSA', 'ElGamal', 'FFDH', 'Fortuna', 'GOST', 'HC

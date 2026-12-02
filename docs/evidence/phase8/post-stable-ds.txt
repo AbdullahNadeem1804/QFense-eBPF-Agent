@@ -1,0 +1,2 @@
+NAME           DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE   CONTAINERS     IMAGES           SELECTOR
+qfense-agent   1         1         1       1            1           <none>          18d   qfense-agent   qfense-core:v1   app=qfense-agent

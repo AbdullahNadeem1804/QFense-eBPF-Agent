@@ -1,0 +1,71 @@
+{
+  "pairs": [
+    {
+      "static_ref": "static-rsa-pod-a",
+      "runtime_ref": "obs-pod-a"
+    },
+    {
+      "static_ref": "static-rsa-pod-d",
+      "runtime_ref": "obs-pod-d"
+    },
+    {
+      "static_ref": "static-rsa-pod-e",
+      "runtime_ref": "obs-pod-e"
+    },
+    {
+      "static_ref": "static-rsa-shared-lib",
+      "runtime_ref": "obs-pod-h"
+    },
+    {
+      "static_ref": "static-rsa-shared-lib",
+      "runtime_ref": "obs-pod-i"
+    },
+    {
+      "static_ref": "static-rsa-host",
+      "runtime_ref": "obs-host"
+    },
+    {
+      "static_ref": "static-rsa-version-unknown",
+      "runtime_ref": "obs-pod-j"
+    },
+    {
+      "static_ref": "static-rsa-pod-n",
+      "runtime_ref": "obs-pod-n"
+    },
+    {
+      "static_ref": "static-rsa-incomparable",
+      "runtime_ref": "obs-pod-weird"
+    }
+  ],
+  "static_drift": {
+    "static-rsa-pod-a": "MATCHED",
+    "static-ec-pod-b": "STATIC_ONLY",
+    "static-rsa-pod-d": "VERSION_MISMATCH",
+    "static-rsa-pod-e": "ALGORITHM_MISMATCH",
+    "static-rsa-ambig-1": "UNRESOLVED",
+    "static-rsa-ambig-2": "UNRESOLVED",
+    "static-rsa-shared-lib": "MATCHED",
+    "static-rsa-nometa": "UNRESOLVED",
+    "static-rsa-host": "MATCHED",
+    "static-rsa-pod-k": "STATIC_ONLY",
+    "static-rsa-version-unknown": "MATCHED",
+    "static-rsa-pod-n": "MATCHED",
+    "static-rsa-incomparable": "UNRESOLVED"
+  },
+  "runtime_drift": {
+    "obs-pod-a": "MATCHED",
+    "obs-pod-d": "VERSION_MISMATCH",
+    "obs-pod-e": "ALGORITHM_MISMATCH",
+    "obs-pod-f": "UNRESOLVED",
+    "obs-pod-g": "UNRESOLVED",
+    "obs-pod-h": "MATCHED",
+    "obs-pod-i": "MATCHED",
+    "obs-host": "MATCHED",
+    "obs-pod-j": "MATCHED",
+    "obs-pod-n": "MATCHED",
+    "obs-pod-weird": "UNRESOLVED",
+    "obs-pod-c": "RUNTIME_ONLY",
+    "obs-missing-algo": "UNRESOLVED"
+  },
+  "notes": "The current scanner has no versions or runtime identity. This controlled dataset adds optional CycloneDX properties so that matching, mismatch and ambiguity behavior can be evaluated."
+}
