@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use QFense, please cite this repository and the archived release."
+title: "QFense eBPF Agent"
+abstract: >-
+  Runtime cryptographic observability for Linux and Kubernetes. CO-RE eBPF
+  uprobes observe key-generation calls in OpenSSL 3, BoringSSL, GnuTLS and Go
+  crypto; events are attributed to a container using identity captured at event
+  time; unresolved identity is reported as UNRESOLVED. The tool exports a
+  CycloneDX 1.7 CBOM and an evidence-aware risk assessment.
+type: software
+authors:
+  - family-names: Nadeem
+    given-names: Abdullah
+    # Add your ORCID before archiving, e.g.:
+    # orcid: "https://orcid.org/0000-0002-1825-0097"
+repository-code: "https://github.com/AbdullahNadeem1804/QFense-eBPF-Agent"
+url: "https://github.com/AbdullahNadeem1804/QFense"
+license: MIT
+version: "1.0.0-rc1"
+date-released: "2026-11-30"
+keywords:
+  - eBPF
+  - post-quantum cryptography
+  - CycloneDX
+  - CBOM
+  - Kubernetes
+  - observability
