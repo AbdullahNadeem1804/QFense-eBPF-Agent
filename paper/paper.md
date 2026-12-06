@@ -11,8 +11,7 @@ tags:
   - Python
 authors:
   - name: Abdullah Nadeem
-    # Uncomment and fill before submission. JOSS requires a valid ORCID iD.
-    # orcid: 0000-0002-1825-0097
+    orcid: 0009-0004-5522-5343
     affiliation: 1
 affiliations:
   - name: Independent researcher

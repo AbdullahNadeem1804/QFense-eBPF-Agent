@@ -11,8 +11,7 @@ type: software
 authors:
   - family-names: Nadeem
     given-names: Abdullah
-    # Add your ORCID before archiving, e.g.:
-    # orcid: "https://orcid.org/0000-0002-1825-0097"
+    orcid: "https://orcid.org/0009-0004-5522-5343"
 repository-code: "https://github.com/AbdullahNadeem1804/QFense-eBPF-Agent"
 url: "https://github.com/AbdullahNadeem1804/QFense"
 license: MIT
