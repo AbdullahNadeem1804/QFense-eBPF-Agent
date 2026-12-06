@@ -18,3 +18,7 @@ benchmarks/prephase7/openssl_seq
 
 # Environment
 .env
+
+# SQLite sidecar files
+*.db-shm
+*.db-wal
