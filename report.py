@@ -366,26 +366,20 @@ def render(model: dict, context: dict) -> str:
     )
 
     drift_html = ""
-    if context.get("drift"):
+    if context.get("drift") and not context["drift"].get("error"):
         drift = context["drift"]
-        if drift.get("error"):
-            drift_html = (
-                '<p class="muted">Static CBOM comparison could not be produced: '
-                f"{esc(drift['error'])}</p>"
+        summary = drift.get("summary", {})
+        counts = summary.get("drift", {})
+        drift_html = (
+            '<div class="cards">'
+            + "".join(
+                f'<div class="card"><div class="card-value">{counts.get(k, 0)}</div>'
+                f'<div class="card-label">{esc(k.replace("_", " ").title())}</div></div>'
+                for k in ("MATCHED", "STATIC_ONLY", "RUNTIME_ONLY", "UNRESOLVED")
             )
-        else:
-            summary = drift.get("summary", {})
-            counts = summary.get("drift", {})
-            drift_html = (
-                '<div class="cards">'
-                + "".join(
-                    f'<div class="card"><div class="card-value">{counts.get(k, 0)}</div>'
-                    f'<div class="card-label">{esc(k.replace("_", " ").title())}</div></div>'
-                    for k in ("MATCHED", "STATIC_ONLY", "RUNTIME_ONLY", "UNRESOLVED")
-                )
-                + "</div>"
-                + '<p class="muted">Counts come from the static CBOM supplied for this report.</p>'
-            )
+            + "</div>"
+            + '<p class="muted">Counts come from the static CBOM supplied for this report.</p>'
+        )
 
     generated = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     client = context.get("client")
@@ -629,6 +623,12 @@ def main(argv=None) -> int:
     }
     if args.static_cbom:
         context["drift"] = collect_static_drift(args.db, args.static_cbom)
+        if context["drift"].get("error"):
+            print(
+                "warning: static CBOM comparison skipped: "
+                + str(context["drift"]["error"]),
+                file=sys.stderr,
+            )
 
     Path(args.out).write_text(render(model, context), encoding="utf-8")
     print(f"wrote {args.out} ({model['events']} events)")
