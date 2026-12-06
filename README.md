@@ -170,6 +170,21 @@ Every component carries the library identity observed at runtime. Properties
 record what was and was not seen; nothing is filled in from a package manifest.
 See [docs/CBOM.md](docs/CBOM.md) and [docs/RISK-ENGINE.md](docs/RISK-ENGINE.md).
 
+## Client report
+
+`qfense assess` renders the stored evidence as a single self-contained HTML
+report: summary, algorithms observed at runtime, container attribution,
+recommendations, evidence appendix and limitations. The HTML prints to PDF from
+a browser.
+
+```bash
+python3 report.py --db qfense.db --client "Acme" --out acme-report.html
+# or
+./qfense assess --db qfense.db --namespace staging --out staging-report.html
+```
+
+See [docs/REPORT.md](docs/REPORT.md) for flags and the engagement workflow.
+
 ## Performance
 
 Paired trials, ten per workload, same VM, agent attached vs. not attached.
