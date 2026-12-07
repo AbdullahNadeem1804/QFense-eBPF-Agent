@@ -22,3 +22,7 @@ benchmarks/prephase7/openssl_seq
 # SQLite sidecar files
 *.db-shm
 *.db-wal
+
+# Generated report output
+*-report.html
+qfense-report.html
