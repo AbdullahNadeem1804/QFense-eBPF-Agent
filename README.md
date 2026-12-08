@@ -3,6 +3,7 @@
 **Runtime cryptographic observability and post-quantum readiness evidence for Linux and Kubernetes.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24933403.svg)](https://doi.org/10.5281/zenodo.24933403)
 [![eBPF: CO-RE](https://img.shields.io/badge/eBPF-CO--RE%20libbpf-orange.svg)](https://docs.kernel.org/bpf/libbpf/)
 [![CBOM: CycloneDX 1.7](https://img.shields.io/badge/CBOM-CycloneDX%201.7-orange.svg)](https://cyclonedx.org/)
 [![Release: v1.0.0-rc1](https://img.shields.io/badge/release-v1.0.0--rc1-blue.svg)](docs/RELEASE-NOTES-v1.0.0-rc1.md)

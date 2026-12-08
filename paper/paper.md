@@ -115,7 +115,8 @@ observation, for example +54.7% for a dense 2,000-key OpenSSL workload and
 +12.8% for three containers, together with the event accounting for a 204,030
 event campaign.
 
-These measurements, the benchmark harness and the archived release are the
+These measurements, the benchmark harness and the archived release (DOI
+[10.5281/zenodo.24933403](https://doi.org/10.5281/zenodo.24933403)) are the
 reproducible materials on which comparative studies can build. The author uses
 QFense in ongoing work on runtime-versus-static CBOM reconciliation; at the
 time of writing there are no external adopters to report. The explicit
