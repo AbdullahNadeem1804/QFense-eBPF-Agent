@@ -94,6 +94,26 @@ def _row_dict(row):
     raise TypeError("CBOM rows must be mappings or sqlite3.Row instances")
 
 
+def _workload_resolved(row):
+    namespace = str(row.get("namespace") or "UNRESOLVED")
+    pod = str(row.get("pod_name") or "UNRESOLVED")
+    return namespace not in {"", "UNRESOLVED", "unknown"} and pod not in {
+        "",
+        "UNRESOLVED",
+        "unknown",
+    }
+
+
+def _attribution(row):
+    namespace = str(row.get("namespace") or "UNRESOLVED")
+    pod = str(row.get("pod_name") or "UNRESOLVED")
+    if _workload_resolved(row):
+        return f"{namespace}/{pod}"
+    if str(row.get("container_id") or "") not in {"", "UNRESOLVED"}:
+        return f"UNRESOLVED workload, container {row.get('container_id')}"
+    return "UNRESOLVED"
+
+
 def classify_algorithm(observed):
     """Return (family or None, primitive) for an observed algorithm string."""
     text = str(observed or "").strip()
@@ -157,6 +177,26 @@ def build_cbom(rows, generated_at=None):
                 {
                     "name": "qfense:source",
                     "value": str(row.get("source") or ""),
+                },
+                {
+                    "name": "qfense:container-id",
+                    "value": str(row.get("container_id") or "UNRESOLVED"),
+                },
+                {
+                    "name": "qfense:namespace",
+                    "value": str(row.get("namespace") or "UNRESOLVED"),
+                },
+                {
+                    "name": "qfense:pod-name",
+                    "value": str(row.get("pod_name") or "UNRESOLVED"),
+                },
+                {
+                    "name": "qfense:attribution",
+                    "value": _attribution(row),
+                },
+                {
+                    "name": "qfense:workload-resolved",
+                    "value": "true" if _workload_resolved(row) else "false",
                 },
             ],
         }

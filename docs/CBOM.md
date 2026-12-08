@@ -22,7 +22,7 @@ Example component:
 {
   "type": "cryptographic-asset",
   "bom-ref": "qfense-algorithm-42",
-  "name": "process-4242-cgroup-UNRESOLVED",
+  "name": "process-4242-cgroup-07e2d86d6dbc",
   "description": "Observed algorithm string 'RSA' from a QFense keygen event. The concrete CycloneDX algorithm family and scheme were not observed, so they are intentionally not inferred.",
   "cryptoProperties": {
     "assetType": "algorithm",
@@ -34,10 +34,23 @@ Example component:
   "properties": [
     {"name": "qfense:observed-algorithm", "value": "RSA"},
     {"name": "qfense:event-id", "value": "agent-123-0"},
-    {"name": "qfense:source", "value": "kubernetes-core-agent"}
+    {"name": "qfense:source", "value": "kubernetes-core-agent"},
+    {"name": "qfense:container-id", "value": "Host Process"},
+    {"name": "qfense:namespace", "value": "UNRESOLVED"},
+    {"name": "qfense:pod-name", "value": "UNRESOLVED"},
+    {"name": "qfense:attribution", "value": "UNRESOLVED workload, container Host Process"},
+    {"name": "qfense:workload-resolved", "value": "false"}
   ]
 }
 ```
+
+Every component carries the same property set. `qfense:container-id`,
+`qfense:namespace`, and `qfense:pod-name` are copied from the stored event; when
+the event has no Kubernetes workload identity they are the literal string
+`UNRESOLVED`, never a guess. `qfense:attribution` is the display form used by
+the report, and `qfense:workload-resolved` is `"true"` only when both namespace
+and pod name are known. The property names are stable, so a consumer can filter
+unresolved assets with a single string comparison.
 
 ## 2. Mapping policy
 
